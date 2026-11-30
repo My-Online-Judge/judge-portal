@@ -8,7 +8,7 @@
 
             <!-- The admin page's list chrome, in a dialog: a search, the count, the rows, the footer. -->
             <div class="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
-                <div class="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2.5">
+                <div class="flex flex-wrap items-center gap-3 border-b border-border bg-muted/50 px-4 py-3">
                     <div class="relative w-full sm:w-[280px]">
                         <Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                         <Input v-model="search" type="search" placeholder="Search username or name" class="pl-8" aria-label="Search participants" />

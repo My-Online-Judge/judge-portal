@@ -34,7 +34,7 @@
 
         <template v-else-if="problem">
             <!-- Desktop: the workspace's own bar, the way back and on to the next problem, Run and Submit. -->
-            <div v-if="isDesktop" class="-mt-4 mb-3 flex min-h-9 items-center gap-4">
+            <div v-if="isDesktop" class="-mt-2 mb-4 flex min-h-10 items-center gap-4">
                 <nav aria-label="Breadcrumb" class="flex min-w-0 items-center gap-1.5 text-sm">
                     <RouterLink :to="backTo"
                         class="shrink-0 rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50">
@@ -60,7 +60,7 @@
             </div>
 
             <!-- Phone: a compact head with the title and limits, then the Problem | Code | Result switch. -->
-            <div v-else class="-mt-4 mb-3 flex flex-col gap-3">
+            <div v-else class="-mt-2 mb-4 flex min-w-0 flex-col gap-3">
                 <div class="flex items-center gap-1">
                     <RouterLink :to="backTo" :aria-label="`Back to ${backLabel}`"
                         class="-ml-2.5 grid size-11 shrink-0 place-items-center rounded-lg text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
@@ -81,13 +81,13 @@
                         </button>
                     </ProblemStatsDialog>
                 </div>
-                <div role="tablist" aria-label="View" class="grid grid-cols-3 gap-1 rounded-[10px] bg-muted p-1"
+                <div role="tablist" aria-label="View" class="grid grid-cols-3 gap-1 rounded-lg border border-border bg-card p-1"
                     @keydown="onViewKeydown">
                     <button v-for="v in mobileViews" :id="`problem-view-tab-${v.key}`" :key="v.key" type="button"
                         role="tab" :aria-selected="mobileView === v.key"
                         :aria-controls="v.key === 'problem' ? 'problem-view-problem' : 'problem-view-code'"
                         :tabindex="mobileView === v.key ? 0 : -1"
-                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-[7px] text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-selected:bg-card aria-selected:font-semibold aria-selected:text-foreground aria-selected:shadow-[var(--shadow-sm)]"
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-selected:bg-primary-soft aria-selected:font-semibold aria-selected:text-info-ink"
                         @click="mobileView = v.key">
                         {{ v.label }}
                         <span v-if="v.key === 'result' && lastMeta" :class="['console-badge', `v-${lastMeta.tone}`]">{{ lastMeta.code }}</span>
@@ -103,7 +103,7 @@
             </p>
 
             <!-- 900 px and up: statement | editor over console, three cards split by draggable gaps -->
-            <div v-if="isDesktop" class="h-[calc(100dvh-7.75rem)] min-h-[560px]">
+            <div v-if="isDesktop" class="h-[calc(100dvh-7.75rem)] min-h-[560px] min-w-0">
                 <ResizablePanelGroup direction="horizontal" auto-save-id="problem-detail-split">
                     <ResizablePanel ref="statementPanel" :default-size="SPLIT_DEFAULT" :min-size="28">
                         <!-- While this page's submission is judged the statement recedes a step: the verdict is the
@@ -117,7 +117,7 @@
                     <WorkspaceHandle aria-label="Resize panes" @dblclick="resetSplit"
                         @keydown.enter.prevent="resetSplit" />
                     <ResizablePanel :default-size="100 - SPLIT_DEFAULT" :min-size="34">
-                        <section id="problem-pane-code" aria-label="Code" class="h-full" />
+                        <section id="problem-pane-code" aria-label="Code" class="h-full min-w-0" />
                     </ResizablePanel>
                 </ResizablePanelGroup>
             </div>
@@ -130,7 +130,7 @@
                         aria-labelledby="problem-view-tab-problem"
                         class="h-full overflow-hidden rounded-xl border border-border bg-card" />
                     <div v-show="mobileView !== 'problem'" id="problem-view-code" role="tabpanel"
-                        :aria-labelledby="`problem-view-tab-${mobileView}`" class="h-full" />
+                        :aria-labelledby="`problem-view-tab-${mobileView}`" class="h-full min-w-0" />
                 </div>
                 <!-- The bar pinned to the bottom: on the statement, the last verdict and the way to the editor;
                      on the code and its result, Run and Submit. Full width, above the safe area. -->

@@ -1,5 +1,5 @@
 <template>
-    <div class="flex flex-col gap-[18px]">
+    <div class="flex flex-col gap-6">
         <PageHeader title="Security" description="Sign-in attempts and the bans that block an IP address or a device.">
             <template v-if="canCreate" #actions>
                 <Button @click="openBanDialog('IP', '')">
@@ -9,13 +9,13 @@
             </template>
         </PageHeader>
 
-        <Tabs v-model="tab" class="gap-[18px]">
+        <Tabs v-model="tab" class="gap-6">
             <TabsList class="w-fit">
                 <TabsTrigger v-for="t in tabs" :key="t.key" :value="t.key">
                     {{ t.label }}
                     <span
                         v-if="t.key === 'bans' && bansTotal !== null"
-                        class="rounded-[4px] bg-muted px-[5px] font-mono text-[11px] text-muted-foreground"
+                        class="rounded-sm bg-muted px-1.5 font-mono text-xs text-muted-foreground"
                     >{{ bansTotal }}</span>
                 </TabsTrigger>
             </TabsList>
@@ -162,11 +162,11 @@
                                         </Badge>
                                     </td>
                                     <td class="font-mono text-xs">{{ b.value }}</td>
-                                    <td class="max-w-[240px] truncate text-[13px]" :title="b.reason ?? undefined">
+                                    <td class="max-w-[240px] truncate text-sm" :title="b.reason ?? undefined">
                                         <template v-if="b.reason">{{ b.reason }}</template>
                                         <span v-else class="text-muted-foreground">-</span>
                                     </td>
-                                    <td class="text-[13px] whitespace-nowrap">
+                                    <td class="text-sm whitespace-nowrap">
                                         <template v-if="b.expiresAt">{{ fmt(b.expiresAt) }}</template>
                                         <Badge v-else variant="outline" title="Permanent">
                                             <InfinityIcon aria-hidden="true" />

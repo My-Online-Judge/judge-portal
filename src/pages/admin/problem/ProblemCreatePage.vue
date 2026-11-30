@@ -1,12 +1,12 @@
 <template>
-    <div class="flex w-full flex-col gap-[18px]">
+    <div class="flex w-full flex-col gap-6">
         <PageHeader
             title="Create problem"
             description="Add a problem to the catalog. Fields marked * are required."
         />
 
         <!-- Form -->
-        <form class="flex flex-col gap-4" novalidate @submit.prevent="onSubmit">
+        <form class="flex min-w-0 flex-col gap-6" novalidate @submit.prevent="onSubmit">
             <ProblemFormFields
                 v-model="payload"
                 mode="create"
@@ -15,7 +15,7 @@
 
             <!-- Test cases -->
             <section class="min-w-0 overflow-hidden rounded-xl border border-border bg-card" aria-labelledby="create-tc">
-                <div class="border-b border-border px-3.5 py-3">
+                <div class="border-b border-border px-4 py-3">
                     <h3 id="create-tc" class="text-sm font-semibold text-foreground">Test cases <span class="text-destructive-ink">*</span></h3>
                     <p class="mt-0.5 text-xs text-muted-foreground">Add at least one input and output pair. These become the judge's test data.</p>
                 </div>
@@ -27,7 +27,7 @@
 
             <!-- Import problem -->
             <section class="min-w-0 overflow-hidden rounded-xl border border-border bg-card" aria-labelledby="create-import">
-                <div class="border-b border-border px-3.5 py-3">
+                <div class="border-b border-border px-4 py-3">
                     <h3 id="create-import" class="text-sm font-semibold text-foreground">Import problem</h3>
                     <p class="mt-0.5 text-xs text-muted-foreground">Create a problem from an exported package instead of filling the form.</p>
                 </div>

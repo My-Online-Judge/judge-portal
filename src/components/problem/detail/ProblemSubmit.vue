@@ -1,7 +1,7 @@
 <template>
-    <div class="flex h-full min-h-0 flex-col bg-card">
+    <div class="flex h-full min-h-0 min-w-0 flex-col bg-card">
         <!-- Toolbar: language and its compiler on the left; clear, settings and focus mode on the right. -->
-        <div class="flex h-11 flex-none items-center gap-2.5 border-b border-border pr-2 pl-2.5">
+        <div class="flex h-11 flex-none items-center gap-2.5 border-b border-border bg-muted/40 pr-2 pl-2.5">
             <Select v-model="selectedLanguage">
                 <SelectTrigger size="sm" class="h-[30px] w-[132px]" aria-label="Language">
                     <SelectValue>
@@ -87,12 +87,11 @@
         </div>
 
         <!-- Status bar: where the cursor is, and whether the draft is kept in this browser. -->
-        <div class="flex h-7 flex-none items-center gap-4 border-t border-border px-3.5 text-xs text-muted-foreground">
+        <div class="flex h-7 flex-none items-center gap-4 border-t border-border bg-muted/40 px-3.5 text-xs text-muted-foreground">
             <span class="tabular">Ln {{ cursor.line }}, Col {{ cursor.column }}</span>
             <span class="hidden sm:inline">Spaces: {{ TAB_SIZE }}</span>
             <span class="flex-1" />
             <span v-if="draftSaved" class="inline-flex items-center gap-1.5" data-test="draft-status">
-                <span class="size-1.5 rounded-full bg-success" aria-hidden="true" />
                 Draft saved
             </span>
         </div>

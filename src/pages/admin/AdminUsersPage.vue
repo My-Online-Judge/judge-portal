@@ -1,5 +1,5 @@
 <template>
-    <div class="flex flex-col gap-[18px]">
+    <div class="flex flex-col gap-6">
         <PageHeader title="Users" description="Accounts, roles and access. Disabled users can't sign in.">
             <template v-if="canCreate" #actions>
                 <Button @click="openCreate">
@@ -86,10 +86,10 @@
                                     <span class="flex min-w-0 items-center gap-2.5">
                                         <Avatar size="sm">
                                             <AvatarImage v-if="u.avatar" :src="u.avatar" :alt="u.username" />
-                                            <AvatarFallback class="bg-primary-soft text-[10.5px] font-semibold text-info-ink">{{ initialsOf(u) }}</AvatarFallback>
+                                            <AvatarFallback class="bg-primary-soft text-xs font-semibold text-info-ink">{{ initialsOf(u) }}</AvatarFallback>
                                         </Avatar>
                                         <span class="flex min-w-0 flex-col leading-[1.3]">
-                                            <b class="truncate text-[13px] font-semibold">
+                                            <b class="truncate text-sm font-semibold">
                                                 {{ u.name || u.username }}
                                                 <span v-if="isSelf(u)" class="ml-1 text-xs font-normal text-muted-foreground">(you)</span>
                                             </b>
@@ -97,7 +97,7 @@
                                         </span>
                                     </span>
                                 </td>
-                                <td class="text-[13px] text-muted-foreground">{{ u.email }}</td>
+                                <td class="text-sm text-muted-foreground">{{ u.email }}</td>
                                 <td>
                                     <div v-if="u.roles?.length" class="flex flex-wrap gap-1">
                                         <Badge v-for="r in u.roles" :key="r.id" variant="mono">{{ r.name }}</Badge>
@@ -121,7 +121,7 @@
                                         </Badge>
                                     </span>
                                 </td>
-                                <td class="num font-sans text-[13px] text-muted-foreground">{{ formatDate(u.createdAt) }}</td>
+                                <td class="num font-sans text-sm text-muted-foreground">{{ formatDate(u.createdAt) }}</td>
                                 <td class="act">
                                     <RowActionsMenu v-if="rowActions(u).length" :items="rowActions(u)" :label="u.name || u.username" />
                                 </td>
@@ -181,9 +181,9 @@
                         <div class="max-h-[30vh] space-y-1 overflow-y-auto rounded-lg border border-border p-2">
                             <label v-for="role in assignableRoles" :key="role.id" class="flex cursor-pointer items-center gap-2.5 rounded px-2 py-1.5 hover:bg-muted/40">
                                 <Checkbox :model-value="createRoleIds.has(role.id)" @update:model-value="(v) => toggleCreateRole(role.id, v)" />
-                                <span class="font-mono text-[12px] text-foreground">{{ role.name }}</span>
+                                <span class="font-mono text-xs text-foreground">{{ role.name }}</span>
                             </label>
-                            <p v-if="assignableRoles.length === 0" class="px-2 py-1 text-[12px] text-muted-foreground">No roles available.</p>
+                            <p v-if="assignableRoles.length === 0" class="px-2 py-1 text-xs text-muted-foreground">No roles available.</p>
                         </div>
                     </div>
                 </div>
@@ -250,11 +250,11 @@
                     <label v-for="role in assignableRoles" :key="role.id" class="flex cursor-pointer items-start gap-2.5 rounded px-2 py-2 hover:bg-muted/40">
                         <Checkbox class="mt-0.5" :model-value="rolesSelected.has(role.id)" @update:model-value="(v) => toggleRole(role.id, v)" />
                         <span class="flex min-w-0 flex-col">
-                            <span class="font-mono text-[12px] text-foreground">{{ role.name }}</span>
-                            <span v-if="role.description" class="text-[12px] text-muted-foreground">{{ role.description }}</span>
+                            <span class="font-mono text-xs text-foreground">{{ role.name }}</span>
+                            <span v-if="role.description" class="text-xs text-muted-foreground">{{ role.description }}</span>
                         </span>
                     </label>
-                    <p v-if="assignableRoles.length === 0" class="px-2 py-1 text-[12px] text-muted-foreground">No roles available.</p>
+                    <p v-if="assignableRoles.length === 0" class="px-2 py-1 text-xs text-muted-foreground">No roles available.</p>
                 </div>
                 <DialogFooter class="items-center gap-2 sm:justify-between">
                     <span class="text-xs text-muted-foreground"><span class="font-mono text-foreground">{{ rolesSelected.size }}</span> selected</span>

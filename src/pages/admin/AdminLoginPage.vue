@@ -1,13 +1,13 @@
 <template>
     <div class="flex min-h-screen items-start justify-center bg-background px-4 py-12 sm:items-center">
-        <div class="flex w-full max-w-[400px] flex-col gap-4 rounded-xl border border-border bg-card p-[26px] shadow-[var(--shadow-md)]">
+        <div class="flex w-full max-w-md flex-col gap-6 rounded-xl border border-border bg-card p-6 sm:p-8">
             <div class="flex items-center gap-2.5">
-                <b class="font-display text-[15px]">MOJ</b>
+                <b class="font-display text-base">MOJ</b>
                 <Badge variant="neutral" class="h-5">Admin</Badge>
             </div>
             <div>
-                <h1 class="text-[22px] leading-tight font-bold tracking-[-0.02em]">Sign in to the admin console</h1>
-                <p class="mt-1 text-[13px] text-muted-foreground">
+                <h1 class="min-w-0 text-2xl leading-tight font-semibold tracking-tight">Sign in to the admin console</h1>
+                <p class="mt-1 text-sm text-muted-foreground">
                     For teachers and admins.
                     <template v-if="returnLabel">Afterwards you'll return to <b class="font-semibold text-foreground">{{ returnLabel }}</b>.</template>
                 </p>
@@ -48,7 +48,7 @@
                 <div
                     v-if="alert"
                     role="alert"
-                    class="flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-[12.5px] leading-normal"
+                    class="flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm leading-normal"
                     :class="alertTone[alert.tone]"
                 >
                     <component :is="alert.icon" class="mt-px size-4 shrink-0" aria-hidden="true" />
@@ -63,7 +63,7 @@
 
             <RouterLink
                 :to="ROUTE_PATH.PROBLEM"
-                class="mx-auto inline-flex items-center gap-1.5 rounded-sm text-[13px] text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                class="mx-auto inline-flex items-center gap-1.5 rounded-sm text-sm text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
                 <ArrowLeft class="size-3.5" aria-hidden="true" />
                 Back to problems

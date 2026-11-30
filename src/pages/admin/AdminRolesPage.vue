@@ -1,5 +1,5 @@
 <template>
-    <div class="flex flex-col gap-[18px]">
+    <div class="flex flex-col gap-6">
         <PageHeader title="Roles" description="Roles and the permissions they grant. ADMIN and SYS_ROOT always have every permission.">
             <template #actions>
                 <Button variant="secondary" :disabled="isLoading" @click="reload">
@@ -38,7 +38,7 @@
                                 <!-- Role name + description -->
                                 <td class="py-3 pl-4 align-top">
                                     <div class="flex min-w-0 flex-col">
-                                        <span class="flex items-center gap-1.5 font-mono text-[13px] font-semibold text-foreground">
+                                        <span class="flex items-center gap-1.5 font-mono text-sm font-semibold text-foreground">
                                             <Lock v-if="isLocked(role)" class="size-3 text-muted-foreground" aria-hidden="true" />
                                             {{ role.name }}
                                         </span>
@@ -106,14 +106,14 @@
                     <p v-if="catalogGroups.length === 0" class="rounded-lg border border-dashed border-border px-4 py-8 text-center text-xs text-muted-foreground">
                         No permissions in the catalog.
                     </p>
-                    <section v-for="group in catalogGroups" :key="group.resource" class="overflow-hidden rounded-lg border border-border">
+                    <section v-for="group in catalogGroups" :key="group.resource" class="border-b border-border pb-4 last:border-b-0 last:pb-0">
                         <label class="flex cursor-pointer items-center gap-2.5 border-b border-border bg-muted/30 px-3 py-2">
                             <Checkbox
                                 :model-value="groupState(group.names)"
                                 @update:model-value="(v) => toggleGroup(group.names, v)"
                             />
                             <span class="text-sm font-medium text-foreground">{{ group.label }}</span>
-                            <span class="ml-auto text-[11px] text-muted-foreground">
+                            <span class="ml-auto text-xs text-muted-foreground">
                                 <span class="font-mono">{{ selectedInGroup(group.names) }}</span> of <span class="font-mono">{{ group.names.length }}</span>
                             </span>
                         </label>
@@ -129,8 +129,8 @@
                                     @update:model-value="(v) => toggle(name, v)"
                                 />
                                 <span class="flex min-w-0 flex-col">
-                                    <code class="font-mono text-[12px] text-foreground">{{ name }}</code>
-                                    <span v-if="descOf(name)" class="text-[12px] text-muted-foreground">{{ descOf(name) }}</span>
+                                    <code class="font-mono text-xs text-foreground">{{ name }}</code>
+                                    <span v-if="descOf(name)" class="text-xs text-muted-foreground">{{ descOf(name) }}</span>
                                 </span>
                             </label>
                         </div>

@@ -1,6 +1,6 @@
 <template>
-    <header class="sticky top-0 z-50 border-b border-border bg-background">
-        <div class="mx-auto flex h-16 max-w-[84rem] items-center gap-2.5 px-4 md:gap-10 md:px-6 lg:px-10">
+    <header class="sticky top-0 z-50 border-b border-border bg-card">
+        <div class="mx-auto flex h-16 max-w-[84rem] items-center gap-2.5 px-4 md:gap-8 md:px-6 lg:px-10">
             <!-- Below md the nav moves into a left sheet behind this button -->
             <MobileNav :items="navItems" />
 
@@ -10,8 +10,8 @@
 
             <nav aria-label="Main" class="hidden self-stretch md:flex md:gap-6">
                 <RouterLink v-for="item in navItems" :key="item.to" :to="item.to"
-                    class="relative flex items-center self-stretch rounded-sm px-1 text-sm font-medium text-ink-2 transition-colors motion-reduce:transition-none hover:text-foreground focus-visible:-outline-offset-2"
-                    active-class="!text-foreground after:absolute after:inset-x-1 after:-bottom-px after:h-0.5 after:bg-primary">
+                    class="relative flex items-center self-stretch rounded-md px-2 text-sm font-medium text-ink-2 transition-colors motion-reduce:transition-none hover:text-foreground focus-visible:-outline-offset-2"
+                    active-class="!text-foreground after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:bg-primary">
                     {{ item.label }}
                 </RouterLink>
             </nav>
@@ -20,7 +20,7 @@
                 <template v-if="authStore.isAuthenticated && authStore.user">
                     <DropdownMenu>
                         <DropdownMenuTrigger as-child>
-                            <button type="button" class="relative flex cursor-pointer items-center rounded-md p-1 hover:bg-muted data-[state=open]:bg-muted after:absolute after:inset-x-0 after:-inset-y-0.5"
+                            <button type="button" class="relative flex cursor-pointer items-center rounded-md border border-transparent p-1 hover:border-border hover:bg-muted data-[state=open]:bg-muted after:absolute after:inset-x-0 after:-inset-y-0.5"
                                 :aria-label="`Account menu for ${authStore.user.name}`">
                                 <Avatar class="size-8">
                                     <AvatarImage v-if="authStore.user.avatar" :src="authStore.user.avatar" :alt="authStore.user.username" />

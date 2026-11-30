@@ -66,7 +66,7 @@ const onInput = (e: Event) => {
                 {{ tag }}
                 <button
                     type="button"
-                    class="grid size-4 cursor-pointer place-items-center rounded-[4px] text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    class="grid size-4 cursor-pointer place-items-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     :aria-label="`Remove tag ${tag}`"
                     @click="remove(tag)"
                 >
@@ -79,7 +79,7 @@ const onInput = (e: Event) => {
                 :placeholder="full ? `Maximum ${MAX_TAGS} tags` : 'Add a tag…'"
                 :aria-invalid="error ? true : undefined"
                 aria-label="Add tag"
-                class="h-[22px] min-w-[8rem] flex-1 bg-transparent font-mono text-[12.5px] text-foreground outline-none placeholder:font-sans placeholder:text-muted-foreground disabled:cursor-not-allowed"
+                class="h-6 min-w-[8rem] flex-1 bg-transparent font-mono text-sm text-foreground outline-none placeholder:font-sans placeholder:text-muted-foreground disabled:cursor-not-allowed"
                 @input="onInput"
                 @keydown="onKeydown"
                 @focus="focused = true"
@@ -88,7 +88,7 @@ const onInput = (e: Event) => {
         <ul v-if="focused && !full && filtered.length"
             class="absolute top-full z-10 mt-1 max-h-48 w-full overflow-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-[var(--shadow-lg)]">
             <li v-for="s in filtered" :key="s" data-testid="tag-suggestion"
-                class="cursor-pointer rounded-md px-2 py-1.5 font-mono text-[12.5px] text-foreground hover:bg-accent"
+                class="cursor-pointer rounded-md px-2 py-1.5 font-mono text-sm text-foreground hover:bg-accent"
                 @mousedown.prevent="add(s)">
                 {{ s }}
             </li>

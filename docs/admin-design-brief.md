@@ -13,8 +13,10 @@ an **ops tool**, not a marketing page — density, clarity, and trust beat decor
 
 ## Foundation (do NOT reinvent)
 
+The current system adapts Astryx semantic roles to Vue and Reka. Read `../DESIGN.md` and `astryx-vue-design.md`: these own geometry and the integration boundary. Do not import React components into Vue templates.
+
 Extends the existing product design system: **shadcn-vue "new-york"** + **Tailwind v4** semantic
-tokens in `src/assets/main.css` (incl. `--color-sidebar-*`, dark mode via `.dark`), **lucide**
+tokens in `src/assets/main.css` (incl. `--color-sidebar-*`, dark mode via `data-theme`), **lucide**
 icons, `cn()` from `src/lib/utils.ts`. Consistency with the contestant portal is intentional —
 the admin area is a focused sub-section, not a separate visual identity. Use the existing
 `src/components/ui/*` primitives (button, input, label, textarea, select, switch, dialog, table,
@@ -39,7 +41,7 @@ card, badge, pagination, toast, tooltip, dropdown-menu, avatar).
 
 **Layout**:
 - Shell: fixed left **sidebar (~240px)** with grouped sections + a content **top bar** (page title
-  + breadcrumb + current admin identity). Content = cards/tables on `bg-background`.
+  + breadcrumb + current admin identity). Content = readable `bg-card` work surfaces on a distinct `bg-background` canvas, capped at 84rem.
 - Sidebar groups (labels encode structure): **OVERVIEW** (Dashboard) · **CONTENT** (Problems) ·
   **INFRASTRUCTURE** (Judge servers) · **ACCESS** (Roles, Users). Show only items the user has
   permission for.

@@ -1,0 +1,44 @@
+{
+  "scope": "app",
+  "mode": "redesign",
+  "framework": "Vue 3 + Reka UI",
+  "design": "Astryx semantic roles adapted to Cobalt; no React runtime",
+  "preserved": [
+    "Vue script sections",
+    "routes",
+    "API contracts",
+    "permissions",
+    "editor and verdict behavior"
+  ],
+  "changed": [
+    "surface hierarchy",
+    "shared controls",
+    "Client templates",
+    "Admin templates",
+    "responsive form sections"
+  ],
+  "sources": [
+    "src/assets/main.css",
+    "src/assets/astryx-tokens.css",
+    "DESIGN.md",
+    "docs/astryx-vue-design.md"
+  ],
+  "checks": {
+    "typecheck": "pass",
+    "eslint": "pass",
+    "tests": {
+      "files": 115,
+      "tests": 845,
+      "status": "pass",
+      "environment": "NODE_OPTIONS=--no-experimental-webstorage"
+    },
+    "build": "pass",
+    "initial_js_gzip_bytes": 375097,
+    "initial_js_budget_bytes": 409600,
+    "vue_script_blocks_changed": 0
+  },
+  "limitations": [
+    "Astryx npm packages unavailable (ENOTFOUND); role adapter only",
+    "Dev server bind blocked (EPERM); browser screenshots and visual finish not verified"
+  ]
+}

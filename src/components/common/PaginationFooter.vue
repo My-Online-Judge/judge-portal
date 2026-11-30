@@ -9,7 +9,7 @@
             </template>
         </p>
 
-        <div v-if="pagination.totalElements > 0" class="flex items-center gap-4">
+        <div v-if="pagination.totalElements > 0" class="flex flex-wrap items-center gap-3">
             <!-- Pagination Controls -->
             <div v-if="pagination.totalPages > 1" class="flex items-center gap-2 sm:hidden">
                 <Button variant="outline" size="sm" :disabled="!pagination.hasPrev" @click="handlePageChange(currentPage - 1)">Previous</Button>

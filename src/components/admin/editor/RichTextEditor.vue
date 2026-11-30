@@ -191,12 +191,14 @@ onBeforeUnmount(() => editor.value?.destroy())
 
 /* Headings */
 .rte :deep(.tiptap h2) {
+    text-wrap: balance;
     font-size: 1.25rem;
     font-weight: 600;
     line-height: 1.3;
     margin: 1rem 0 0.5rem;
 }
 .rte :deep(.tiptap h3) {
+    text-wrap: balance;
     font-size: 1.075rem;
     font-weight: 600;
     line-height: 1.3;

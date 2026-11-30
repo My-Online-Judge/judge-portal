@@ -1,5 +1,5 @@
 <template>
-    <div class="flex flex-col gap-[18px]">
+    <div class="flex flex-col gap-6">
         <PageHeader title="Problems" description="Create, edit and retire problems. Inactive problems are hidden from students.">
             <template v-if="canCreate" #actions>
                 <Button @click="goCreate">
@@ -11,7 +11,7 @@
 
         <!-- List card -->
         <div class="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
-            <div class="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2.5">
+            <div class="flex flex-wrap items-center gap-3 border-b border-border bg-muted/50 px-4 py-3">
                 <div class="relative w-full sm:w-[280px]">
                     <Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                     <Input v-model="search" type="search" placeholder="Search title or slug" class="pl-8" aria-label="Search problems" />
@@ -73,7 +73,7 @@
                                         <span
                                             v-for="tag in problem.tags"
                                             :key="tag"
-                                            class="inline-flex h-[22px] items-center rounded-md border border-border bg-card px-2 font-mono text-[11.5px] whitespace-nowrap text-foreground"
+                                            class="inline-flex h-6 items-center px-1 text-xs whitespace-nowrap text-muted-foreground"
                                         >{{ tag }}</span>
                                     </div>
                                     <span v-else class="text-muted-foreground">-</span>
