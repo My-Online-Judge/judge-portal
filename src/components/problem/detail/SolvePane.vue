@@ -6,7 +6,7 @@
         <ResizablePanelGroup direction="vertical" auto-save-id="problem-solve-split">
             <ResizablePanel :default-size="EDITOR_SPLIT" :min-size="25"
                 :class="view === 'result' ? '!hidden' : view === 'code' ? '!flex-[1_1_0%]' : ''">
-                <section aria-label="Editor" class="h-full overflow-hidden rounded-xl border border-border bg-card">
+                <section aria-label="Editor" class="h-full min-w-0 overflow-hidden rounded-xl border border-border bg-card">
                     <ProblemSubmit ref="submitRef" :languages="languages || undefined" :problem-slug="slug"
                         :actions-to="actionsTarget" :contest-slug="contestSlug" :disabled-reason="disabledReason"
                         :focused="focused" @success="onSubmit" @contest-not-running="emit('contest-not-running')"
@@ -17,9 +17,9 @@
             <ResizablePanel ref="consolePanel" :default-size="100 - EDITOR_SPLIT" :min-size="16" collapsible
                 :collapsed-size="COLLAPSED_SIZE" :class="view === 'code' ? '!hidden' : view === 'result' ? '!flex-[1_1_0%]' : ''"
                 @collapse="consoleCollapsed = true" @expand="consoleCollapsed = false">
-                <section aria-label="Console" class="h-full overflow-hidden rounded-xl border border-border bg-card">
+                <section aria-label="Console" class="h-full min-w-0 overflow-hidden rounded-xl border border-border bg-card">
                     <Tabs v-model="tab" class="flex h-full min-h-0 flex-col gap-0">
-                        <div class="flex h-11 flex-none items-stretch border-b border-border pr-1.5 pl-1">
+                        <div class="flex h-11 flex-none items-stretch border-b border-border bg-muted/40 pr-1.5 pl-1">
                             <TabsList class="h-auto items-stretch gap-0.5 rounded-none bg-transparent p-0">
                                 <TabsTrigger v-for="t in tabs" :key="t.value" :value="t.value"
                                     :data-test="`console-tab-${t.value}`" class="gap-2 px-3 text-sm">
@@ -44,7 +44,7 @@
                                 <ChevronDown v-else />
                             </Button>
                         </div>
-                        <div class="min-h-0 flex-1 overflow-y-auto">
+                        <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
                             <TabsContent value="testcases" force-mount class="mt-0 data-[state=inactive]:hidden">
                                 <TestcasesPanel ref="testcasesRef" :problem-slug="slug" :contest-slug="contestSlug"
                                     :sample-input="sampleInput" :sample-output="sampleOutput" />

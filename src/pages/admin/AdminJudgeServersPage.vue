@@ -1,5 +1,5 @@
 <template>
-    <div class="flex flex-col gap-[18px]">
+    <div class="flex flex-col gap-6">
         <PageHeader
             title="Judge servers"
             description="Servers report a heartbeat every few seconds. A server is offline when its last heartbeat is too old."
@@ -26,7 +26,7 @@
                 @retry="load"
             >
                 <template #skeleton>
-                    <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">
                         <div v-for="n in 3" :key="n" class="flex flex-col gap-3.5 rounded-xl border border-border bg-card p-4">
                             <span class="sk h-4 w-28" />
                             <span class="sk w-full" />
@@ -35,7 +35,7 @@
                     </div>
                 </template>
 
-                <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     <article
                         v-for="server in sortedServers"
                         :key="`${server.hostname}-${server.ip}`"
@@ -45,16 +45,15 @@
                     >
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
-                                <b class="block truncate font-mono text-[13px] font-semibold">{{ server.hostname }}</b>
-                                <div class="meta-strip font-mono text-[11.5px] text-muted-foreground">
-                                    <span>{{ server.ip }}</span>
+                                <b class="block truncate font-mono text-sm font-semibold">{{ server.hostname }}</b>
+                                <div class="meta-strip text-xs text-muted-foreground">
+                                    <code class="font-mono">{{ server.ip }}</code>
                                     <span>judger v{{ server.judgerVersion }}</span>
                                     <span>{{ server.cpuCore }} cores</span>
                                 </div>
                             </div>
                             <Badge :variant="serverStatus(server).variant">
-                                <span v-if="serverStatus(server).dot" class="size-[7px] shrink-0 rounded-full bg-current" aria-hidden="true" />
-                                <component :is="serverStatus(server).icon" v-else-if="serverStatus(server).icon" aria-hidden="true" />
+                                <component :is="serverStatus(server).icon" v-if="serverStatus(server).icon" aria-hidden="true" />
                                 {{ serverStatus(server).label }}
                             </Badge>
                         </div>
@@ -63,7 +62,7 @@
                         <template v-if="serverStatus(server).health === 'offline'">
                             <div
                                 role="status"
-                                class="flex items-start gap-2.5 rounded-lg border border-[color-mix(in_oklch,var(--destructive)_25%,transparent)] bg-destructive-soft px-3 py-2.5 text-[12.5px] leading-normal text-destructive-ink"
+                                class="flex items-start gap-2.5 rounded-lg border border-[color-mix(in_oklch,var(--destructive)_25%,transparent)] bg-destructive-soft px-3 py-2.5 text-sm leading-normal text-destructive-ink"
                             >
                                 <Activity class="mt-px size-4 shrink-0" aria-hidden="true" />
                                 <span>No heartbeat for <b class="font-semibold">{{ relativeTime(server.lastHeartbeat) }}</b>. New submissions go to the servers that are online.</span>

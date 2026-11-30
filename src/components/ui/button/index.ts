@@ -13,22 +13,22 @@ export const buttonVariants = cva(
         destructive:
           "bg-destructive text-[var(--destructive-foreground)] hover:bg-[color-mix(in_oklch,var(--destructive)_86%,var(--foreground))] focus-visible:outline-destructive",
         secondary:
-          "border-rule-2 bg-transparent text-foreground hover:bg-muted hover:border-input",
+          "border-rule-2 bg-card text-foreground hover:bg-muted hover:border-input",
         outline:
-          "border-rule-2 bg-transparent text-foreground hover:bg-muted hover:border-input",
+          "border-rule-2 bg-card text-foreground hover:bg-muted hover:border-input",
         ghost:
           "text-ink-2 hover:bg-muted hover:text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
-      // Two heights (36 and 32px). Each carries an ::after that pads the hit target to 44px. The inset counts from the
+      // Two heights (40 and 32px). Each carries an ::after that pads the hit target to 44px. The inset counts from the
       // padding edge, so it is 1px more than the 4px (6px) of padding wanted outside the 1px border.
       size: {
-        "default": "relative h-9 px-4 has-[>svg]:px-3 after:absolute after:inset-x-0 after:-inset-y-1.25",
+        "default": "relative h-10 px-4 has-[>svg]:px-3 after:absolute after:inset-x-0 after:-inset-y-0.75",
         "sm": "relative h-8 gap-1.5 px-3 has-[>svg]:px-2.5 after:absolute after:inset-x-0 after:-inset-y-1.75",
-        "lg": "relative h-9 px-4 has-[>svg]:px-3 after:absolute after:inset-x-0 after:-inset-y-1.25",
-        "icon": "relative size-9 after:absolute after:inset-x-0 after:-inset-y-1.25",
+        "lg": "relative h-10 px-4 has-[>svg]:px-3 after:absolute after:inset-x-0 after:-inset-y-0.75",
+        "icon": "relative size-10 after:absolute after:inset-x-0 after:-inset-y-0.75",
         "icon-sm": "relative size-8 after:absolute after:inset-x-0 after:-inset-y-1.75",
-        "icon-lg": "relative size-9 after:absolute after:inset-x-0 after:-inset-y-1.25",
+        "icon-lg": "relative size-10 after:absolute after:inset-x-0 after:-inset-y-0.75",
       },
     },
     defaultVariants: {

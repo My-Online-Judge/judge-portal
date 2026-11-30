@@ -1,5 +1,5 @@
 <template>
-    <div class="flex flex-col gap-[18px]">
+    <div class="flex flex-col gap-6">
         <PageHeader title="Submissions" description="Every submission, newest first. Open one to read its source, or judge it again.">
             <template v-if="canRejudge" #actions>
                 <Button variant="secondary" @click="openRejudgeProblem">
@@ -90,7 +90,7 @@
                                         @click.stop
                                     >{{ s.problemSlug }}</RouterLink>
                                 </td>
-                                <td class="text-[13px] whitespace-nowrap">{{ s.language }}</td>
+                                <td class="text-sm whitespace-nowrap">{{ s.language }}</td>
                                 <td><VerdictChip :status="s.status" size="sm" /></td>
                                 <td class="num">{{ formatMs(s.cpuTime) }}</td>
                                 <td class="num">{{ formatMem(s.memory) }}</td>

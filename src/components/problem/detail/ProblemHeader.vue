@@ -1,6 +1,6 @@
 <template>
     <header class="flex flex-col">
-        <h1 v-if="!compact" class="text-2xl leading-tight font-bold tracking-[-0.015em] text-balance text-foreground">{{ problem.title }}</h1>
+        <h1 v-if="!compact" class="min-w-0 font-display text-2xl leading-tight text-balance text-foreground">{{ problem.title }}</h1>
         <ul :class="[compact ? '' : 'mt-3.5', 'flex flex-wrap items-center gap-2']" aria-label="Difficulty and tags">
             <li v-if="!compact" :class="['inline-flex h-[26px] items-center rounded-md px-2.5 text-xs font-semibold', difficultyTone]"
                 data-test="difficulty">

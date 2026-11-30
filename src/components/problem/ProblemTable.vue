@@ -1,11 +1,11 @@
 <template>
-    <!-- The rows sit 12 px outside the column so their text lines up with the page head; hover and the rules reach the gutter. -->
-    <div class="-mx-3">
+    <!-- Rows reach the list panel edges; title cells keep the same inset as the search toolbar. -->
+    <div class="-mx-4 lg:-mx-5">
         <!-- Table from 640 px up. Tags join it from xl: the rail takes 304 px from lg, and Title has to keep the rest. -->
         <Table class="hidden sm:table">
             <TableHeader>
                 <TableRow class="hover:bg-transparent">
-                    <TableHead scope="col">Title</TableHead>
+                    <TableHead scope="col" class="pl-4 lg:pl-5">Title</TableHead>
                     <TableHead v-if="showTags" scope="col" class="hidden w-60 xl:table-cell">Tags</TableHead>
                     <TableHead scope="col" class="w-30">Difficulty</TableHead>
                     <TableHead scope="col" class="w-30 text-right">Acceptance</TableHead>
@@ -14,7 +14,7 @@
             </TableHeader>
             <TableBody>
                 <TableRow v-for="problem in problems" :key="problem.id">
-                    <TableCell class="whitespace-normal">
+                    <TableCell class="whitespace-normal pl-4 lg:pl-5">
                         <RouterLink :to="'/problems/' + problem.problemSlug"
                             class="text-base font-medium text-foreground hover:text-primary hover:underline">
                             {{ problem.title }}
@@ -40,7 +40,7 @@
         <ul class="m-0 list-none p-0 sm:hidden">
             <li v-for="problem in problems" :key="problem.id" class="border-b border-border">
                 <RouterLink :to="'/problems/' + problem.problemSlug"
-                    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-3 py-3 transition-colors hover:bg-muted">
+                    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-4 transition-colors hover:bg-muted">
                     <span class="min-w-0 text-base font-medium text-foreground">{{ problem.title }}</span>
                     <ChevronRight class="size-4 text-muted-foreground" aria-hidden="true" />
                     <span v-if="showTags && problem.tags?.length" class="col-span-2 text-sm text-muted-foreground">{{ tagText(problem) }}</span>

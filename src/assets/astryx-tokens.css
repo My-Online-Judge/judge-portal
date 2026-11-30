@@ -1,0 +1,30 @@
+/* Astryx semantic role adapter for My OJ's Vue/REKA primitives.
+ * Names follow the public Astryx Tailwind bridge, values inherit the existing
+ * brand tokens. This is not the React component runtime or a vendored theme.
+ * Reference: https://github.com/meta/astryx/blob/main/packages/core/src/tailwind-theme.css
+ */
+:root {
+  --color-text-primary: var(--foreground);
+  --color-text-secondary: var(--ink-2);
+  --color-text-disabled: var(--muted-foreground);
+  --color-text-accent: var(--link);
+  --color-background-body: var(--background);
+  --color-background-surface: var(--card);
+  --color-background-card: var(--card);
+  --color-background-popover: var(--popover);
+  --color-background-muted: var(--muted);
+  --color-border-emphasized: var(--rule-2);
+  --color-on-accent: var(--primary-foreground);
+  --spacing-1: 0.25rem;
+  --radius-inner: 4px;
+  --radius-element: 8px;
+  --radius-container: 12px;
+  --radius-page: 16px;
+  --size-element-sm: 32px;
+  --size-element-md: 40px;
+  --size-element-lg: 44px;
+  --scrim: oklch(15% 0.015 262 / 0.48);
+}
+:root[data-theme="dark"] {
+  --scrim: oklch(10% 0.015 262 / 0.64);
+}

@@ -117,7 +117,7 @@
                         <p class="text-xs text-muted-foreground">In your time zone.</p>
                     </div>
 
-                    <p v-if="locked" id="contest-locked" class="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-[13px] text-muted-foreground">
+                    <p v-if="locked" id="contest-locked" class="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
                         <Lock class="size-4 shrink-0" aria-hidden="true" />
                         Problems, start time and registration are locked once the contest has started
                     </p>
@@ -131,7 +131,7 @@
                             </span>
                         </div>
 
-                        <p v-if="problemsHidden" class="rounded-lg border border-dashed border-border px-3 py-2.5 text-[13px] text-muted-foreground">
+                        <p v-if="problemsHidden" class="rounded-lg border border-dashed border-border px-3 py-2.5 text-sm text-muted-foreground">
                             You can't see this contest's problems before it starts. Saving keeps them as they are.
                         </p>
 
@@ -158,7 +158,7 @@
                                     <span class="w-5 shrink-0 font-mono text-sm font-semibold">{{ labelFor(i) }}</span>
                                     <span class="flex min-w-0 flex-1 flex-col">
                                         <span class="truncate text-sm font-medium">{{ titles[slug] ?? slug }}</span>
-                                        <span class="truncate font-mono text-[11.5px] text-muted-foreground">{{ slug }}</span>
+                                        <span class="truncate font-mono text-xs text-muted-foreground">{{ slug }}</span>
                                     </span>
                                     <span class="flex shrink-0 items-center">
                                         <Button type="button" variant="ghost" size="icon-sm" :aria-label="`Move ${labelFor(i)} up`" :disabled="locked || i === 0" @click="move(i, -1)">
@@ -180,13 +180,13 @@
                                     </span>
                                 </li>
                             </ol>
-                            <p v-else class="text-[13px] text-muted-foreground">No problems yet. Search for them above and add them in contest order.</p>
+                            <p v-else class="text-sm text-muted-foreground">No problems yet. Search for them above and add them in contest order.</p>
                         </template>
                     </section>
                 </div>
 
                 <DialogFooter class="items-center gap-2">
-                    <p v-if="attempted && invalid" role="alert" class="text-[13px] text-destructive-ink sm:mr-auto">{{ invalid }}</p>
+                    <p v-if="attempted && invalid" role="alert" class="text-sm text-destructive-ink sm:mr-auto">{{ invalid }}</p>
                     <Button type="button" variant="secondary" :disabled="saving" @click="onOpenChange(false)">Cancel</Button>
                     <Button type="submit" :disabled="saving">
                         <Loader2 v-if="saving" class="size-4 animate-spin" />

@@ -5,11 +5,11 @@
   <div v-else class="flex min-h-screen flex-col bg-background text-foreground">
     <Header />
 
-    <main class="mx-auto w-full max-w-[84rem] flex-1 px-4 py-8 md:px-6 lg:px-10">
+    <main class="mx-auto w-full max-w-[84rem] min-w-0 flex-1 px-4 py-6 md:px-6 md:py-8 lg:px-10">
       <RouterView />
     </main>
 
-    <footer class="border-t border-border py-6 text-sm text-muted-foreground">
+    <footer class="border-t border-border bg-card py-5 text-sm text-muted-foreground">
       <p class="mx-auto w-full max-w-[84rem] px-4 md:px-6 lg:px-10">MyOJ. Practice, submit and get judged in real time.</p>
     </footer>
   </div>

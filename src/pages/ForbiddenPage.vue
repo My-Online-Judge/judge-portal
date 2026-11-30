@@ -1,5 +1,5 @@
 <template>
-    <div class="flex flex-col items-start gap-4 py-12">
+    <div class="mx-auto flex max-w-2xl min-w-0 flex-col items-start gap-4 rounded-xl border border-border bg-card p-6 sm:p-10">
         <h1 class="font-display text-2xl text-foreground">You don't have access to this page</h1>
         <p v-if="signedIn" class="max-w-[52ch] text-base text-muted-foreground">
             You're signed in as <b class="font-semibold text-foreground">{{ username }}</b>. Ask an admin to add the permission you need to your role.

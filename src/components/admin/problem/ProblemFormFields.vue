@@ -76,14 +76,14 @@ const invalid = (key: string) => (props.errors?.[key] ? true : undefined)
 </script>
 
 <template>
-    <div class="flex flex-col gap-5">
+    <div class="flex min-w-0 flex-col gap-6">
         <!-- Basics -->
-        <section class="rounded-xl border border-border bg-card">
-            <div class="border-b border-border px-5 py-3.5">
+        <section class="grid min-w-0 rounded-xl border border-border bg-card lg:grid-cols-[12rem_minmax(0,1fr)]">
+            <div class="border-b border-border px-5 py-5 lg:border-r lg:border-b-0">
                 <h3 class="text-base font-medium text-foreground">Basics</h3>
                 <p class="mt-0.5 text-xs text-muted-foreground">Identity, limits and difficulty.</p>
             </div>
-            <div class="space-y-4 p-5">
+            <div class="min-w-0 space-y-5 p-5 sm:p-6">
                 <!-- Title -->
                 <div class="space-y-1.5">
                     <Label for="pf-title">Title <span class="text-destructive-ink">*</span></Label>
@@ -205,7 +205,7 @@ const invalid = (key: string) => (props.errors?.[key] ? true : undefined)
         </section>
 
         <!-- Statement -->
-        <section class="rounded-xl border border-border bg-card">
+        <section class="min-w-0 rounded-xl border border-border bg-card">
             <div class="flex items-start justify-between gap-4 border-b border-border px-5 py-3.5">
                 <div>
                     <h3 class="text-base font-medium text-foreground">Statement</h3>
@@ -213,12 +213,12 @@ const invalid = (key: string) => (props.errors?.[key] ? true : undefined)
                         The full problem statement, shown to solvers. Write math as $x^2$ or $$x^2$$.
                     </p>
                 </div>
-                <label class="flex shrink-0 items-center gap-2 text-[12.5px] text-muted-foreground">
+                <label class="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
                     Preview
                     <Switch v-model="preview" aria-label="Preview statement" />
                 </label>
             </div>
-            <div class="space-y-4 p-5">
+            <div class="min-w-0 space-y-6 p-5 sm:p-6">
                 <div class="space-y-1.5">
                     <Label>Description <span class="text-destructive-ink">*</span></Label>
                     <RichTextEditor
@@ -226,7 +226,7 @@ const invalid = (key: string) => (props.errors?.[key] ? true : undefined)
                         placeholder="Describe the problem. Use headings, lists and code blocks as needed."
                         @update:model-value="(v) => set('description', v)"
                     />
-                    <RichContent v-if="preview" :html="modelValue.description" class="rounded-lg border border-border bg-background p-4" />
+                    <RichContent v-if="preview" :html="modelValue.description" class="border-l-2 border-rule-2 pl-4" />
                     <p v-if="errorFor('description')" class="text-xs text-destructive-ink">{{ errorFor('description') }}</p>
                 </div>
 
@@ -237,7 +237,7 @@ const invalid = (key: string) => (props.errors?.[key] ? true : undefined)
                         placeholder="Describe the input format."
                         @update:model-value="(v) => set('inputDescription', v)"
                     />
-                    <RichContent v-if="preview" :html="modelValue.inputDescription" class="rounded-lg border border-border bg-background p-4" />
+                    <RichContent v-if="preview" :html="modelValue.inputDescription" class="border-l-2 border-rule-2 pl-4" />
                     <p v-if="errorFor('inputDescription')" class="text-xs text-destructive-ink">{{ errorFor('inputDescription') }}</p>
                 </div>
 
@@ -248,19 +248,19 @@ const invalid = (key: string) => (props.errors?.[key] ? true : undefined)
                         placeholder="Describe the expected output."
                         @update:model-value="(v) => set('outputDescription', v)"
                     />
-                    <RichContent v-if="preview" :html="modelValue.outputDescription" class="rounded-lg border border-border bg-background p-4" />
+                    <RichContent v-if="preview" :html="modelValue.outputDescription" class="border-l-2 border-rule-2 pl-4" />
                     <p v-if="errorFor('outputDescription')" class="text-xs text-destructive-ink">{{ errorFor('outputDescription') }}</p>
                 </div>
             </div>
         </section>
 
         <!-- Samples -->
-        <section class="rounded-xl border border-border bg-card">
-            <div class="border-b border-border px-5 py-3.5">
+        <section class="grid min-w-0 rounded-xl border border-border bg-card lg:grid-cols-[12rem_minmax(0,1fr)]">
+            <div class="border-b border-border px-5 py-5 lg:border-r lg:border-b-0">
                 <h3 class="text-base font-medium text-foreground">Samples</h3>
                 <p class="mt-0.5 text-xs text-muted-foreground">Plain example input and output.</p>
             </div>
-            <div class="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
+            <div class="grid min-w-0 grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-6">
                 <div class="space-y-1.5">
                     <Label for="pf-sample-in">Sample input <span class="text-destructive-ink">*</span></Label>
                     <Textarea
@@ -292,12 +292,12 @@ const invalid = (key: string) => (props.errors?.[key] ? true : undefined)
         </section>
 
         <!-- Hint -->
-        <section class="rounded-xl border border-border bg-card">
-            <div class="border-b border-border px-5 py-3.5">
+        <section class="grid min-w-0 rounded-xl border border-border bg-card lg:grid-cols-[12rem_minmax(0,1fr)]">
+            <div class="border-b border-border px-5 py-5 lg:border-r lg:border-b-0">
                 <h3 class="text-base font-medium text-foreground">Hint</h3>
                 <p class="mt-0.5 text-xs text-muted-foreground">An optional nudge for solvers.</p>
             </div>
-            <div class="p-5">
+            <div class="min-w-0 p-5 sm:p-6">
                 <div class="space-y-1.5">
                     <Label>Hint</Label>
                     <RichTextEditor
@@ -305,7 +305,7 @@ const invalid = (key: string) => (props.errors?.[key] ? true : undefined)
                         placeholder="Optional. A gentle hint toward the intended approach."
                         @update:model-value="(v) => set('hint', v)"
                     />
-                    <RichContent v-if="preview" :html="modelValue.hint" class="rounded-lg border border-border bg-background p-4" />
+                    <RichContent v-if="preview" :html="modelValue.hint" class="border-l-2 border-rule-2 pl-4" />
                     <p v-if="errorFor('hint')" class="text-xs text-destructive-ink">{{ errorFor('hint') }}</p>
                 </div>
             </div>

@@ -18,17 +18,17 @@
                 <!-- Running first, then upcoming, then past (contest enrollment design §5.1). An empty section stays,
                      with one quiet line, so the page keeps its shape between contests. -->
                 <section v-for="sec in sections" :key="sec.key" :aria-labelledby="`contests-${sec.key}`"
-                    class="flex flex-col gap-2">
-                    <h2 :id="`contests-${sec.key}`" class="flex items-baseline gap-2 text-base font-semibold text-foreground">
+                    class="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
+                    <h2 :id="`contests-${sec.key}`" class="flex items-baseline gap-2 px-5 pt-5 pb-3 text-base font-semibold text-foreground">
                         {{ sec.title }}
                         <span class="text-sm font-normal tabular-nums text-muted-foreground">{{ sec.items.length }}</span>
                     </h2>
-                    <p v-if="sec.items.length === 0" class="border-t border-rule-2 py-4 text-sm text-ink-2" :data-test="`empty-${sec.key}`">
+                    <p v-if="sec.items.length === 0" class="border-t border-border px-5 py-5 text-sm text-ink-2" :data-test="`empty-${sec.key}`">
                         {{ sec.empty }}
                     </p>
-                    <!-- The rows sit 12 px outside the column so their text lines up with the page head. Start, length
-                         and problem count are columns from lg; under it they sit under the title. -->
-                    <div v-else class="-mx-3">
+                    <!-- Each phase owns a table surface. Start, length and problem count become columns from lg;
+                         under it they sit under the title. -->
+                    <div v-else class="min-w-0">
                         <Table>
                             <TableHeader>
                                 <TableRow class="hover:bg-transparent">

@@ -1,5 +1,5 @@
 <template>
-    <div class="flex flex-col gap-[18px]">
+    <div class="flex flex-col gap-6">
         <PageHeader title="Permissions" description="The permission catalog, grouped by resource. Roles grant these. Read-only.">
             <template #actions>
                 <Button variant="secondary" :disabled="isLoading" @click="load">
@@ -33,12 +33,12 @@
                                 <tr class="bg-[color-mix(in_oklch,var(--muted)_50%,var(--card))]">
                                     <td colspan="2" class="h-[38px] font-semibold">
                                         {{ group.label }}
-                                        <span class="ml-1.5 font-mono text-[11px] font-normal text-muted-foreground">{{ group.names.length }}</span>
+                                        <span class="ml-1.5 font-mono text-xs font-normal text-muted-foreground">{{ group.names.length }}</span>
                                     </td>
                                 </tr>
                                 <tr v-for="name in group.names" :key="name">
                                     <td class="h-10 pl-7 font-mono text-xs">{{ name }}</td>
-                                    <td class="h-10 text-[13px] text-muted-foreground">{{ descOf(name) || '-' }}</td>
+                                    <td class="h-10 text-sm text-muted-foreground">{{ descOf(name) || '-' }}</td>
                                 </tr>
                             </template>
                         </tbody>

@@ -16,7 +16,7 @@
         <template v-else-if="contest">
             <!-- Page head (contest enrollment design §5.2): back link, title, status + countdown, then the facts as an
                  inline list, then the one action the viewer has right now. -->
-            <div class="flex flex-col gap-3">
+            <div class="min-w-0 rounded-xl border border-border bg-card p-5 sm:p-6 flex flex-col gap-4">
                 <RouterLink :to="ROUTE_PATH.CONTESTS"
                     class="relative inline-flex items-center gap-1 self-start rounded-sm text-sm text-ink-2 transition-colors motion-reduce:transition-none after:absolute after:inset-x-0 after:-inset-y-3 hover:text-primary">
                     <ChevronLeft class="size-4" aria-hidden="true" /> Contests
@@ -69,9 +69,9 @@
                 </div>
             </div>
 
-            <Tabs v-model="tab">
-                <!-- The tab row reaches 12 px into the gutter, as the tables do, so the first label lines up with the head. -->
-                <div class="-mx-3">
+            <Tabs v-model="tab" class="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5">
+                <!-- Tabs and their content share one reading surface and inset. -->
+                <div class="min-w-0">
                     <TabsList class="w-full">
                         <TabsTrigger value="overview"><Info aria-hidden="true" />Overview</TabsTrigger>
                         <TabsTrigger value="problems"><ListChecks aria-hidden="true" />Problems</TabsTrigger>
@@ -79,7 +79,7 @@
                     </TabsList>
                 </div>
 
-                <TabsContent value="overview" class="mt-4">
+                <TabsContent value="overview" class="mt-5">
                     <div class="flex flex-col gap-5">
                         <p v-if="contest.description" class="max-w-[64ch] text-base whitespace-pre-line text-ink-2">{{ contest.description }}</p>
                         <p v-else class="text-base text-ink-2">The organisers have not written a description.</p>
@@ -94,13 +94,13 @@
                     </div>
                 </TabsContent>
 
-                <TabsContent value="problems" class="mt-4">
+                <TabsContent value="problems" class="mt-5">
                     <!-- Nothing to list: say why (upcoming, not registered, or truly empty), in one centred line. -->
                     <div v-if="contest.problems.length === 0" class="flex flex-col items-center gap-3 py-10 text-center" data-test="problems-empty">
                         <p class="text-base text-ink-2">{{ problemsEmptyText }}</p>
                         <EnrollmentAction v-if="mustRegister" :contest="contest" @changed="onChanged" />
                     </div>
-                    <div v-else class="-mx-3">
+                    <div v-else class="min-w-0">
                         <Table>
                             <TableHeader>
                                 <TableRow class="hover:bg-transparent">
@@ -133,7 +133,7 @@
                     </div>
                 </TabsContent>
 
-                <TabsContent value="standings" class="mt-4">
+                <TabsContent value="standings" class="mt-5">
                     <!-- Mounted only while shown: it polls every 15 s while the contest runs. -->
                     <ContestScoreboard v-if="tab === 'standings'" :slug="contest.slug" :phase="contest.phase"
                         :ends-at="contest.endsAt" :offset-ms="offsetMs" :viewer-id="authStore.user?.id ?? null"

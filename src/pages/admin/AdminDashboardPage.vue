@@ -1,5 +1,5 @@
 <template>
-    <div class="flex flex-col gap-[18px]">
+    <div class="flex flex-col gap-6">
         <PageHeader title="Dashboard" description="Content, infrastructure and access at a glance.">
             <template v-if="hasPermission('problem:create')" #actions>
                 <Button as-child>
@@ -55,7 +55,7 @@
         <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <!-- Judge server health: numbers only -->
             <section class="min-w-0 overflow-hidden rounded-xl border border-border bg-card" aria-labelledby="dash-judges">
-                <div class="flex flex-wrap items-center gap-2.5 border-b border-border px-3.5 py-3">
+                <div class="flex flex-wrap items-center gap-3 border-b border-border px-5 py-4">
                     <h2 id="dash-judges" class="text-sm font-semibold">Judge server health</h2>
                     <span v-if="canReadJudgeServers && judgeTotal > 0" class="text-xs text-muted-foreground tabular-nums">
                         {{ judgeOnline }} of {{ judgeTotal }} online
@@ -72,8 +72,8 @@
                     </Button>
                 </div>
 
-                <p v-if="!canReadJudgeServers" class="px-3.5 py-8 text-center text-[13px] text-muted-foreground">
-                    Server health needs the <span class="font-mono">judgeserver:read</span> permission.
+                <p v-if="!canReadJudgeServers" class="px-4 py-8 text-center text-sm text-muted-foreground">
+                    Server health needs the <code class="font-mono">judgeserver:read</code> permission.
                 </p>
                 <ListStateShell
                     v-else
@@ -105,7 +105,7 @@
                                     :class="{ 'row-warn': serverStatus(server).health === 'offline' }"
                                 >
                                     <td>
-                                        <b class="font-mono text-[12.5px] font-semibold">{{ server.hostname }}</b>
+                                        <b class="font-mono text-sm font-semibold">{{ server.hostname }}</b>
                                         <div class="slug meta-strip">
                                             <span>{{ server.ip }}</span>
                                             <span>v{{ server.judgerVersion }}</span>
@@ -113,8 +113,7 @@
                                     </td>
                                     <td>
                                         <Badge :variant="serverStatus(server).variant">
-                                            <span v-if="serverStatus(server).dot" class="size-[7px] shrink-0 rounded-full bg-current" aria-hidden="true" />
-                                            <component :is="serverStatus(server).icon" v-else-if="serverStatus(server).icon" aria-hidden="true" />
+                                            <component :is="serverStatus(server).icon" v-if="serverStatus(server).icon" aria-hidden="true" />
                                             {{ serverStatus(server).label }}
                                         </Badge>
                                     </td>
@@ -139,7 +138,7 @@
 
             <!-- Recent activity: the latest problems -->
             <section class="min-w-0 overflow-hidden rounded-xl border border-border bg-card" aria-labelledby="dash-activity">
-                <div class="flex flex-wrap items-center gap-2.5 border-b border-border px-3.5 py-3">
+                <div class="flex flex-wrap items-center gap-3 border-b border-border px-5 py-4">
                     <h2 id="dash-activity" class="text-sm font-semibold">Recent activity</h2>
                     <span class="text-xs text-muted-foreground">Problems</span>
                 </div>
@@ -162,8 +161,8 @@
                         </Button>
                     </template>
                     <ul class="m-0 list-none py-1">
-                        <li v-for="problem in problems" :key="problem.id" class="flex items-center gap-2.5 px-3.5 py-[9px] text-[13px]">
-                            <span class="grid size-[26px] shrink-0 place-items-center rounded-[7px] bg-muted text-muted-foreground" aria-hidden="true">
+                        <li v-for="problem in problems" :key="problem.id" class="flex items-center gap-2.5 px-4 py-3 text-sm">
+                            <span class="grid size-5 shrink-0 place-items-center text-muted-foreground" aria-hidden="true">
                                 <component :is="activityIcon(problem)" class="size-3.5" />
                             </span>
                             <span class="min-w-0 flex-1 truncate">
@@ -177,7 +176,7 @@
                         </li>
                     </ul>
                 </ListStateShell>
-                <div class="border-t border-border px-3.5 py-2.5">
+                <div class="border-t border-border px-4 py-2.5">
                     <RouterLink
                         :to="ROUTE_PATH.ADMIN_PROBLEMS"
                         class="inline-flex items-center gap-1 rounded-sm text-xs font-medium text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

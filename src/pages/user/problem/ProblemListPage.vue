@@ -4,8 +4,8 @@
             title="Problems"
             :description="description" />
 
-        <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_264px]">
-            <section aria-label="Problem list" class="order-2 min-w-0 lg:order-none">
+        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_264px]">
+            <section aria-label="Problem list" class="order-2 min-w-0 rounded-xl border border-border bg-card px-4 pt-4 lg:order-none lg:px-5 lg:pt-5">
                 <SearchBar
                     ref="searchBar"
                     :search="search"
@@ -39,8 +39,7 @@
                     </template>
                     <ProblemTable :problems="problems" />
                 </ListStateShell>
-                <!-- The last row already carries the rule, so the footer drops its own. Beside the rail the column is
-                     640 px at lg, too narrow for text, pages and size on one line: the controls wrap under the text. -->
+                <!-- The final row provides the divider. Pagination wraps within the list surface when the rail narrows the column. -->
                 <div class="[&>div]:mt-0 [&>div]:border-t-0 sm:[&>div]:flex-wrap [&_p]:whitespace-nowrap">
                     <PaginationFooter :pagination="pagination" @change-page="onPageChange" @update:size="onSizeChange" />
                 </div>
@@ -49,7 +48,7 @@
             <!-- The rail, a column beside the table from lg up. Under lg it steps aside (contents): the tag row goes above
                  the table and the contests below the pager. The contests carry their own order so that, with nothing to
                  show, no empty grid item is left to add a gap. -->
-            <aside aria-label="Filters" class="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8 lg:border-l lg:border-border lg:pl-6">
+            <aside aria-label="Filters" class="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
                 <TagCloud :selected="tag" class="order-1 lg:order-none" @select="onTag" />
                 <UpcomingContests class="order-3 min-w-0 lg:order-none" />
             </aside>

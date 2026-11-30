@@ -1,6 +1,6 @@
 <template>
     <section class="min-w-0 overflow-hidden rounded-xl border border-border bg-card" aria-labelledby="checker-title">
-        <div class="flex flex-wrap items-center gap-2.5 border-b border-border px-3.5 py-3">
+        <div class="flex flex-wrap items-center gap-3 border-b border-border px-5 py-4">
             <h3 id="checker-title" class="text-sm font-semibold text-foreground">Checker</h3>
             <span class="text-xs text-muted-foreground" aria-live="polite">{{ status }}</span>
             <div class="ml-auto flex flex-wrap items-center gap-2">
@@ -29,15 +29,15 @@
             </div>
         </div>
 
-        <p v-if="fileError" role="alert" class="border-b border-border bg-destructive-soft px-3.5 py-2.5 text-[13px] text-destructive-ink">
+        <p v-if="fileError" role="alert" class="border-b border-border bg-destructive-soft px-4 py-2.5 text-sm text-destructive-ink">
             {{ fileError }}
         </p>
-        <div v-if="loadError" role="alert" class="flex flex-wrap items-center gap-2 border-b border-border px-3.5 py-2.5 text-[13px] text-muted-foreground">
+        <div v-if="loadError" role="alert" class="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2.5 text-sm text-muted-foreground">
             The request failed. Check your connection and try again.
             <Button size="sm" variant="secondary" @click="load">Retry</Button>
         </div>
 
-        <div class="flex flex-col gap-2.5 px-3.5 py-3 text-[13px] text-muted-foreground">
+        <div class="flex flex-col gap-2.5 px-4 py-3 text-sm text-muted-foreground">
             <p>
                 The checker runs as <code class="font-mono text-foreground">{{ COMMAND }}</code> and exits 0 for Accepted,
                 1 for Wrong Answer, anything else for System Error. The expected output is not passed.
@@ -63,7 +63,7 @@
                         height="360px"
                     />
                 </div>
-                <p v-if="info && info.source === null" class="text-[13px] text-muted-foreground">
+                <p v-if="info && info.source === null" class="text-sm text-muted-foreground">
                     The source is not stored. Upload the checker again.
                 </p>
             </DialogContent>

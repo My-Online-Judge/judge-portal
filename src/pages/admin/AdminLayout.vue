@@ -4,14 +4,14 @@
             <!-- Drawer backdrop below 1024 px -->
             <div
                 v-if="sidebarOpen"
-                class="fixed inset-0 z-30 bg-black/40 lg:hidden"
+                class="fixed inset-0 z-30 bg-[var(--scrim)] lg:hidden"
                 aria-hidden="true"
                 @click="sidebarOpen = false"
             />
 
             <!-- Sidebar: a 232 px column (56 px rail when collapsed) from 1024 px up, a drawer below -->
             <aside
-                class="fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col gap-3.5 overflow-hidden border-r border-border bg-card px-2.5 py-3 transition-transform duration-200 ease-out motion-reduce:transition-none lg:static lg:z-auto lg:translate-x-0"
+                class="fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col gap-6 overflow-hidden border-r border-sidebar-border bg-sidebar px-2.5 py-4 transition-transform duration-200 ease-out motion-reduce:transition-none lg:static lg:z-auto lg:translate-x-0"
                 :class="[
                     rail ? 'w-14' : 'w-[232px]',
                     sidebarOpen ? 'translate-x-0 shadow-[var(--shadow-lg)] lg:shadow-none' : '-translate-x-full',
@@ -21,7 +21,7 @@
                 <div class="flex items-center gap-2 pt-1 pb-1.5" :class="rail ? 'justify-center' : 'px-2'">
                     <RouterLink
                         :to="ROUTE_PATH.ADMIN"
-                        class="flex min-w-0 items-center gap-[9px] rounded-md text-[15px] font-bold tracking-[-0.03em] whitespace-nowrap text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        class="flex min-w-0 items-center gap-2 rounded-md text-base font-bold tracking-[-0.03em] whitespace-nowrap text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         aria-label="MOJ admin, dashboard"
                         @click="sidebarOpen = false"
                     >
@@ -102,7 +102,7 @@
             <!-- Content column -->
             <div class="flex min-w-0 flex-1 flex-col">
                 <!-- Top bar -->
-                <header class="flex h-[52px] shrink-0 items-center gap-2.5 border-b border-border bg-card px-4 sm:px-5">
+                <header class="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-card px-4 sm:px-6">
                     <Button
                         variant="ghost"
                         size="icon-sm"
@@ -115,7 +115,7 @@
 
                     <!-- Breadcrumb trail -->
                     <nav class="min-w-0" aria-label="Breadcrumb">
-                        <ol class="flex min-w-0 items-center gap-1.5 text-[13px]">
+                        <ol class="flex min-w-0 items-center gap-1.5 text-sm">
                             <li v-for="(crumb, i) in crumbs" :key="i" class="flex min-w-0 items-center gap-1.5">
                                 <ChevronRight v-if="i > 0" class="size-3.5 shrink-0 text-muted-foreground opacity-60" aria-hidden="true" />
                                 <RouterLink
@@ -143,7 +143,7 @@
                             <DropdownMenuTrigger as-child>
                                 <button
                                     type="button"
-                                    class="flex cursor-pointer items-center rounded-[10px] p-[3px] outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:ring-2 data-[state=open]:ring-ring"
+                                    class="flex cursor-pointer items-center rounded-md p-1 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:ring-2 data-[state=open]:ring-ring"
                                     :aria-label="`Account menu for ${displayName}`"
                                 >
                                     <Avatar class="size-8">
@@ -157,7 +157,7 @@
                                     <div class="flex flex-col gap-1">
                                         <p class="text-sm leading-none font-medium">{{ displayName }}</p>
                                         <p class="text-xs leading-none text-muted-foreground">{{ user?.email }}</p>
-                                        <p class="font-mono text-[11px] leading-none text-muted-foreground">{{ roleLabel }}</p>
+                                        <p class="font-mono text-xs leading-none text-muted-foreground">{{ roleLabel }}</p>
                                     </div>
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
@@ -173,7 +173,7 @@
 
                 <!-- Routed content: pages own their max-width; sticky bars pin to this scroller -->
                 <main class="flex-1 overflow-x-hidden overflow-y-auto bg-background">
-                    <div class="px-4 pt-[22px] pb-7 sm:px-6">
+                    <div class="mx-auto w-full max-w-[84rem] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
                         <RouterView />
                     </div>
                 </main>

@@ -1,7 +1,7 @@
 <template>
-    <div class="flex w-full flex-col gap-[18px]">
+    <div class="flex w-full flex-col gap-6">
         <!-- Loading -->
-        <div v-if="loading" class="flex flex-col gap-[18px]" aria-busy="true">
+        <div v-if="loading" class="flex flex-col gap-6" aria-busy="true">
             <span class="sk h-3 w-48" />
             <span class="sk h-7 w-1/2" />
             <span class="sk h-[72px] w-full rounded-xl" />
@@ -12,7 +12,7 @@
         <!-- Error / not found -->
         <template v-else-if="loadError || !problem">
             <PageHeader title="Problem" />
-            <div class="rounded-xl border border-border bg-card p-[18px]">
+            <div class="rounded-xl border border-border bg-card p-5">
                 <div role="alert" class="flex min-h-60 flex-col items-center justify-center gap-2.5 px-5 py-10 text-center">
                     <span class="grid size-10 place-items-center rounded-xl bg-destructive-soft text-destructive-ink">
                         <CloudOff class="size-5" aria-hidden="true" />
@@ -55,7 +55,7 @@
             </PageHeader>
 
             <!-- Facts under the title -->
-            <div class="meta-strip text-[13px] text-muted-foreground">
+            <div class="meta-strip text-sm text-muted-foreground">
                 <span><DifficultyBadge :level="problem.hardnessLevel" /></span>
                 <span>
                     <Badge v-if="problem.status === 1" variant="success">Active</Badge>
@@ -64,8 +64,8 @@
                         Inactive
                     </Badge>
                 </span>
-                <span>Time limit <b class="font-mono font-medium text-foreground">{{ problem.timeLimit }} ms</b></span>
-                <span>Memory limit <b class="font-mono font-medium text-foreground">{{ problem.memoryLimit }} MB</b></span>
+                <span>Time limit <b class="font-medium tabular-nums text-foreground">{{ problem.timeLimit }} ms</b></span>
+                <span>Memory limit <b class="font-medium tabular-nums text-foreground">{{ problem.memoryLimit }} MB</b></span>
                 <span>Updated <span class="text-foreground">{{ relativeTime(problem.updatedAt) }}</span></span>
             </div>
 

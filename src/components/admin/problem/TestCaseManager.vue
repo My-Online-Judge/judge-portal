@@ -9,7 +9,7 @@
         @drop="onDrop"
     >
         <!-- Panel header -->
-        <div class="flex flex-wrap items-center gap-2.5 border-b border-border px-3.5 py-3">
+        <div class="flex flex-wrap items-center gap-3 border-b border-border px-5 py-4">
             <h3 id="tc-title" class="text-sm font-semibold text-foreground">Test cases</h3>
             <span v-if="loaded && !loadError" class="text-xs text-muted-foreground tabular-nums">{{ summary }}</span>
             <div v-if="canManage" class="ml-auto flex flex-wrap items-center gap-2">
@@ -69,15 +69,15 @@
                         <tr v-for="tc in testCases" :key="tc.id">
                             <td class="h-[52px] pl-3.5 font-mono text-muted-foreground">{{ tc.name }}</td>
                             <td class="h-[52px] max-w-[16rem]">
-                                <span class="block truncate font-mono text-[11.5px] text-foreground">{{ firstLine(tc.inputPreview) }}</span>
-                                <span class="text-[11px] text-muted-foreground tabular-nums">{{ formatSize(tc.inputSize) }}</span>
+                                <span class="block truncate font-mono text-xs text-foreground">{{ firstLine(tc.inputPreview) }}</span>
+                                <span class="text-xs text-muted-foreground tabular-nums">{{ formatSize(tc.inputSize) }}</span>
                             </td>
                             <td class="h-[52px] max-w-[16rem]">
-                                <span class="block truncate font-mono text-[11.5px] text-foreground">{{ firstLine(tc.outputPreview) }}</span>
-                                <span class="text-[11px] text-muted-foreground tabular-nums">{{ formatSize(tc.outputSize) }}</span>
+                                <span class="block truncate font-mono text-xs text-foreground">{{ firstLine(tc.outputPreview) }}</span>
+                                <span class="text-xs text-muted-foreground tabular-nums">{{ formatSize(tc.outputSize) }}</span>
                             </td>
                             <td class="h-[52px]">
-                                <span class="flex items-center gap-2 text-[12.5px]">
+                                <span class="flex items-center gap-2 text-sm">
                                     <Switch
                                         :model-value="tc.sample"
                                         :disabled="!canManage || switching.has(tc.id)"
@@ -85,7 +85,7 @@
                                         :aria-label="`Sample test ${tc.name}`"
                                         @update:model-value="(v: boolean) => onToggle(tc, v)"
                                     />
-                                    <span class="inline-flex min-w-[50px] items-center gap-[5px]" aria-live="polite">
+                                    <span class="inline-flex min-w-[50px] items-center gap-1.5" aria-live="polite">
                                         <template v-if="switching.has(tc.id)">
                                             <Loader2 class="size-[13px] animate-spin motion-reduce:animate-none" aria-hidden="true" />
                                             Saving
@@ -110,7 +110,7 @@
             </div>
         </ListStateShell>
 
-        <p v-if="!loadError" class="border-t border-border px-3.5 py-2.5 text-xs text-muted-foreground">
+        <p v-if="!loadError" class="border-t border-border px-4 py-2.5 text-xs text-muted-foreground">
             Sample tests are shown to students with their input, expected output and their own output. Hidden tests show only pass or fail.
         </p>
 

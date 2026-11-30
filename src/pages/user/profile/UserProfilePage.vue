@@ -16,7 +16,7 @@
 
         <!-- A profile reads best at about 60rem: the strip and the table would only stretch on a wide screen. -->
         <div v-else-if="profile && stats" class="flex max-w-[60rem] flex-col gap-8">
-            <header class="flex items-center gap-4">
+            <header class="flex min-w-0 items-center gap-4 rounded-xl border border-border bg-card p-5 sm:p-6">
                 <!-- Initials only: a public page never loads a third-party photo, which would tell its host who looks. -->
                 <Avatar class="size-16">
                     <AvatarFallback class="bg-primary-soft font-display text-xl text-info-ink">{{ initials }}</AvatarFallback>
@@ -37,7 +37,7 @@
                 <StatCell data-test="tile-acceptance" label="Acceptance" :value="acceptance" />
             </StatStrip>
 
-            <section aria-labelledby="solved-heading" class="flex flex-col gap-3">
+            <section aria-labelledby="solved-heading" class="min-w-0 rounded-xl border border-border bg-card p-5 flex flex-col gap-3">
                 <h2 id="solved-heading" class="text-base font-semibold text-foreground">Solved problems</h2>
                 <ul v-if="stats.solvedProblems.length" class="flex flex-wrap gap-x-5 gap-y-1">
                     <li v-for="slug in stats.solvedProblems" :key="slug">
@@ -48,7 +48,7 @@
                 <p v-else class="text-base text-ink-2">No problems solved yet.</p>
             </section>
 
-            <section aria-labelledby="recent-heading" class="flex flex-col gap-2">
+            <section aria-labelledby="recent-heading" class="min-w-0 rounded-xl border border-border bg-card p-5 flex flex-col gap-3">
                 <h2 id="recent-heading" class="text-base font-semibold text-foreground">Recent submissions</h2>
                 <!-- The rows sit 12 px outside the column (8 px on a phone) so their text lines up with the head. Under sm the
                      time and the language sit under the slug, so a row is the problem and its verdict and a slug never wraps. -->

@@ -1,12 +1,12 @@
 <template>
-    <section v-if="items.length" aria-labelledby="upcoming-contests-heading">
+    <section v-if="items.length" aria-labelledby="upcoming-contests-heading" class="min-w-0 rounded-xl border border-border bg-card p-4 lg:p-5">
         <div class="flex items-baseline justify-between gap-2 pb-2">
             <h2 id="upcoming-contests-heading" class="text-sm font-medium text-foreground">Upcoming contests</h2>
             <RouterLink :to="ROUTE_PATH.CONTESTS" class="text-sm text-link hover:underline">All contests</RouterLink>
         </div>
         <ul class="m-0 flex list-none flex-col p-0">
             <li v-for="item in items" :key="item.contest.slug">
-                <RouterLink :to="`${ROUTE_PATH.CONTESTS}/${item.contest.slug}`" class="group flex flex-col gap-0.5 rounded-sm px-2 py-1.5 transition-colors motion-reduce:transition-none hover:bg-muted">
+                <RouterLink :to="`${ROUTE_PATH.CONTESTS}/${item.contest.slug}`" class="group flex flex-col gap-1 rounded-md px-2 py-3 transition-colors motion-reduce:transition-none hover:bg-muted">
                     <span class="flex min-w-0 items-start justify-between gap-2">
                         <span class="min-w-0 text-sm font-medium text-foreground group-hover:text-primary">{{ item.contest.title }}</span>
                         <!-- The same status as the contests pages: text and one icon in the accent ink, at the rail's size. -->
