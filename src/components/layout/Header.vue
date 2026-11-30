@@ -1,18 +1,19 @@
 <template>
-    <header class="sticky top-0 z-50 border-b border-border bg-card">
+    <header class="portal-header sticky top-0 z-50 border-b-2 border-[var(--ink-outline)] bg-card">
         <div class="mx-auto flex h-16 max-w-[84rem] items-center gap-2.5 px-4 md:gap-8 md:px-6 lg:px-10">
             <!-- Below md the nav moves into a left sheet behind this button -->
             <MobileNav :items="navItems" />
 
-            <RouterLink to="/problems" class="flex min-h-11 items-center rounded-sm" aria-label="My Online Judge, problems">
-                <span class="font-display text-lg text-foreground">MOJ</span>
+            <RouterLink to="/problems" class="flex min-h-11 items-center gap-2.5 rounded-sm" aria-label="My Online Judge, problems">
+                <span class="brand-terminal" aria-hidden="true"><Terminal class="size-5" /></span>
+                <span class="flex flex-col"><span class="font-display text-lg text-foreground">MOJ<span class="text-[var(--sakura)]">.</span></span><span class="hidden text-xs text-muted-foreground sm:block">Online judge</span></span>
             </RouterLink>
 
-            <nav aria-label="Main" class="hidden self-stretch md:flex md:gap-6">
+            <nav aria-label="Main" class="hidden items-center md:flex md:gap-2">
                 <RouterLink v-for="item in navItems" :key="item.to" :to="item.to"
-                    class="relative flex items-center self-stretch rounded-md px-2 text-sm font-medium text-ink-2 transition-colors motion-reduce:transition-none hover:text-foreground focus-visible:-outline-offset-2"
-                    active-class="!text-foreground after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:bg-primary">
-                    {{ item.label }}
+                    class="relative flex h-9 items-center gap-2 rounded-md border-2 border-transparent px-3 text-sm font-semibold text-ink-2 transition-colors motion-reduce:transition-none hover:text-foreground focus-visible:-outline-offset-2"
+                    active-class="portal-nav-active">
+                    <component :is="item.icon" class="size-4" aria-hidden="true" />{{ item.label }}
                 </RouterLink>
             </nav>
 
@@ -20,13 +21,13 @@
                 <template v-if="authStore.isAuthenticated && authStore.user">
                     <DropdownMenu>
                         <DropdownMenuTrigger as-child>
-                            <button type="button" class="relative flex cursor-pointer items-center rounded-md border border-transparent p-1 hover:border-border hover:bg-muted data-[state=open]:bg-muted after:absolute after:inset-x-0 after:-inset-y-0.5"
+                            <Button variant="ghost" type="button" class="relative flex cursor-pointer items-center rounded-md border border-transparent p-1 hover:border-border hover:bg-muted data-[state=open]:bg-muted after:absolute after:inset-x-0 after:-inset-y-0.5"
                                 :aria-label="`Account menu for ${authStore.user.name}`">
                                 <Avatar class="size-8">
                                     <AvatarImage v-if="authStore.user.avatar" :src="authStore.user.avatar" :alt="authStore.user.username" />
                                     <AvatarFallback class="bg-primary-soft text-info-ink text-xs font-semibold">{{ initials }}</AvatarFallback>
                                 </Avatar>
-                            </button>
+                            </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent class="w-60" align="end">
                             <DropdownMenuLabel class="font-normal">
@@ -56,7 +57,7 @@
                     </DropdownMenu>
                 </template>
                 <template v-else>
-                    <Button variant="outline" @click="openLogin">Log in</Button>
+                    <Button type="button" @click="openLogin"><LogIn class="size-4" aria-hidden="true" />Log in</Button>
                 </template>
             </div>
         </div>
@@ -66,9 +67,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
 import { Button } from '@/components/ui/button'
-import { ListChecks, ShieldCheck, KeyRound, LogOut, Trophy, UserRound } from 'lucide-vue-next'
+import { computed, onMounted } from 'vue'
+import { ListChecks, ShieldCheck, KeyRound, LogOut, Trophy, UserRound, Terminal, LogIn } from 'lucide-vue-next'
 import LoginModal from '@/components/auth/LoginModal.vue'
 import { useLoginPrompt } from '@/composables/useLoginPrompt'
 import ThemeMenu from '@/components/layout/ThemeMenu.vue'

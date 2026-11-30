@@ -75,10 +75,10 @@
                         </p>
                     </div>
                     <ProblemStatsDialog :problem="problem">
-                        <button type="button" aria-label="Problem statistics" aria-haspopup="dialog"
+                        <Button variant="ghost" type="button" aria-label="Problem statistics" aria-haspopup="dialog"
                             class="-mr-2.5 grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                             <ChartColumn class="size-[18px]" aria-hidden="true" />
-                        </button>
+                        </Button>
                     </ProblemStatsDialog>
                 </div>
                 <div role="tablist" aria-label="View" class="grid grid-cols-3 gap-1 rounded-lg border border-border bg-card p-1"
@@ -110,7 +110,7 @@
                              loudest object (PRODUCT.md). -->
                         <section id="problem-pane-problem" aria-label="Problem" :data-judging="judging || undefined"
                             :class="[
-                                'h-full overflow-hidden rounded-xl border border-border bg-card transition-opacity duration-[220ms] ease-[var(--ease-out)] motion-reduce:transition-none',
+                                'h-full overflow-hidden manga-panel rounded-xl border border-border bg-card transition-opacity duration-[220ms] ease-[var(--ease-out)] motion-reduce:transition-none',
                                 judging ? 'opacity-70' : '',
                             ]" />
                     </ResizablePanel>
@@ -128,7 +128,7 @@
                 <div class="h-[calc(100dvh-13.5rem)] min-h-[420px]">
                     <div v-show="mobileView === 'problem'" id="problem-view-problem" role="tabpanel"
                         aria-labelledby="problem-view-tab-problem"
-                        class="h-full overflow-hidden rounded-xl border border-border bg-card" />
+                        class="h-full overflow-hidden manga-panel rounded-xl border border-border bg-card" />
                     <div v-show="mobileView !== 'problem'" id="problem-view-code" role="tabpanel"
                         :aria-labelledby="`problem-view-tab-${mobileView}`" class="h-full min-w-0" />
                 </div>
@@ -137,7 +137,7 @@
                 <div ref="submitBarEl"
                     class="sticky bottom-0 z-30 -mx-4 border-t border-border bg-card pb-[env(safe-area-inset-bottom,0px)] md:-mx-6">
                     <div v-show="mobileView === 'problem'" class="flex items-center gap-2.5 px-4 py-3 md:px-6">
-                        <button v-if="lastMeta" type="button"
+                        <Button variant="ghost" v-if="lastMeta" type="button"
                             class="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-lg text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                             @click="mobileView = 'result'">
                             <span :class="['console-badge h-5 text-xs', `v-${lastMeta.tone}`]">{{ lastMeta.code }}</span>
@@ -145,7 +145,7 @@
                                 <b v-if="lastTests" class="tabular font-semibold">{{ lastTests }}</b>
                                 <span class="text-muted-foreground">{{ lastTests ? ', last submission' : 'Last submission' }}</span>
                             </span>
-                        </button>
+                        </Button>
                         <span v-else class="flex-1" />
                         <Button class="h-11 gap-2 px-[18px]" @click="mobileView = 'code'">
                             <CodeXml class="size-4" aria-hidden="true" />

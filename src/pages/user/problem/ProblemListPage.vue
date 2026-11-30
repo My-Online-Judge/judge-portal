@@ -2,10 +2,15 @@
     <div class="flex flex-col gap-6">
         <PageHeader
             title="Problems"
-            :description="description" />
+            :description="description">
+            <template #actions><span class="manga-label"><Terminal class="size-3.5" aria-hidden="true" />Practice arena</span></template>
+        </PageHeader>
 
         <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_264px]">
-            <section aria-label="Problem list" class="order-2 min-w-0 rounded-xl border border-border bg-card px-4 pt-4 lg:order-none lg:px-5 lg:pt-5">
+            <section aria-label="Problem list" class="order-2 min-w-0 manga-panel rounded-xl border border-border bg-card px-4 pt-4 lg:order-none lg:px-5 lg:pt-5">
+                <MangaPlank title="Problem library" subtitle="Find your next challenge" :icon="ListChecks" class="mb-5">
+                    <span v-if="pagination" class="rounded border border-current px-2 py-1 font-mono text-xs">{{ pagination.totalElements }}</span>
+                </MangaPlank>
                 <SearchBar
                     ref="searchBar"
                     :search="search"
@@ -51,6 +56,19 @@
             <aside aria-label="Filters" class="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
                 <TagCloud :selected="tag" class="order-1 lg:order-none" @select="onTag" />
                 <UpcomingContests class="order-3 min-w-0 lg:order-none" />
+                <section class="practice-guide manga-panel order-4 hidden rounded-lg bg-card lg:block" aria-label="Practice workflow">
+                    <div class="border-b-2 border-[var(--ink-outline)] px-4 py-3"><h2 class="flex items-center gap-2 text-sm font-bold"><Zap class="size-4 text-[var(--sakura)]" aria-hidden="true" />One step closer</h2></div>
+                    <div class="relative p-4">
+                        <BarberConnector vertical class="practice-connector" />
+                        <ol class="relative flex flex-col gap-5">
+                            <li v-for="(step, i) in practiceSteps" :key="step.title" class="flex items-start gap-3">
+                                <span class="practice-step">{{ i + 1 }}</span>
+                                <div><p class="text-sm font-semibold">{{ step.title }}</p><p class="mt-0.5 text-xs text-muted-foreground">{{ step.hint }}</p></div>
+                            </li>
+                        </ol>
+                    </div>
+                    <p class="border-t border-border bg-muted px-4 py-3 text-xs text-muted-foreground">Every accepted solution starts with an attempt.</p>
+                </section>
             </aside>
         </div>
     </div>
@@ -58,6 +76,10 @@
 
 <script setup lang="ts">
 import { ref, computed, defineAsyncComponent } from 'vue'
+import { Terminal, ListChecks, Zap } from 'lucide-vue-next'
+import MangaPlank from '@/components/common/MangaPlank.vue'
+import BarberConnector from '@/components/common/BarberConnector.vue'
+
 import { useSlashFocus } from '@/composables/useSlashFocus'
 import SearchBar from '@/components/problem/SearchBar.vue'
 import ProblemTable from '@/components/problem/ProblemTable.vue'
@@ -68,6 +90,12 @@ import ListStateShell from '@/components/common/ListStateShell.vue'
 import { useFetch } from '@/composables/useFetch'
 import problemService from '@/services/problemService'
 import { difficultyToHardness } from '@/types/problem'
+
+const practiceSteps = [
+    { title: 'Pick a challenge', hint: 'Explore a topic. Read the statement.' },
+    { title: 'Build your solution', hint: 'Write code and run the sample tests.' },
+    { title: 'Make it accepted', hint: 'Submit and follow each verdict.' },
+]
 
 // The sidebar's contests card loads on its own, so no contest code joins the /problems initial closure. It shows
 // nothing until it has something to show anyway.

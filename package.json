@@ -16,7 +16,8 @@
     "format": "prettier --write --experimental-cli src/",
     "test": "vitest run",
     "test:watch": "vitest",
-    "size:check": "node scripts/check-initial-js.mjs"
+    "size:check": "node scripts/check-initial-js.mjs",
+    "sakuga:sync": "node scripts/sync-sakuga.mjs --all"
   },
   "dependencies": {
     "@fontsource/familjen-grotesk": "5.3.0",

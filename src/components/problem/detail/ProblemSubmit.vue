@@ -1,7 +1,7 @@
 <template>
     <div class="flex h-full min-h-0 min-w-0 flex-col bg-card">
         <!-- Toolbar: language and its compiler on the left; clear, settings and focus mode on the right. -->
-        <div class="flex h-11 flex-none items-center gap-2.5 border-b border-border bg-muted/40 pr-2 pl-2.5">
+        <div class="workspace-editor-toolbar flex h-11 flex-none items-center gap-2.5 border-b border-border bg-muted/40 pr-2 pl-2.5">
             <Select v-model="selectedLanguage">
                 <SelectTrigger size="sm" class="h-[30px] w-[132px]" aria-label="Language">
                     <SelectValue>
@@ -99,7 +99,7 @@
         <!-- Submit lives in the page's action bar (beside Run); without one it stays in this pane's toolbar row. -->
         <Teleport defer :to="actionsTo ?? 'body'" :disabled="!actionsTo">
             <div :class="actionsTo ? 'contents' : 'flex flex-none justify-end border-t border-border px-2.5 py-2'">
-                <Button v-if="authStore.isAuthenticated" size="sm"
+                <Button ref="submitButton" data-sakuga="impact" v-if="authStore.isAuthenticated" size="sm"
                     class="order-2 h-9 min-w-[112px] gap-2 px-3.5 aria-disabled:opacity-50"
                     aria-keyshortcuts="Control+Enter Meta+Enter" :aria-disabled="cooldownActive || undefined"
                     :aria-describedby="disabledReason ? 'submit-disabled-reason' : undefined"
@@ -206,12 +206,13 @@ const { toasts, triggerToast, loading, error: errorToast, countdown } = useToast
 const selectedLanguage = ref<Language>()
 const sourceCode = ref('')
 const isSubmitting = ref(false)
+const submitButton = ref<InstanceType<typeof Button> | null>(null)
 const isResetOpen = ref(false)
 // The Monaco editor, once it has mounted.
 let editorInstance: CodeEditorInstance | null = null
 
-// "Same as the site" follows the site theme; Light and Dark pin the editor to one.
-const themeChoice = ref<'match' | 'vs' | 'vs-dark'>('match')
+// Start with the reference's dark code surface; all three editor theme choices remain available.
+const themeChoice = ref<'match' | 'vs' | 'vs-dark'>('vs-dark')
 const { isDark } = useTheme()
 const editorTheme = computed(() =>
     themeChoice.value === 'match' ? (isDark.value ? 'vs-dark' : 'vs') : themeChoice.value,
@@ -223,6 +224,7 @@ const fontSizeChoice = ref('14')
 const editorOptions = computed(() => ({
     minimap: { enabled: false },
     fontSize: Number(fontSizeChoice.value),
+    fontFamily: getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() || 'monospace',
     scrollBeyondLastLine: false,
     automaticLayout: true,
     tabSize: TAB_SIZE,
@@ -339,6 +341,7 @@ const handleSubmit = async () => {
         }
 
         const res = await submissionService.submit(data)
+        submitButton.value?.done() // HTTP submission succeeded; the verdict remains in the console.
 
         // The console turns this toast into the verdict when judging ends.
         pending.update({

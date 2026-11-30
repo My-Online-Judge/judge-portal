@@ -14,7 +14,7 @@
             />
 
             <!-- Test cases -->
-            <section class="min-w-0 overflow-hidden rounded-xl border border-border bg-card" aria-labelledby="create-tc">
+            <section class="min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card" aria-labelledby="create-tc">
                 <div class="border-b border-border px-4 py-3">
                     <h3 id="create-tc" class="text-sm font-semibold text-foreground">Test cases <span class="text-destructive-ink">*</span></h3>
                     <p class="mt-0.5 text-xs text-muted-foreground">Add at least one input and output pair. These become the judge's test data.</p>
@@ -26,7 +26,7 @@
             </section>
 
             <!-- Import problem -->
-            <section class="min-w-0 overflow-hidden rounded-xl border border-border bg-card" aria-labelledby="create-import">
+            <section class="min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card" aria-labelledby="create-import">
                 <div class="border-b border-border px-4 py-3">
                     <h3 id="create-import" class="text-sm font-semibold text-foreground">Import problem</h3>
                     <p class="mt-0.5 text-xs text-muted-foreground">Create a problem from an exported package instead of filling the form.</p>

@@ -7,14 +7,14 @@ export const THEME_KEY = 'theme'
 const QUERY = '(prefers-color-scheme: dark)'
 
 export function readMode(raw: string | null): ThemeMode {
-    return raw === 'light' || raw === 'dark' || raw === 'system' ? raw : 'system'
+    return raw === 'light' || raw === 'dark' || raw === 'system' ? raw : 'light'
 }
 
 export function resolveDark(mode: ThemeMode, prefersDark: boolean): boolean {
     return mode === 'system' ? prefersDark : mode === 'dark'
 }
 
-const mode = ref<ThemeMode>('system')
+const mode = ref<ThemeMode>('light')
 const prefersDark = ref(false)
 const isDark = computed(() => resolveDark(mode.value, prefersDark.value))
 
@@ -37,7 +37,7 @@ function init() {
     try {
         mode.value = readMode(localStorage.getItem(THEME_KEY))
     } catch {
-        mode.value = 'system'
+        mode.value = 'light'
     }
     try {
         media?.removeEventListener('change', onOsChange)
@@ -75,6 +75,6 @@ export function __resetThemeForTests() {
     media?.removeEventListener('change', onOsChange)
     media = null
     initialized = false
-    mode.value = 'system'
+    mode.value = 'light'
     prefersDark.value = false
 }

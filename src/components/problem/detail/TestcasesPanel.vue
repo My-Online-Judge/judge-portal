@@ -3,7 +3,7 @@
         <div class="flex flex-wrap items-center gap-2">
             <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Test cases">
                 <span v-for="(c, i) in cases" :key="c.id" class="relative inline-flex">
-                    <button type="button" role="tab" :aria-selected="c.id === selectedId" :data-test="`case-${i + 1}`"
+                    <Button variant="ghost" type="button" role="tab" :aria-selected="c.id === selectedId" :data-test="`case-${i + 1}`"
                         :class="[
                             'inline-flex h-8 items-center gap-1.5 rounded-lg border text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                             c.custom ? 'pr-7 pl-3' : 'px-3',
@@ -15,23 +15,23 @@
                         <span v-if="outcomes[c.id]" aria-hidden="true" class="size-1.5 rounded-full"
                             :style="{ backgroundColor: `var(--v-${outcomes[c.id]!.tone})` }" />
                         Case {{ i + 1 }}
-                    </button>
-                    <button v-if="c.custom" type="button" :aria-label="`Remove case ${i + 1}`"
+                    </Button>
+                    <Button variant="ghost" v-if="c.custom" type="button" :aria-label="`Remove case ${i + 1}`"
                         :class="[
                             'absolute top-1/2 right-1 grid size-5 -translate-y-1/2 place-items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
                             c.id === selectedId ? 'text-background/70 hover:text-background' : 'text-muted-foreground hover:text-foreground',
                         ]"
                         @click="removeCase(c.id)">
                         <X class="size-3.5" aria-hidden="true" />
-                    </button>
+                    </Button>
                 </span>
             </div>
-            <button v-if="cases.length < MAX_CASES" type="button" data-test="add-case"
+            <Button variant="ghost" v-if="cases.length < MAX_CASES" type="button" data-test="add-case"
                 class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-dashed border-input px-3 text-sm font-medium text-muted-foreground outline-none hover:border-foreground/40 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 @click="addCase">
                 <Plus class="size-3.5" aria-hidden="true" />
                 Custom
-            </button>
+            </Button>
             <span class="flex-1" />
             <span v-if="running" class="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
                 <Loader2 class="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -81,6 +81,7 @@
 </template>
 
 <script setup lang="ts">
+import { Button } from '@/components/ui/button'
 import { computed, reactive, ref, watch } from 'vue'
 import { isAxiosError } from 'axios'
 import { Loader2, Plus, X } from 'lucide-vue-next'

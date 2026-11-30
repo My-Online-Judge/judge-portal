@@ -39,7 +39,7 @@
                     <span :id="`tiles-${group.key}`" class="text-xs font-medium text-muted-foreground">{{ group.title }}</span>
                     <div class="tiles" role="list" :aria-labelledby="`tiles-${group.key}`">
                         <span v-for="r in group.rows" :key="r.name" role="listitem" class="contents">
-                            <button
+                            <Button variant="ghost"
                                 type="button"
                                 :data-test="`tile-${r.name}`"
                                 :aria-label="ariaLabel(r)"
@@ -49,7 +49,7 @@
                                 @click="selected = r.name"
                             >
                                 {{ r.name }}
-                            </button>
+                            </Button>
                         </span>
                     </div>
                 </div>
@@ -60,6 +60,7 @@
 </template>
 
 <script setup lang="ts">
+import { Button } from '@/components/ui/button'
 import { computed, ref, watch } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import TestCaseDetailPane from './TestCaseDetailPane.vue'

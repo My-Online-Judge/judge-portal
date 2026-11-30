@@ -18,7 +18,7 @@
                 <!-- Running first, then upcoming, then past (contest enrollment design §5.1). An empty section stays,
                      with one quiet line, so the page keeps its shape between contests. -->
                 <section v-for="sec in sections" :key="sec.key" :aria-labelledby="`contests-${sec.key}`"
-                    class="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
+                    class="min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card">
                     <h2 :id="`contests-${sec.key}`" class="flex items-baseline gap-2 px-5 pt-5 pb-3 text-base font-semibold text-foreground">
                         {{ sec.title }}
                         <span class="text-sm font-normal tabular-nums text-muted-foreground">{{ sec.items.length }}</span>

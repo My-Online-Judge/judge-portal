@@ -78,7 +78,7 @@ const invalid = (key: string) => (props.errors?.[key] ? true : undefined)
 <template>
     <div class="flex min-w-0 flex-col gap-6">
         <!-- Basics -->
-        <section class="grid min-w-0 rounded-xl border border-border bg-card lg:grid-cols-[12rem_minmax(0,1fr)]">
+        <section class="grid min-w-0 manga-panel rounded-xl border border-border bg-card lg:grid-cols-[12rem_minmax(0,1fr)]">
             <div class="border-b border-border px-5 py-5 lg:border-r lg:border-b-0">
                 <h3 class="text-base font-medium text-foreground">Basics</h3>
                 <p class="mt-0.5 text-xs text-muted-foreground">Identity, limits and difficulty.</p>
@@ -205,7 +205,7 @@ const invalid = (key: string) => (props.errors?.[key] ? true : undefined)
         </section>
 
         <!-- Statement -->
-        <section class="min-w-0 rounded-xl border border-border bg-card">
+        <section class="min-w-0 manga-panel rounded-xl border border-border bg-card">
             <div class="flex items-start justify-between gap-4 border-b border-border px-5 py-3.5">
                 <div>
                     <h3 class="text-base font-medium text-foreground">Statement</h3>
@@ -255,7 +255,7 @@ const invalid = (key: string) => (props.errors?.[key] ? true : undefined)
         </section>
 
         <!-- Samples -->
-        <section class="grid min-w-0 rounded-xl border border-border bg-card lg:grid-cols-[12rem_minmax(0,1fr)]">
+        <section class="grid min-w-0 manga-panel rounded-xl border border-border bg-card lg:grid-cols-[12rem_minmax(0,1fr)]">
             <div class="border-b border-border px-5 py-5 lg:border-r lg:border-b-0">
                 <h3 class="text-base font-medium text-foreground">Samples</h3>
                 <p class="mt-0.5 text-xs text-muted-foreground">Plain example input and output.</p>
@@ -292,7 +292,7 @@ const invalid = (key: string) => (props.errors?.[key] ? true : undefined)
         </section>
 
         <!-- Hint -->
-        <section class="grid min-w-0 rounded-xl border border-border bg-card lg:grid-cols-[12rem_minmax(0,1fr)]">
+        <section class="grid min-w-0 manga-panel rounded-xl border border-border bg-card lg:grid-cols-[12rem_minmax(0,1fr)]">
             <div class="border-b border-border px-5 py-5 lg:border-r lg:border-b-0">
                 <h3 class="text-base font-medium text-foreground">Hint</h3>
                 <p class="mt-0.5 text-xs text-muted-foreground">An optional nudge for solvers.</p>

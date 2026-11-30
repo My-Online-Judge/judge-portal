@@ -16,7 +16,7 @@
 
         <!-- A profile reads best at about 60rem: the strip and the table would only stretch on a wide screen. -->
         <div v-else-if="profile && stats" class="flex max-w-[60rem] flex-col gap-8">
-            <header class="flex min-w-0 items-center gap-4 rounded-xl border border-border bg-card p-5 sm:p-6">
+            <header class="flex min-w-0 items-center gap-4 manga-panel rounded-xl border border-border bg-card p-5 sm:p-6">
                 <!-- Initials only: a public page never loads a third-party photo, which would tell its host who looks. -->
                 <Avatar class="size-16">
                     <AvatarFallback class="bg-primary-soft font-display text-xl text-info-ink">{{ initials }}</AvatarFallback>
@@ -37,7 +37,7 @@
                 <StatCell data-test="tile-acceptance" label="Acceptance" :value="acceptance" />
             </StatStrip>
 
-            <section aria-labelledby="solved-heading" class="min-w-0 rounded-xl border border-border bg-card p-5 flex flex-col gap-3">
+            <section aria-labelledby="solved-heading" class="min-w-0 manga-panel rounded-xl border border-border bg-card p-5 flex flex-col gap-3">
                 <h2 id="solved-heading" class="text-base font-semibold text-foreground">Solved problems</h2>
                 <ul v-if="stats.solvedProblems.length" class="flex flex-wrap gap-x-5 gap-y-1">
                     <li v-for="slug in stats.solvedProblems" :key="slug">
@@ -48,7 +48,7 @@
                 <p v-else class="text-base text-ink-2">No problems solved yet.</p>
             </section>
 
-            <section aria-labelledby="recent-heading" class="min-w-0 rounded-xl border border-border bg-card p-5 flex flex-col gap-3">
+            <section aria-labelledby="recent-heading" class="min-w-0 manga-panel rounded-xl border border-border bg-card p-5 flex flex-col gap-3">
                 <h2 id="recent-heading" class="text-base font-semibold text-foreground">Recent submissions</h2>
                 <!-- The rows sit 12 px outside the column (8 px on a phone) so their text lines up with the head. Under sm the
                      time and the language sit under the slug, so a row is the problem and its verdict and a slug never wraps. -->
@@ -66,8 +66,8 @@
                             <TableRow v-for="s in stats.recent" :key="s.id" :class="isOwner && 'cursor-pointer'" @click="openDetail(s.id)">
                                 <TableCell class="hidden px-3 text-sm text-ink-2 tabular-nums sm:table-cell">
                                     <!-- The owner opens a row from the keyboard through its time. -->
-                                    <button v-if="isOwner" type="button" class="relative rounded-sm whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-3 hover:text-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                                        :aria-label="`Open submission from ${formatDateTime(s.createdAt)}`" @click.stop="openDetail(s.id)">{{ formatDateTime(s.createdAt) }}</button>
+                                    <Button variant="ghost" v-if="isOwner" type="button" class="relative rounded-sm whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-3 hover:text-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                                        :aria-label="`Open submission from ${formatDateTime(s.createdAt)}`" @click.stop="openDetail(s.id)">{{ formatDateTime(s.createdAt) }}</Button>
                                     <template v-else>{{ formatDateTime(s.createdAt) }}</template>
                                 </TableCell>
                                 <TableCell class="px-2 sm:px-3">
@@ -76,8 +76,8 @@
                                         :class="isOwner && 'max-sm:after:bottom-0'" @click.stop>{{ s.problemSlug }}</RouterLink>
                                     <!-- The slug's hit target ends at its bottom edge and this button's starts at its top edge, so the two never overlap. -->
                                     <div class="mt-1 flex flex-wrap gap-x-3 text-sm text-ink-2 tabular-nums sm:hidden">
-                                        <button v-if="isOwner" type="button" class="relative rounded-sm whitespace-nowrap after:absolute after:inset-x-0 after:top-0 after:-bottom-3 hover:text-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                                            :aria-label="`Open submission from ${formatDateTime(s.createdAt)}`" @click.stop="openDetail(s.id)">{{ formatDateTime(s.createdAt) }}</button>
+                                        <Button variant="ghost" v-if="isOwner" type="button" class="relative rounded-sm whitespace-nowrap after:absolute after:inset-x-0 after:top-0 after:-bottom-3 hover:text-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                                            :aria-label="`Open submission from ${formatDateTime(s.createdAt)}`" @click.stop="openDetail(s.id)">{{ formatDateTime(s.createdAt) }}</Button>
                                         <span v-else class="whitespace-nowrap">{{ formatDateTime(s.createdAt) }}</span>
                                         <span>{{ s.language }}</span>
                                     </div>

@@ -10,63 +10,63 @@
             v-if="editable && editor"
             class="flex flex-wrap items-center gap-0.5 border-b border-input px-1.5 py-1"
         >
-            <button type="button" :class="btnClass(editor.isActive('bold'))" aria-label="Bold" title="Bold" @click="editor.chain().focus().toggleBold().run()">
+            <Button variant="ghost" type="button" :class="btnClass(editor.isActive('bold'))" aria-label="Bold" title="Bold" @click="editor.chain().focus().toggleBold().run()">
                 <Bold class="size-4" />
-            </button>
-            <button type="button" :class="btnClass(editor.isActive('italic'))" aria-label="Italic" title="Italic" @click="editor.chain().focus().toggleItalic().run()">
+            </Button>
+            <Button variant="ghost" type="button" :class="btnClass(editor.isActive('italic'))" aria-label="Italic" title="Italic" @click="editor.chain().focus().toggleItalic().run()">
                 <Italic class="size-4" />
-            </button>
-            <button type="button" :class="btnClass(editor.isActive('strike'))" aria-label="Strikethrough" title="Strikethrough" @click="editor.chain().focus().toggleStrike().run()">
+            </Button>
+            <Button variant="ghost" type="button" :class="btnClass(editor.isActive('strike'))" aria-label="Strikethrough" title="Strikethrough" @click="editor.chain().focus().toggleStrike().run()">
                 <Strikethrough class="size-4" />
-            </button>
-            <button type="button" :class="btnClass(editor.isActive('superscript'))" aria-label="Superscript" title="Superscript (10⁹)" @click="editor.chain().focus().toggleSuperscript().run()">
+            </Button>
+            <Button variant="ghost" type="button" :class="btnClass(editor.isActive('superscript'))" aria-label="Superscript" title="Superscript (10⁹)" @click="editor.chain().focus().toggleSuperscript().run()">
                 <SuperscriptIcon class="size-4" />
-            </button>
-            <button type="button" :class="btnClass(editor.isActive('subscript'))" aria-label="Subscript" title="Subscript (aᵢ)" @click="editor.chain().focus().toggleSubscript().run()">
+            </Button>
+            <Button variant="ghost" type="button" :class="btnClass(editor.isActive('subscript'))" aria-label="Subscript" title="Subscript (aᵢ)" @click="editor.chain().focus().toggleSubscript().run()">
                 <SubscriptIcon class="size-4" />
-            </button>
+            </Button>
 
             <span class="mx-0.5 h-5 w-px shrink-0 bg-border" aria-hidden="true" />
 
-            <button type="button" :class="btnClass(editor.isActive('heading', { level: 2 }))" aria-label="Heading 2" title="Heading 2" @click="editor.chain().focus().toggleHeading({ level: 2 }).run()">
+            <Button variant="ghost" type="button" :class="btnClass(editor.isActive('heading', { level: 2 }))" aria-label="Heading 2" title="Heading 2" @click="editor.chain().focus().toggleHeading({ level: 2 }).run()">
                 <Heading2 class="size-4" />
-            </button>
-            <button type="button" :class="btnClass(editor.isActive('heading', { level: 3 }))" aria-label="Heading 3" title="Heading 3" @click="editor.chain().focus().toggleHeading({ level: 3 }).run()">
+            </Button>
+            <Button variant="ghost" type="button" :class="btnClass(editor.isActive('heading', { level: 3 }))" aria-label="Heading 3" title="Heading 3" @click="editor.chain().focus().toggleHeading({ level: 3 }).run()">
                 <Heading3 class="size-4" />
-            </button>
+            </Button>
 
             <span class="mx-0.5 h-5 w-px shrink-0 bg-border" aria-hidden="true" />
 
-            <button type="button" :class="btnClass(editor.isActive('bulletList'))" aria-label="Bullet list" title="Bullet list" @click="editor.chain().focus().toggleBulletList().run()">
+            <Button variant="ghost" type="button" :class="btnClass(editor.isActive('bulletList'))" aria-label="Bullet list" title="Bullet list" @click="editor.chain().focus().toggleBulletList().run()">
                 <List class="size-4" />
-            </button>
-            <button type="button" :class="btnClass(editor.isActive('orderedList'))" aria-label="Ordered list" title="Ordered list" @click="editor.chain().focus().toggleOrderedList().run()">
+            </Button>
+            <Button variant="ghost" type="button" :class="btnClass(editor.isActive('orderedList'))" aria-label="Ordered list" title="Ordered list" @click="editor.chain().focus().toggleOrderedList().run()">
                 <ListOrdered class="size-4" />
-            </button>
+            </Button>
 
             <span class="mx-0.5 h-5 w-px shrink-0 bg-border" aria-hidden="true" />
 
-            <button type="button" :class="btnClass(editor.isActive('code'))" aria-label="Inline code" title="Inline code" @click="editor.chain().focus().toggleCode().run()">
+            <Button variant="ghost" type="button" :class="btnClass(editor.isActive('code'))" aria-label="Inline code" title="Inline code" @click="editor.chain().focus().toggleCode().run()">
                 <Code class="size-4" />
-            </button>
-            <button type="button" :class="btnClass(editor.isActive('codeBlock'))" aria-label="Code block" title="Code block" @click="editor.chain().focus().toggleCodeBlock().run()">
+            </Button>
+            <Button variant="ghost" type="button" :class="btnClass(editor.isActive('codeBlock'))" aria-label="Code block" title="Code block" @click="editor.chain().focus().toggleCodeBlock().run()">
                 <SquareCode class="size-4" />
-            </button>
-            <button type="button" :class="btnClass(editor.isActive('blockquote'))" aria-label="Blockquote" title="Blockquote" @click="editor.chain().focus().toggleBlockquote().run()">
+            </Button>
+            <Button variant="ghost" type="button" :class="btnClass(editor.isActive('blockquote'))" aria-label="Blockquote" title="Blockquote" @click="editor.chain().focus().toggleBlockquote().run()">
                 <Quote class="size-4" />
-            </button>
-            <button type="button" :class="btnClass(editor.isActive('link'))" aria-label="Link" title="Link" @click="setLink">
+            </Button>
+            <Button variant="ghost" type="button" :class="btnClass(editor.isActive('link'))" aria-label="Link" title="Link" @click="setLink">
                 <LinkIcon class="size-4" />
-            </button>
+            </Button>
 
             <span class="mx-0.5 h-5 w-px shrink-0 bg-border" aria-hidden="true" />
 
-            <button type="button" :class="btnClass(false)" :disabled="!editor.can().undo()" aria-label="Undo" title="Undo" @click="editor.chain().focus().undo().run()">
+            <Button variant="ghost" type="button" :class="btnClass(false)" :disabled="!editor.can().undo()" aria-label="Undo" title="Undo" @click="editor.chain().focus().undo().run()">
                 <Undo2 class="size-4" />
-            </button>
-            <button type="button" :class="btnClass(false)" :disabled="!editor.can().redo()" aria-label="Redo" title="Redo" @click="editor.chain().focus().redo().run()">
+            </Button>
+            <Button variant="ghost" type="button" :class="btnClass(false)" :disabled="!editor.can().redo()" aria-label="Redo" title="Redo" @click="editor.chain().focus().redo().run()">
                 <Redo2 class="size-4" />
-            </button>
+            </Button>
         </div>
 
         <EditorContent :editor="editor" />
@@ -74,6 +74,7 @@
 </template>
 
 <script setup lang="ts">
+import { Button } from '@/components/ui/button'
 import { watch, onBeforeUnmount } from 'vue'
 import { useEditor, EditorContent } from '@tiptap/vue-3'
 import { richTextExtensions } from './extensions'

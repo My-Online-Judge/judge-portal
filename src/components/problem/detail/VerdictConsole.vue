@@ -31,6 +31,7 @@
                 </span>
                 <span class="tabular ml-auto font-mono text-xs text-muted-foreground">#{{ current.id.substring(0, 8) }}</span>
             </div>
+            <BarberConnector active class="max-w-48" />
             <GhostTiles :state="running ? 'running' : 'pending'" :count="ladderCount ?? undefined" :judged="judged" />
         </div>
     </div>
@@ -42,6 +43,7 @@ import { Button } from '@/components/ui/button'
 import { isTerminalStatus, SubmissionResult, type Submission } from '@/types/submission'
 import VerdictTiles from './VerdictTiles.vue'
 import GhostTiles from './GhostTiles.vue'
+import BarberConnector from '@/components/common/BarberConnector.vue'
 import submissionService from '@/services/submissionService'
 import type { ToastHandle } from '@/composables/useToast'
 import { useSubmissionStream, type SubmissionProgress } from '@/composables/useSubmissionStream'

@@ -16,19 +16,20 @@
         </label>
         <template v-if="modelValue">
             <span class="min-w-0 truncate font-mono text-xs text-muted-foreground">{{ modelValue.name }}</span>
-            <button
+            <Button variant="ghost"
                 type="button"
                 class="shrink-0 rounded-sm text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label="Clear file"
                 @click="clear"
             >
                 <X class="size-3.5" />
-            </button>
+            </Button>
         </template>
     </div>
 </template>
 
 <script setup lang="ts">
+import { Button } from '@/components/ui/button'
 import { ref } from 'vue'
 import { Upload, X } from 'lucide-vue-next'
 

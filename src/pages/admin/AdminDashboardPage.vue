@@ -54,7 +54,7 @@
 
         <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <!-- Judge server health: numbers only -->
-            <section class="min-w-0 overflow-hidden rounded-xl border border-border bg-card" aria-labelledby="dash-judges">
+            <section class="min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card" aria-labelledby="dash-judges">
                 <div class="flex flex-wrap items-center gap-3 border-b border-border px-5 py-4">
                     <h2 id="dash-judges" class="text-sm font-semibold">Judge server health</h2>
                     <span v-if="canReadJudgeServers && judgeTotal > 0" class="text-xs text-muted-foreground tabular-nums">
@@ -137,7 +137,7 @@
             </section>
 
             <!-- Recent activity: the latest problems -->
-            <section class="min-w-0 overflow-hidden rounded-xl border border-border bg-card" aria-labelledby="dash-activity">
+            <section class="min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card" aria-labelledby="dash-activity">
                 <div class="flex flex-wrap items-center gap-3 border-b border-border px-5 py-4">
                     <h2 id="dash-activity" class="text-sm font-semibold">Recent activity</h2>
                     <span class="text-xs text-muted-foreground">Problems</span>

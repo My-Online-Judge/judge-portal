@@ -16,7 +16,7 @@
         <template v-else-if="contest">
             <!-- Page head (contest enrollment design §5.2): back link, title, status + countdown, then the facts as an
                  inline list, then the one action the viewer has right now. -->
-            <div class="min-w-0 rounded-xl border border-border bg-card p-5 sm:p-6 flex flex-col gap-4">
+            <div class="min-w-0 manga-panel rounded-xl border border-border bg-card p-5 sm:p-6 flex flex-col gap-4">
                 <RouterLink :to="ROUTE_PATH.CONTESTS"
                     class="relative inline-flex items-center gap-1 self-start rounded-sm text-sm text-ink-2 transition-colors motion-reduce:transition-none after:absolute after:inset-x-0 after:-inset-y-3 hover:text-primary">
                     <ChevronLeft class="size-4" aria-hidden="true" /> Contests
@@ -69,7 +69,7 @@
                 </div>
             </div>
 
-            <Tabs v-model="tab" class="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5">
+            <Tabs v-model="tab" class="min-w-0 manga-panel rounded-xl border border-border bg-card p-4 sm:p-5">
                 <!-- Tabs and their content share one reading surface and inset. -->
                 <div class="min-w-0">
                     <TabsList class="w-full">

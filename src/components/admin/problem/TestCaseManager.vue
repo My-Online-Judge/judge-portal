@@ -1,6 +1,6 @@
 <template>
     <section
-        class="relative min-w-0 overflow-hidden rounded-xl border border-border bg-card"
+        class="relative min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card"
         :class="dragging && 'ring-2 ring-primary'"
         aria-labelledby="tc-title"
         @dragenter="onDragOver"

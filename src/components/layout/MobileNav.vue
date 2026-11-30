@@ -14,7 +14,7 @@
                 <div class="flex h-10 items-center gap-2 pl-3">
                     <RouterLink to="/problems" class="flex min-h-11 items-center rounded-sm"
                         aria-label="My Online Judge, problems" @click="open = false">
-                        <span class="font-display text-lg text-foreground">MOJ</span>
+                        <span class="font-display text-lg text-foreground">MOJ<span class="text-[var(--sakura)]">.</span></span>
                     </RouterLink>
                     <DialogClose as-child>
                         <Button variant="ghost" size="icon-sm" class="ml-auto" aria-label="Close menu">

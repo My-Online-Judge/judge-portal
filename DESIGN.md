@@ -1,67 +1,13 @@
----
-name: My OJ
-description: A focused programming workbench with Astryx semantic roles, neutral surfaces and a Cobalt action accent.
----
+# My OJ / Techkan UI system
 
-# My OJ design system
+The authoritative visual reference is the user's `Downloads/stitch_sakuga_online_judge_redesign (1)/code.html` and `screen.png`. The user explicitly requires a white UI: the page canvas, cards, header, footer, sidebar and popovers are #FFFFFF; hover/filter/tab wells use neutral whites rather than lavender, periwinkle or blue-gray fills. Keep the reference's fine ink borders, Be Vietnam Pro, compact manga details and Sakuga reactions. Dark ink belongs to text, borders and compact primary actions, not broad surfaces. The dark code area is confined to the editor as in the reference.
 
-The UI is a working online judge, shared by contestants, problem setters and administrators. The defining experience is the live verdict console: the judge reports each testcase while the rest of the workspace stays readable. A table, form or statement leads each screen; there is no marketing hero or decorative dashboard.
+New visitors default to Light even when the OS is dark. Preserve a user's explicit saved Light/Dark/System choice. The pre-paint script and Vue theme store must agree.
 
-## Foundation
+Use flat solid backgrounds without gradients. Workspace cards have 1.5px ink borders, 12px corners and lavender offset shadows. All drop shadows use Sakuga's #b8b3ff, including controls, cards and overlays; upstream controls use its 6px 7px hard shadow. Inputs have 1.5px strokes. This pass changes styling only: preserve pane ratios, layout structure, action-bar placement, tab order and defaults, mobile controls and focus targets. Code starts dark as in the reference; Light, Dark and Same as the site remain available. Use actual API data only, without copying the reference's illustrative statistics, session timer or fixture test counts.
 
-Keep Vue 3, Tailwind v4, shadcn-vue and Reka UI. Apply Astryx's semantic role model through `src/assets/astryx-tokens.css` and preserve the existing shadcn utility names. This is an adaptation of Astryx design principles, not the React component runtime or a copy of the official Neutral theme. See `docs/astryx-vue-design.md` for the integration boundary.
+UI typography is self-hosted Be Vietnam Pro (400/500/600/700, plus 400/700 italic) from src/assets/fonts/be-vietnam-pro.css, with IBM Plex Sans as a fallback; code stays self-hosted JetBrains Mono. Heading scale is 36/44 (28/36 on phones), 24/32 and 18/26; body is 14/20 with 16/24 for statements. The app remains My OJ / MOJ, with English interface copy and arbitrary content languages. Use a 4px spacing grid and 16/24/32px section gaps.
 
-`src/assets/main.css` owns actual color values and the active light/dark theme. The theme is selected before paint using `data-theme`, with the existing system/light/dark preference. Never introduce a second theme toggle or a runtime stylesheet from a CDN.
+Sakuga's complete, unmodified button, input, tabs, checkbox, toggle and progress files live in public/sakuga-vfx and load as classic scripts. The shared Vue components use those real custom elements, including their original spring motion and effects. Theme their documented --sk-* variables and CSS parts in main.css. The Vue adapters synchronize controlled values, labels, events, form data, disabled state and mixed checkbox semantics; Reka still owns tab panels and editor lifecycle. Links/asChild, specialized input types, vertical/manual tabs and unsupported controls retain their existing accessible implementations. State changes happen immediately; press effects never mean a server operation succeeded. Only call button.done() after the relevant operation succeeds. Reduced motion suppresses decorative effects. At most one sound effect per action.
 
-## Surfaces and color
-
-- **Canvas** (`background`): the neutral space around work surfaces. Light canvas is cooler and darker than the reading surface.
-- **Content** (`card`): statement, editor, forms and data surfaces; slightly brighter than canvas in light mode, lighter than canvas in dark mode.
-- **Recessed** (`muted`): search toolbars, table heads, sample input/output and hovered rows.
-- **Floating** (`popover`): menus, dialogs, tooltips and toasts. Only a floating surface needs the overlay shadow.
-- **Navigation** (`sidebar`): a neutral rail distinguished from the content canvas.
-- **Action** (`primary`): Cobalt, reserved for primary action, active selection, links and keyboard focus.
-
-Use foreground, secondary ink and muted foreground to establish text hierarchy. Status elsewhere uses success, warning or destructive. Verdict color belongs to the corresponding verdict only; always pair it with a name or icon. Keep the existing vocabulary for Accepted, Wrong Answer, time/memory limits, runtime/compile/system errors, partial, pending and judging.
-
-No gradients for decoration, chromatic glows or noise backgrounds. Skeleton motion and existing functional progress treatments must respect reduced motion.
-
-## Typography
-
-Keep self-hosted fonts with Vietnamese support:
-
-- Familjen Grotesk 600 for page h1 and the MOJ wordmark.
-- IBM Plex Sans for interface text, navigation, labels and problem statements.
-- JetBrains Mono for source code, sample I/O, identifiers, permission keys and testcase numbers.
-
-Use the existing compact 1.2 type scale. Body statements use 16px with comfortable line-height. Working UI uses 14px and secondary labels use 12px; editable fields are 16px on mobile. Column numbers use tabular figures. Labels are sentence case and untracked. Headings have one color and weight, wrap naturally and never overflow their grid track.
-
-## Layout
-
-Client header, main and footer share a centered 84rem maximum width. Gutters grow at larger displays; small screens keep 16px gutters. Public navigation remains a topbar with a mobile drawer. Problem lists have a primary work region and a narrower topic/contest rail; the rail reflows into the existing mobile order.
-
-The solve screen keeps two resizable panes on desktop and Problem/Code/Result views on phones. Preserve editor state, draft recovery, Run/Submit, keyboard shortcuts, focus mode, contest restrictions and streamed verdict behavior. A focused workspace remains in-page so dialogs and menus stay visible.
-
-Admin keeps its existing 232px sidebar, 56px compact rail and mobile drawer. The topbar and navigation are visually distinct from the neutral canvas. Routed content is centered and capped at 84rem. Repeated pages use consistent page headers, filter toolbars, table density and form section spacing.
-
-Use a 4px spacing scale: 8px inside a small group, 12–16px between controls, 24px between related sections and 32px between major regions. Dense admin forms may use a responsive label rail; mobile stacks labels and fields. Do not add wrappers just to produce another card.
-
-## Geometry and controls
-
-Use 4px inner, 8px element and 12px container radii. Default button/input/select height is 40px, compact controls 32px; retain the expanded effective hit targets. Page-level size overrides are permitted where the solve workspace genuinely needs compact density.
-
-Buttons have one primary treatment, a bordered secondary, a quiet ghost and the existing destructive variant. Preserve variants, `asChild`, links, native form behavior and disabled/loading semantics. Focus is an immediate 2px outline; it never depends on an animated shadow.
-
-Inputs have a visible label, constant-width border, meaningful validation and a 16px mobile font. Their value, type, autocomplete, aria attributes and event wiring must survive styling changes. Reka remains responsible for keyboard interaction and focus in menus, dialogs and tabs.
-
-Tables have sentence-case heads on a muted background, horizontal rules, right-aligned numeric values and visible row actions. Wide admin tables scroll within their own container. Client problem rows retain the existing mobile list presentation. Stat strips show real data directly without icon tiles or invented trends.
-
-## Motion and state
-
-Motion supports a state change rather than introducing a page. Keep 120ms micro and 220ms short transitions and preserve the existing toast behavior. All overlays, progress, reveal, spinner and pulse treatments have reduced-motion fallbacks. Do not animate width, height, top or left, and never use transition-all.
-
-Every region retains its existing loading, empty, error, retry and full behavior. Toasts keep stacking, pause, action, countdown, retry and Undo; do not substitute a single visual notification for their engine. API acceptance and the final judging verdict remain separate states.
-
-## Quality checks
-
-Keep the existing behavior and design tests. Do not remove tests to accommodate the redesign. Run type-check, tests, lint, production build and the 400 KiB initial-JS check. Admin, Monaco and KaTeX remain lazy. Verify keyboard, touch, 390px/mobile, tablet, desktop and both themes in a browser when available; static analysis alone is not a visual pass.
+Preserve all authentication, permissions, form and keyboard behavior, async loading/error/empty states, theme preferences, editor drafts, cooldowns, Run/Submit, contest restrictions, resize/focus modes and streamed verdicts. No fabricated metrics or example data in the application. Public header/main/footer share an 84rem width; admin keeps its sidebar and drawer. Wide tables scroll in their own container. Controls have visible focus and at least 44px effective targets. Keep existing tests; update palette assertions to this approved spec. Run type-check, tests, production build and initial-JS size checks. Check desktop/mobile, both themes and real input in Chrome where available.

@@ -1,6 +1,6 @@
 <template>
     <div class="flex min-h-screen items-start justify-center bg-background px-4 py-12 sm:items-center">
-        <div class="flex w-full max-w-md flex-col gap-6 rounded-xl border border-border bg-card p-6 sm:p-8">
+        <div class="flex w-full max-w-md flex-col gap-6 manga-panel rounded-xl border border-border bg-card p-6 sm:p-8">
             <div class="flex items-center gap-2.5">
                 <b class="font-display text-base">MOJ</b>
                 <Badge variant="neutral" class="h-5">Admin</Badge>

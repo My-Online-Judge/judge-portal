@@ -43,7 +43,7 @@ An online judge for competitive programming: submit code, run it against test ca
 
 - Name **My OJ** (long form "My Online Judge"); short wordmark **MOJ** in the header. Both are binding.
 - Interface copy stays **English**; content may be any language.
-- The **Cobalt** theme with **light and dark** modes is a binding commitment, not merely the incumbent look. It lives in `src/assets/main.css`.
+- The supplied **Techkan Manga Ink / Sakuga VFX** solid palette with **light and dark** modes replaces Cobalt. It lives in `src/assets/main.css`; behavior and brand name stay intact.
 - Voice: sentence case, plain active verbs that name the outcome ("Create problem", "Problem created"); errors say what happened and what to do, never vague or apologetic; empty states give direction, not mood.
 
 ## Evidence on Hand

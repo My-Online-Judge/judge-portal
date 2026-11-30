@@ -1,5 +1,5 @@
 <template>
-    <section v-if="items.length" aria-labelledby="upcoming-contests-heading" class="min-w-0 rounded-xl border border-border bg-card p-4 lg:p-5">
+    <section v-if="items.length" aria-labelledby="upcoming-contests-heading" class="min-w-0 manga-panel rounded-xl border border-border bg-card p-4 lg:p-5">
         <div class="flex items-baseline justify-between gap-2 pb-2">
             <h2 id="upcoming-contests-heading" class="text-sm font-medium text-foreground">Upcoming contests</h2>
             <RouterLink :to="ROUTE_PATH.CONTESTS" class="text-sm text-link hover:underline">All contests</RouterLink>

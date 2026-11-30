@@ -33,12 +33,23 @@ beforeEach(() => {
 })
 
 describe('useTheme', () => {
-    it('readModeFallsBackToSystem', async () => {
+    it('readModeFallsBackToLight', async () => {
         const { readMode } = await load()
-        expect(readMode(null)).toBe('system')
-        expect(readMode('blue')).toBe('system')
+        expect(readMode(null)).toBe('light')
+        expect(readMode('blue')).toBe('light')
         expect(readMode('dark')).toBe('dark')
         expect(readMode('light')).toBe('light')
+    })
+
+    it('newVisitorsStartWhiteEvenOnADarkOs', async () => {
+        osDark = true
+        const { useTheme } = await load()
+        const t = useTheme()
+        expect(t.mode.value).toBe('light')
+        expect(t.isDark.value).toBe(false)
+        expect(document.documentElement.dataset.theme).toBe('light')
+        listeners.forEach((listener) => listener({ matches: true }))
+        expect(document.documentElement.dataset.theme).toBe('light')
     })
 
     it('resolveDarkTable', async () => {
@@ -107,6 +118,7 @@ describe('useTheme', () => {
     })
 
     it('startupInitFollowsOsChangeWithoutMenu', async () => {
+        localStorage.setItem('theme', 'system')
         const { useTheme } = await load()
         useTheme() // app start only; no setMode, no menu mounted
         expect(document.documentElement.classList.contains('dark')).toBe(false)

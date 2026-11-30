@@ -501,8 +501,8 @@ onBeforeUnmount(() => {
     bottom: 0;
     background: var(--popover);
     color: var(--foreground);
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    border: 2px solid var(--ink-outline);
+    border-radius: 8px;
     box-shadow: var(--shadow-lg);
     padding: 12px;
     display: grid;

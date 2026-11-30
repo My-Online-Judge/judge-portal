@@ -1,3 +1,5 @@
+> Current visual direction: DESIGN.md and the user's explicit white UI requirement supersede the earlier Cobalt styling below. Canvas, cards, sidebar and popovers are white; use fine ink borders, rounded cards and restrained pink accents. Retain the existing admin layout. Shared button, text input, tabs, checkbox, toggle and progress components use the actual upstream Sakuga controls. Dark mode and every operational behavior remain required.
+
 # Admin Console — Design Brief
 
 > Shared design direction for every `/admin` page. Read before building any admin `.vue`.
