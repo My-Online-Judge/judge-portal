@@ -21,7 +21,7 @@
                 :class="['min-w-0 px-3.5 pt-2 pb-3', i > 0 ? 'border-t border-border sm:border-t-0 sm:border-l' : '']">
                 <div class="mb-1.5 flex h-7 items-center gap-2 text-xs">
                     <span class="font-medium text-muted-foreground">{{ box.title }}</span>
-                    <button
+                    <Button variant="ghost"
                         v-if="box.text != null && box.text !== ''"
                         type="button"
                         class="ml-auto grid size-7 place-items-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -31,7 +31,7 @@
                     >
                         <Check v-if="copiedKey === box.key" class="size-3.5 text-success-ink" aria-hidden="true" />
                         <Copy v-else class="size-3.5" aria-hidden="true" />
-                    </button>
+                    </Button>
                 </div>
                 <p v-if="box.text == null" class="text-xs text-muted-foreground">{{ box.missing }}</p>
                 <p v-else-if="box.text === ''" class="text-xs text-muted-foreground">(no output)</p>
@@ -44,7 +44,7 @@
                     <p v-if="box.key === 'out' && diffLine != null" class="mt-1.5 text-xs text-[var(--v-wa-ink)]" data-test="diff-line">
                         Differs on line {{ diffLine }}
                     </p>
-                    <button
+                    <Button variant="ghost"
                         v-if="clip(box.text).clipped && !expanded[box.key]"
                         type="button"
                         class="mt-1.5 text-xs font-medium text-link hover:underline"
@@ -52,7 +52,7 @@
                         @click="expanded[box.key] = true"
                     >
                         Show all ({{ Math.ceil(box.text.length / 1024) }} KB)
-                    </button>
+                    </Button>
                 </template>
             </div>
         </div>
@@ -60,6 +60,7 @@
 </template>
 
 <script setup lang="ts">
+import { Button } from '@/components/ui/button'
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 import { Check, Copy, Lock } from 'lucide-vue-next'
 import { useClipboard } from '@vueuse/core'

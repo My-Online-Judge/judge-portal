@@ -9,7 +9,7 @@
             </template>
         </PageHeader>
 
-        <div class="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
+        <div class="min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card">
             <ListStateShell
                 :loading="isLoading"
                 :error="error ? 'The request failed. Check your connection and try again.' : null"

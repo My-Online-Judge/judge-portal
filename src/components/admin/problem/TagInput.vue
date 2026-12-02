@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { computed, ref } from 'vue'
 import { X } from 'lucide-vue-next'
 import { Badge } from '@/components/ui/badge'
@@ -64,16 +66,16 @@ const onInput = (e: Event) => {
         >
             <Badge v-for="tag in modelValue" :key="tag" variant="mono" class="gap-1 pr-1">
                 {{ tag }}
-                <button
+                <Button variant="ghost"
                     type="button"
                     class="grid size-4 cursor-pointer place-items-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     :aria-label="`Remove tag ${tag}`"
                     @click="remove(tag)"
                 >
                     <X class="size-3" aria-hidden="true" />
-                </button>
+                </Button>
             </Badge>
-            <input
+            <Input
                 :value="draft"
                 :disabled="full"
                 :placeholder="full ? `Maximum ${MAX_TAGS} tags` : 'Add a tag…'"

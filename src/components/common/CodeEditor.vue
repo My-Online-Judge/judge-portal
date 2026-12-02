@@ -1,7 +1,7 @@
 <template>
     <div class="overflow-hidden" :style="{ height: height }"
         :class="{ 'opacity-50 pointer-events-none': disabled }">
-        <VueMonacoEditor :value="modelValue" @update:value="$emit('update:modelValue', $event)" :language="language" :theme="theme"
+        <VueMonacoEditor :value="modelValue" @update:value="$emit('update:modelValue', $event)" :language="language" :theme="theme === 'vs-dark' ? 'moj-workspace-dark' : theme"
             :options="options" @mount="onMount" />
     </div>
 </template>

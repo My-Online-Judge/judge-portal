@@ -41,6 +41,7 @@ vi.mock('@/components/common/CodeEditor.vue', async () => {
 })
 
 import ProblemSubmit from '../ProblemSubmit.vue'
+import { Select } from '@/components/ui/select'
 import { useAuthStore } from '@/stores/auth'
 
 const cpp = { id: 'l1', name: 'C++17', identifier: 'cpp17' }
@@ -116,6 +117,40 @@ describe('ProblemSubmit', () => {
         expect((w.get('[data-test="editor"]').element as HTMLTextAreaElement).value).toBe('print(1)')
         expect(w.text()).toContain('Python 3')
         expect(w.get('[data-test="draft-status"]').text()).toBe('Draft saved')
+    })
+
+    it('opensTheSelectedLanguagesStarterAndKeepsEachEditedDraft', async () => {
+        const java = { id: 'l2', name: 'Java', identifier: 'java' }
+        const c = { ...cpp, identifier: 'cpp' }
+        const w = await mountSubmit({ languages: [c, java] })
+        const code = () => w.get<HTMLTextAreaElement>('[data-test="editor"]').element.value
+        const choose = async (language: typeof java) => {
+            w.getComponent(Select).vm.$emit('update:modelValue', language)
+            await w.vm.$nextTick()
+        }
+
+        expect(code()).toContain('int main()')
+        expect(w.find('[data-test="draft-status"]').exists()).toBe(false)
+        await typeCode('int main() { return 1; }')
+        await choose(java)
+        expect(code()).toContain('public static void main(String[] args)')
+        expect(w.find('[data-test="draft-status"]').exists()).toBe(false)
+
+        await typeCode('public class Main {}')
+        await choose(c)
+        expect(code()).toBe('int main() { return 1; }')
+        await choose(java)
+        expect(code()).toBe('public class Main {}')
+    })
+
+    it('loadsASubmissionInItsLanguageEvenWhenThatLanguageHasAStarter', async () => {
+        const java = { id: 'l2', name: 'Java', identifier: 'java' }
+        const w = await mountSubmit({ languages: [cpp, java] })
+        const vm = w.vm as unknown as { loadCode: (code: string, identifier: string) => void }
+        vm.loadCode('public class Main {}', 'java')
+        await w.vm.$nextTick()
+        expect(w.get<HTMLTextAreaElement>('[data-test="editor"]').element.value).toBe('public class Main {}')
+        expect(w.text()).toContain('Java')
     })
 
     it('disabledReasonDisablesSubmitAndShowsTheText', async () => {

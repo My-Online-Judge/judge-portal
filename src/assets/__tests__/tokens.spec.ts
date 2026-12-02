@@ -23,19 +23,19 @@ const dark = parseBlock(/^:root\[data-theme="dark"\]\s*\{/m)
 
 describe('design tokens', () => {
   it('rootTokensMatchSpec', () => {
-    expect(root.get('--primary')).toBe('oklch(52% 0.19 258)')
-    expect(root.get('--muted-foreground')).toBe('oklch(50% 0.018 258)')
-    expect(root.get('--card')).toBe('oklch(98.6% 0.005 250)')
-    expect(root.get('--link')).toBe('oklch(52% 0.19 258)')
-    expect(root.get('--v-ac')).toBe('oklch(0.72 0.16 150)')
-    expect(root.get('--v-wa-ink')).toBe('oklch(0.48 0.18 27)')
-    expect(root.get('--input')).toBe('oklch(64% 0.02 256)')
+    expect(root.get('--primary')).toBe('#312e62')
+    expect(root.get('--muted-foreground')).toBe('#6a6884')
+    expect(root.get('--card')).toBe('#FFFFFF')
+    expect(root.get('--link')).toBe('#2563EB')
+    expect(root.get('--v-ac')).toBe('#10B981')
+    expect(root.get('--v-wa-ink')).toBe('#b91c1c')
+    expect(root.get('--input')).toBe('#94a3b8')
   })
 
   it('darkTokensMatchSpec', () => {
-    expect(dark.get('--primary')).toBe('oklch(62% 0.16 258)')
-    expect(dark.get('--link')).toBe('oklch(62% 0.16 258)')
-    expect(dark.get('--v-tle')).toBe('oklch(0.665 0.13 85)')
+    expect(dark.get('--primary')).toBe('#c5d1ed')
+    expect(dark.get('--link')).toBe('#a9c1ff')
+    expect(dark.get('--v-tle')).toBe('#fbbf24')
     expect(dark.get('--chip-mix')).toBe('20%')
   })
 
@@ -47,8 +47,20 @@ describe('design tokens', () => {
     expect(missing).toEqual([])
   })
 
-  it('noPureWhiteSurfaces', () => {
-    const pure = [...root.entries()].filter(([, v]) => v === 'oklch(1 0 0)')
-    expect(pure).toEqual([])
+  it('usesTheWorkspaceReferenceCanvasAndSolidPaper', () => {
+    expect(root.get('--background')).toBe('#FFFFFF')
+    expect(root.get('--card')).toBe('#FFFFFF')
+    expect(root.get('--primary-soft')).toBe('#f5f5f5')
+    expect(root.get('--accent')).toBe('#f5f5f5')
+    expect(root.get('--sakura')).toBe('#f472b6')
+    expect(root.get('--ink-outline')).toBe('#363359')
+    expect(root.get('--ink-shadow')).toBe('#b8b3ff')
+    for (const palette of [root, dark]) {
+      expect(palette.get('--shadow-sm')).toBe('3px 4px 0 var(--ink-shadow)')
+      expect(palette.get('--shadow-control')).toBe('6px 7px 0 var(--ink-shadow)')
+      expect(palette.get('--shadow-overlay')).toBe('var(--shadow-control)')
+    }
+    const paperCss = css.replace(/--manga-cord-pattern:\s*repeating-linear-gradient\([^;]+;/, '')
+    expect(paperCss).not.toMatch(/(?:linear|radial|conic)-gradient\s*\(/)
   })
 })

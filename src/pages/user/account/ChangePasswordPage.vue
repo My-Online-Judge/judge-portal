@@ -2,7 +2,7 @@
     <div class="flex flex-col gap-6">
         <PageHeader title="Change password" description="You will be signed out and need to log in again." />
 
-        <form class="flex w-full max-w-md flex-col gap-5 rounded-xl border border-border bg-card p-5 sm:p-6" @submit.prevent="handleSubmit">
+        <form class="flex w-full max-w-md flex-col gap-5 manga-panel rounded-xl border border-border bg-card p-5 sm:p-6" @submit.prevent="handleSubmit">
             <div class="flex flex-col gap-2">
                 <Label for="current-password">Current password</Label>
                 <Input id="current-password" v-model="currentPassword" type="password"
@@ -65,7 +65,7 @@ const handleSubmit = async () => {
         return
     }
     // The server already cleared the cookies; just drop local state.
-    await authStore.logout({ reload: false, notifyServer: false })
+    await authStore.logout({ notifyServer: false })
     await router.push({ path: ROUTE_PATH.ADMIN_LOGIN, query: { redirect: ROUTE_PATH.PROBLEM } })
 }
 </script>

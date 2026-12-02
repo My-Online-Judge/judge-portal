@@ -3,7 +3,7 @@
 (function () {
   try {
     var m = localStorage.getItem('theme');
-    var d = m === 'dark' || ((m !== 'light') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var d = m === 'dark' || ((m === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.classList.toggle('dark', d);
     document.documentElement.dataset.theme = d ? 'dark' : 'light';
   } catch (_e) {}

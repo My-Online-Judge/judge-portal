@@ -15,7 +15,7 @@
             </template>
         </PageHeader>
 
-        <div :class="framed && 'overflow-hidden rounded-xl border border-border bg-card'">
+        <div :class="framed && 'overflow-hidden manga-panel rounded-xl border border-border bg-card'">
             <ListStateShell
                 :loading="isLoading"
                 :error="error ? 'The request failed. Check your connection and try again.' : null"
@@ -27,7 +27,7 @@
             >
                 <template #skeleton>
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">
-                        <div v-for="n in 3" :key="n" class="flex flex-col gap-3.5 rounded-xl border border-border bg-card p-4">
+                        <div v-for="n in 3" :key="n" class="flex flex-col gap-3.5 manga-panel rounded-xl border border-border bg-card p-4">
                             <span class="sk h-4 w-28" />
                             <span class="sk w-full" />
                             <span class="sk w-2/3" />

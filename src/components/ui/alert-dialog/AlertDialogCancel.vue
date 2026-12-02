@@ -4,18 +4,16 @@ import type { HTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { AlertDialogCancel } from "reka-ui"
 import { cn } from "@/lib/utils"
-import { buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 
-const props = defineProps<AlertDialogCancelProps & { class?: HTMLAttributes["class"] }>()
+defineOptions({ inheritAttrs: false })
+const props = defineProps<AlertDialogCancelProps & { class?: HTMLAttributes["class"]; disabled?: boolean }>()
 
-const delegatedProps = reactiveOmit(props, "class")
+const delegatedProps = reactiveOmit(props, "class", "disabled")
 </script>
 
 <template>
-  <AlertDialogCancel
-    v-bind="delegatedProps"
-    :class="cn(buttonVariants({ variant: 'outline' }), 'mt-2 sm:mt-0', props.class)"
-  >
-    <slot />
+  <AlertDialogCancel v-bind="delegatedProps" as-child>
+    <Button v-bind="$attrs" variant="outline" :class="cn('mt-2 sm:mt-0', props.class)" :disabled="disabled"><slot /></Button>
   </AlertDialogCancel>
 </template>

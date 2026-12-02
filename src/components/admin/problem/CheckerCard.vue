@@ -1,5 +1,5 @@
 <template>
-    <section class="min-w-0 overflow-hidden rounded-xl border border-border bg-card" aria-labelledby="checker-title">
+    <section class="min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card" aria-labelledby="checker-title">
         <div class="flex flex-wrap items-center gap-3 border-b border-border px-5 py-4">
             <h3 id="checker-title" class="text-sm font-semibold text-foreground">Checker</h3>
             <span class="text-xs text-muted-foreground" aria-live="polite">{{ status }}</span>

@@ -9,8 +9,7 @@
             </DialogHeader>
 
             <div class="flex flex-col gap-2">
-                <!-- The dialog's one action, so its one filled button. Google's mark keeps its own colours, so it sits on a
-                     paper tile that stays legible on the blue. -->
+                <!-- The dialog's primary Sakuga action; Google's mark keeps its own colours. -->
                 <Button size="lg" class="h-11 w-full" :aria-busy="loading" :disabled="loading" @click="handleGoogleLogin">
                     <Loader2 v-if="loading" class="animate-spin motion-reduce:animate-none" aria-hidden="true" />
                     <span v-else class="grid size-6 place-items-center rounded-sm bg-background">

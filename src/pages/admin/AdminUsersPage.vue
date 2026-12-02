@@ -10,7 +10,7 @@
         </PageHeader>
 
         <!-- List card -->
-        <div class="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
+        <div class="min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card">
             <!-- Filters -->
             <div class="flex flex-wrap items-end gap-2 border-b border-border px-3 py-2.5">
                 <div class="relative w-full sm:w-[280px]">

@@ -52,7 +52,7 @@ describe('ChangePasswordPage', () => {
         await fill(w, 'oldpass1', 'newpass12', 'newpass12')
         await w.get('form').trigger('submit')
         await flushPromises()
-        expect(h.logout).toHaveBeenCalledWith({ reload: false, notifyServer: false })
+        expect(h.logout).toHaveBeenCalledWith({ notifyServer: false })
         expect(h.push).toHaveBeenCalledWith({ path: ROUTE_PATH.ADMIN_LOGIN, query: { redirect: ROUTE_PATH.PROBLEM } })
     })
 

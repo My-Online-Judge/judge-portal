@@ -45,6 +45,27 @@ describe('VerdictConsole', () => {
         expect(getById).not.toHaveBeenCalled()
     })
 
+    it('stamps a just-judged verdict once and keeps a historical verdict still', async () => {
+        const w = mount(VerdictConsole, { props: { submission: full } })
+        const title = () => w.get('[data-test="verdict-title"]')
+        expect(title().classes('verdict-ink-stamp-arrived')).toBe(false)
+        expect(title().get('svg').attributes('aria-hidden')).toBe('true')
+
+        const next = { ...pending, id: 'another-submission' }
+        await w.setProps({ submission: next })
+        expect(w.find('[data-test="verdict-title"]').exists()).toBe(false)
+        const verdict = { ...full, id: next.id }
+        watchVerdict.mock.calls[0][1](verdict)
+        await flushPromises()
+        expect(title().classes('verdict-ink-stamp-arrived')).toBe(true)
+
+        await title().trigger('animationend')
+        watchVerdict.mock.calls[0][1]({ ...verdict })
+        await flushPromises()
+        expect(title().classes('verdict-ink-stamp-arrived')).toBe(false)
+        w.unmount()
+    })
+
     it('viewShowsTheHiddenConsoleThenScrollsToIt', async () => {
         const update = vi.fn()
         submissionToasts.set(base.id, { id: 1, update, dismiss: vi.fn() })

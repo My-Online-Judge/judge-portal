@@ -10,7 +10,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div class="manga-page-header flex flex-col gap-4">
     <nav v-if="breadcrumbs?.length" aria-label="Breadcrumb">
       <ol class="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
         <li v-for="(crumb, i) in breadcrumbs" :key="i" class="flex items-center gap-1.5">

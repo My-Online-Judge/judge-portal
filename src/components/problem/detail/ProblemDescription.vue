@@ -4,7 +4,7 @@
 
         <!-- The author's one-paragraph restatement of the task ("subject" in the editor). -->
         <section v-if="problem.subject" aria-labelledby="problem-summary"
-            :class="['rounded-lg bg-muted px-4 py-3.5 text-sm leading-relaxed', problem.description ? 'mt-5' : '']">
+            :class="['statement-summary rounded-lg bg-primary-soft px-4 py-3.5 text-sm leading-relaxed', problem.description ? 'mt-5' : '']">
             <h2 id="problem-summary" class="mb-1 text-xs font-semibold text-muted-foreground">Summary</h2>
             <RichContent :html="problem.subject" />
         </section>
@@ -21,12 +21,12 @@
                     :class="['min-w-0', i > 0 ? 'border-t border-border sm:border-t-0 sm:border-l' : '']">
                     <div class="flex h-9 items-center justify-between border-b border-border bg-muted/50 pr-1.5 pl-3.5">
                         <span class="text-xs font-medium text-muted-foreground">{{ box.title }}</span>
-                        <button type="button" :aria-label="copiedKey === box.key ? 'Copied' : `Copy ${box.title.toLowerCase()}`"
+                        <Button variant="ghost" type="button" :aria-label="copiedKey === box.key ? 'Copied' : `Copy ${box.title.toLowerCase()}`"
                             class="grid size-[30px] place-items-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
                             @click="onCopy(box.key, box.text)">
                             <Check v-if="copiedKey === box.key" class="size-3.5 text-success-ink" aria-hidden="true" />
                             <Copy v-else class="size-3.5" aria-hidden="true" />
-                        </button>
+                        </Button>
                     </div>
                     <pre class="m-0 overflow-x-auto px-3.5 py-3 font-mono text-sm leading-relaxed text-foreground">{{ box.text }}</pre>
                 </div>
@@ -49,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import { Button } from '@/components/ui/button'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { Check, ChevronRight, Copy } from 'lucide-vue-next'
 import RichContent from '@/components/common/RichContent.vue'

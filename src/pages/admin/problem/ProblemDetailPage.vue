@@ -12,7 +12,7 @@
         <!-- Error / not found -->
         <template v-else-if="loadError || !problem">
             <PageHeader title="Problem" />
-            <div class="rounded-xl border border-border bg-card p-5">
+            <div class="manga-panel rounded-xl border border-border bg-card p-5">
                 <div role="alert" class="flex min-h-60 flex-col items-center justify-center gap-2.5 px-5 py-10 text-center">
                     <span class="grid size-10 place-items-center rounded-xl bg-destructive-soft text-destructive-ink">
                         <CloudOff class="size-5" aria-hidden="true" />
@@ -212,7 +212,7 @@ const router = useRouter()
 const authStore = useAuthStore()
 const { triggerToast, success, error: errorToast } = useToast()
 
-const cardClass = 'min-w-0 overflow-hidden rounded-xl border border-border bg-card'
+const cardClass = 'min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card'
 const cardHeadClass = 'border-b border-border px-3.5 py-3 text-sm font-semibold text-foreground'
 
 const canUpdate = computed(() => authStore.hasPermission('problem:update'))

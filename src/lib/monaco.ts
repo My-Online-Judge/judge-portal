@@ -13,5 +13,29 @@ import { loader } from '@guolao/vue-monaco-editor'
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() }
 
+// The code surface follows the supplied solve-workspace reference, independently
+// of the application's light canvas. All colors still live in main.css.
+const editorTokens = getComputedStyle(document.documentElement)
+const color = (token: string) => editorTokens.getPropertyValue(`--editor-${token}`).trim()
+monaco.editor.defineTheme('moj-workspace-dark', {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [
+        { token: 'comment', foreground: color('comment').replace('#', '') },
+        { token: 'keyword', foreground: color('keyword').replace('#', '') },
+        { token: 'type', foreground: color('type').replace('#', '') },
+        { token: 'string', foreground: color('string').replace('#', '') },
+        { token: 'number', foreground: color('type').replace('#', '') },
+    ],
+    colors: {
+        'editor.background': color('background'),
+        'editor.foreground': color('foreground'),
+        'editorLineNumber.foreground': color('line-number'),
+        'editorLineNumber.activeForeground': color('foreground'),
+        'editorCursor.foreground': color('keyword'),
+        'editor.lineHighlightBackground': color('background'),
+    },
+})
+
 // Hand the bundled instance to the Vue wrapper, so its loader never fetches one.
 loader.config({ monaco })

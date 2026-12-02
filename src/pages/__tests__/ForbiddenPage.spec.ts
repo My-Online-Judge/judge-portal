@@ -36,7 +36,7 @@ describe('ForbiddenPage', () => {
         const btn = w.findAll('button').find((b) => b.text() === 'Log in as someone else')!
         await btn.trigger('click')
         await flushPromises()
-        expect(logout).toHaveBeenCalledWith({ reload: false })
+        expect(logout).toHaveBeenCalledWith()
         expect(order).toEqual(['logout(open=false)'])
         expect(prompt.open.value).toBe(true)
     })

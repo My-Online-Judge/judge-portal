@@ -65,6 +65,7 @@ let wrapper: VueWrapper | null = null
 
 beforeEach(() => {
     setActivePinia(createPinia())
+    h.route.params = { slug: 'tong-tu-1-den-n' }
     h.calls.length = 0
     // Nobody signed in unless a test says so.
     h.getMe.mockResolvedValue({ data: { data: null } })
@@ -90,6 +91,39 @@ const stubs = {
 }
 
 describe('ProblemDetailPage', () => {
+    it('keeps the workspace mounted while navigating and swaps to the new problem on success', async () => {
+        h.isDesktop.value = true
+        h.solveMounts = 0
+        let finishNext!: (response: unknown) => void
+        const nextProblem = new Promise((resolve) => { finishNext = resolve })
+        h.getProblemBySlug
+            .mockResolvedValueOnce({ data: { data: { title: 'Sum' } } })
+            .mockReturnValueOnce(nextProblem)
+        wrapper = mount(ProblemDetailPage, { attachTo: document.body, global: { stubs } })
+        await flushPromises()
+
+        const pane = wrapper.get('#problem-pane-code').element
+        const editor = wrapper.get('[data-testid="editor"]').element as HTMLTextAreaElement
+        editor.value = 'previous draft'
+        h.route.params.slug = 'binary-search'
+        await flushPromises()
+
+        expect(wrapper.get('[aria-current="page"]').text()).toBe('Sum')
+        expect(wrapper.get('[aria-busy="true"]').element.contains(editor)).toBe(true)
+        expect(wrapper.findComponent(SolvePane).props('slug')).toBe('tong-tu-1-den-n')
+        expect(h.solveMounts).toBe(1)
+
+        finishNext({ data: { data: { title: 'Binary search' } } })
+        await flushPromises()
+
+        expect(wrapper.get('[aria-current="page"]').text()).toBe('Binary search')
+        expect(wrapper.get('#problem-pane-code').element).toBe(pane)
+        expect(wrapper.find('[aria-busy]').exists()).toBe(false)
+        expect(wrapper.findComponent(SolvePane).props('slug')).toBe('binary-search')
+        expect(wrapper.get('[data-testid="editor"]').element).not.toBe(editor)
+        expect(h.solveMounts).toBe(2)
+    })
+
     it('editorSurvivesTheBreakpoint', async () => {
         h.isDesktop.value = true
         h.solveMounts = 0

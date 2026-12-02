@@ -52,7 +52,7 @@ describe('auth store hasPermission', () => {
 
     // Signed in, then out: the logout is the answer, so nothing is asked.
     store.login(userWith([]))
-    await store.logout({ reload: false, notifyServer: false })
+    await store.logout({ notifyServer: false })
     await store.ensureLoaded()
     expect(authService.getMe).toHaveBeenCalledTimes(1)
     quiet.mockRestore()

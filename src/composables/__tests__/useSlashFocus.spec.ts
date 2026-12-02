@@ -50,6 +50,21 @@ describe('useSlashFocus', () => {
         wrapper.unmount()
     })
 
+    it('ignores slash while typing inside an open shadow-root input', () => {
+        const { search, wrapper } = setup()
+        const host = document.createElement('div')
+        const shadow = host.attachShadow({ mode: 'open' })
+        const field = document.createElement('input')
+        shadow.append(field)
+        document.body.append(host)
+        field.focus()
+        const event = press(field, { composed: true })
+        expect(event.defaultPrevented).toBe(false)
+        expect(shadow.activeElement).toBe(field)
+        expect(document.activeElement).not.toBe(search)
+        wrapper.unmount()
+    })
+
     it('ignores "/" with Ctrl, Meta or Alt held', () => {
         const { search, wrapper } = setup()
         for (const mod of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }]) {

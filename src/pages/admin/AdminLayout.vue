@@ -11,7 +11,7 @@
 
             <!-- Sidebar: a 232 px column (56 px rail when collapsed) from 1024 px up, a drawer below -->
             <aside
-                class="fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col gap-6 overflow-hidden border-r border-sidebar-border bg-sidebar px-2.5 py-4 transition-transform duration-200 ease-out motion-reduce:transition-none lg:static lg:z-auto lg:translate-x-0"
+                class="fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col gap-6 overflow-hidden border-r-2 border-sidebar-border bg-sidebar px-2.5 py-4 transition-transform duration-200 ease-out motion-reduce:transition-none lg:static lg:z-auto lg:translate-x-0"
                 :class="[
                     rail ? 'w-14' : 'w-[232px]',
                     sidebarOpen ? 'translate-x-0 shadow-[var(--shadow-lg)] lg:shadow-none' : '-translate-x-full',
@@ -25,7 +25,7 @@
                         aria-label="MOJ admin, dashboard"
                         @click="sidebarOpen = false"
                     >
-                        <span class="font-display">MOJ</span>
+                        <span class="font-display">MOJ<span class="text-[var(--sakura)]">.</span></span>
                         <Badge v-if="!rail" variant="neutral" class="h-5">Admin</Badge>
                     </RouterLink>
                     <Button
@@ -83,7 +83,7 @@
                     </Tooltip>
                     <Tooltip :disabled="!rail">
                         <TooltipTrigger as-child>
-                            <button
+                            <Button variant="ghost"
                                 type="button"
                                 :class="[linkClass(false), 'max-lg:hidden']"
                                 :aria-expanded="!collapsed"
@@ -92,7 +92,7 @@
                                 <PanelLeftOpen v-if="collapsed" class="size-4 shrink-0" aria-hidden="true" />
                                 <PanelLeftClose v-else class="size-4 shrink-0" aria-hidden="true" />
                                 <span :class="rail ? 'sr-only' : 'truncate'">{{ collapsed ? 'Expand sidebar' : 'Collapse' }}</span>
-                            </button>
+                            </Button>
                         </TooltipTrigger>
                         <TooltipContent side="right">Expand sidebar</TooltipContent>
                     </Tooltip>
@@ -141,7 +141,7 @@
                     <div class="ml-auto flex items-center gap-1.5">
                         <DropdownMenu>
                             <DropdownMenuTrigger as-child>
-                                <button
+                                <Button variant="ghost"
                                     type="button"
                                     class="flex cursor-pointer items-center rounded-md p-1 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:ring-2 data-[state=open]:ring-ring"
                                     :aria-label="`Account menu for ${displayName}`"
@@ -150,7 +150,7 @@
                                         <AvatarImage v-if="user?.avatar" :src="user.avatar" :alt="user.username" />
                                         <AvatarFallback class="bg-primary-soft text-xs font-semibold text-info-ink">{{ initials }}</AvatarFallback>
                                     </Avatar>
-                                </button>
+                                </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent class="w-56" align="end">
                                 <DropdownMenuLabel class="font-normal">
@@ -162,7 +162,7 @@
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 <ThemeMenu />
-                                <DropdownMenuItem @click="authStore.logout()">
+                                <DropdownMenuItem @click="handleLogout">
                                     <LogOut class="size-4" />
                                     Log out
                                 </DropdownMenuItem>
@@ -184,7 +184,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch, type Component } from 'vue'
-import { RouterLink, RouterView, useRoute, type RouteLocationRaw } from 'vue-router'
+import { RouterLink, RouterView, useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { useMediaQuery } from '@vueuse/core'
 import {
     ArrowLeft,
@@ -223,8 +223,14 @@ import { ROUTE_PATH } from '@/constants/routePath'
 import { cn } from '@/lib/utils'
 
 const route = useRoute()
+const router = useRouter()
 const authStore = useAuthStore()
 const user = computed(() => authStore.user)
+
+const handleLogout = async () => {
+    await authStore.logout()
+    await router.replace(ROUTE_PATH.PROBLEM)
+}
 
 const sidebarOpen = ref(false)
 watch(() => route.fullPath, () => (sidebarOpen.value = false))

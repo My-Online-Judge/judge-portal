@@ -78,6 +78,7 @@ const router = createRouter({
         { path: 'problems/:slug', name: 'AdminProblemDetail', component: () => import('@/pages/admin/problem/ProblemDetailPage.vue'), meta: { permissions: ['problem:create', 'problem:update', 'problem:delete'] } },
         { path: 'contests', name: 'AdminContests', component: () => import('@/pages/admin/AdminContestsPage.vue'), meta: { permissions: CONTEST_ANY } },
         { path: 'submissions', name: 'AdminSubmissions', component: () => import('@/pages/admin/AdminSubmissionsPage.vue'), meta: { permissions: ['submission:read_any'] } },
+        { path: 'submissions/:id', name: 'AdminSubmissionDetail', component: () => import('@/pages/admin/AdminSubmissionDetailPage.vue'), meta: { permissions: ['submission:read_any'] } },
         { path: 'judge-servers', name: 'AdminJudgeServers', component: () => import('@/pages/admin/AdminJudgeServersPage.vue'), meta: { permissions: ['judgeserver:read'] } },
         { path: 'roles', name: 'AdminRoles', component: () => import('@/pages/admin/AdminRolesPage.vue'), meta: { permissions: ['role:read'] } },
         { path: 'permissions', name: 'AdminPermissions', component: () => import('@/pages/admin/AdminPermissionsPage.vue'), meta: { permissions: ['permission:read'] } },

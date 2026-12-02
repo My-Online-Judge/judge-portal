@@ -10,7 +10,7 @@
             <p v-else-if="!items.length" class="px-3 py-2.5 text-xs text-muted-foreground">No problems match.</p>
             <ul v-else class="flex flex-col py-1" aria-label="Problems">
                 <li v-for="p in items" :key="p.id">
-                    <button
+                    <Button variant="ghost"
                         type="button"
                         class="flex w-full items-center justify-between gap-3 px-3 py-1.5 text-left text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                         :class="p.problemSlug === modelValue && 'bg-primary-soft text-info-ink'"
@@ -19,7 +19,7 @@
                     >
                         <span class="min-w-0 truncate font-medium">{{ p.title }}</span>
                         <span class="slug shrink-0">{{ p.problemSlug }}</span>
-                    </button>
+                    </Button>
                 </li>
             </ul>
         </div>
@@ -27,6 +27,7 @@
 </template>
 
 <script setup lang="ts">
+import { Button } from '@/components/ui/button'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import axios from 'axios'

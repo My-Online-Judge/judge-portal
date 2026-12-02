@@ -7,9 +7,7 @@
 
         <!-- Progress Bar Variant -->
         <template v-else-if="variant === 'progress'">
-            <div class="relative mb-3 h-1 w-64 overflow-hidden rounded-full bg-muted">
-                <div class="animate-indeterminate absolute top-0 left-0 h-full w-full origin-left rounded-full bg-primary"></div>
-            </div>
+            <BarberConnector active class="mb-3 max-w-64" />
         </template>
 
         <span v-if="text" class="text-sm">{{ text }}</span>
@@ -18,6 +16,7 @@
 
 <script setup lang="ts">
 import { Loader2 } from 'lucide-vue-next'
+import BarberConnector from './BarberConnector.vue'
 
 withDefaults(defineProps<{
     text?: string
@@ -27,31 +26,3 @@ withDefaults(defineProps<{
     variant: 'spinner'
 })
 </script>
-
-<style scoped>
-@keyframes indeterminate {
-    0% {
-        transform: translateX(-100%) scaleX(0.2);
-    }
-
-    50% {
-        transform: translateX(0%) scaleX(0.5);
-    }
-
-    100% {
-        transform: translateX(100%) scaleX(0.2);
-    }
-}
-
-.animate-indeterminate {
-    animation: indeterminate 1.5s infinite linear;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .animate-indeterminate {
-        animation: none;
-        transform: none;
-        opacity: 0.5;
-    }
-}
-</style>

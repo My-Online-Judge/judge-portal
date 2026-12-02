@@ -2,8 +2,10 @@
     <div :class="['flex flex-col gap-4 text-sm', `v-${tone}`]">
         <div class="flex flex-col gap-1.5">
             <div class="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
-                <h3 class="text-xl leading-tight font-bold tracking-[-0.015em] text-[var(--vi)]" data-test="verdict-title">
-                    {{ meta.name }}
+                <h3 class="verdict-ink-stamp" :class="{ 'verdict-ink-stamp-arrived': animateStamp }"
+                    data-test="verdict-title" @animationend.self="emit('stamp-placed')">
+                    <component :is="meta.icon" v-if="meta.icon" class="size-4 shrink-0" aria-hidden="true" />
+                    <span>{{ meta.name }}</span>
                 </h3>
                 <span v-if="rows.length" class="text-sm text-muted-foreground">
                     <b class="tabular font-semibold text-foreground" data-test="summary-count">{{ passed }} / {{ rows.length }}</b>
@@ -39,7 +41,7 @@
                     <span :id="`tiles-${group.key}`" class="text-xs font-medium text-muted-foreground">{{ group.title }}</span>
                     <div class="tiles" role="list" :aria-labelledby="`tiles-${group.key}`">
                         <span v-for="r in group.rows" :key="r.name" role="listitem" class="contents">
-                            <button
+                            <Button variant="ghost"
                                 type="button"
                                 :data-test="`tile-${r.name}`"
                                 :aria-label="ariaLabel(r)"
@@ -49,7 +51,7 @@
                                 @click="selected = r.name"
                             >
                                 {{ r.name }}
-                            </button>
+                            </Button>
                         </span>
                     </div>
                 </div>
@@ -60,6 +62,7 @@
 </template>
 
 <script setup lang="ts">
+import { Button } from '@/components/ui/button'
 import { computed, ref, watch } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import TestCaseDetailPane from './TestCaseDetailPane.vue'
@@ -69,7 +72,8 @@ import { formatMem, formatMs } from '@/lib/verdictFormat'
 import { formatRelativeTime } from '@/utils/dateTimeUtils'
 import { SubmissionResult, type Submission, type TestCaseResult } from '@/types/submission'
 
-const props = defineProps<{ submission: Submission }>()
+const props = defineProps<{ submission: Submission; animateStamp?: boolean }>()
+const emit = defineEmits<{ 'stamp-placed': [] }>()
 
 const meta = computed(() => verdictMeta(props.submission.status))
 const tone = computed(() => meta.value.tone)

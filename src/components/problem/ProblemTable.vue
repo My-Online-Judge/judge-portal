@@ -1,12 +1,12 @@
 <template>
     <!-- Rows reach the list panel edges; title cells keep the same inset as the search toolbar. -->
     <div class="-mx-4 lg:-mx-5">
-        <!-- Table from 640 px up. Tags join it from xl: the rail takes 304 px from lg, and Title has to keep the rest. -->
+        <!-- Table from 640 px up, with a narrower tags column before xl. -->
         <Table class="hidden sm:table">
             <TableHeader>
                 <TableRow class="hover:bg-transparent">
                     <TableHead scope="col" class="pl-4 lg:pl-5">Title</TableHead>
-                    <TableHead v-if="showTags" scope="col" class="hidden w-60 xl:table-cell">Tags</TableHead>
+                    <TableHead v-if="showTags" scope="col" class="w-28 md:w-36 xl:w-60">Tags</TableHead>
                     <TableHead scope="col" class="w-30">Difficulty</TableHead>
                     <TableHead scope="col" class="w-30 text-right">Acceptance</TableHead>
                     <TableHead scope="col" class="w-30 text-right">Submissions</TableHead>
@@ -14,13 +14,13 @@
             </TableHeader>
             <TableBody>
                 <TableRow v-for="problem in problems" :key="problem.id">
-                    <TableCell class="whitespace-normal pl-4 lg:pl-5">
+                    <TableCell class="whitespace-normal wrap-anywhere pl-4 lg:pl-5">
                         <RouterLink :to="'/problems/' + problem.problemSlug"
                             class="text-base font-medium text-foreground hover:text-primary hover:underline">
                             {{ problem.title }}
                         </RouterLink>
                     </TableCell>
-                    <TableCell v-if="showTags" data-col="tags" class="hidden whitespace-normal text-sm text-muted-foreground xl:table-cell">
+                    <TableCell v-if="showTags" data-col="tags" class="whitespace-normal wrap-anywhere text-sm text-muted-foreground">
                         {{ tagText(problem) }}
                     </TableCell>
                     <TableCell>

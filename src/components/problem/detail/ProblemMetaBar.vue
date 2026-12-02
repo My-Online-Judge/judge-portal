@@ -7,16 +7,17 @@
             </div>
         </dl>
         <ProblemStatsDialog :problem="problem">
-            <button type="button" aria-haspopup="dialog"
+            <Button variant="ghost" type="button" aria-haspopup="dialog"
                 class="-mx-1 inline-flex h-7 items-center gap-1.5 rounded-md px-1 font-medium text-link outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
                 <ChartColumn class="size-3.5" aria-hidden="true" />
                 Statistics
-            </button>
+            </Button>
         </ProblemStatsDialog>
     </div>
 </template>
 
 <script setup lang="ts">
+import { Button } from '@/components/ui/button'
 import { computed } from 'vue'
 import { ChartColumn } from 'lucide-vue-next'
 import type { Problem } from '@/types/problem'

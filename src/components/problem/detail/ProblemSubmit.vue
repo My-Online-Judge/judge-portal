@@ -1,8 +1,8 @@
 <template>
     <div class="flex h-full min-h-0 min-w-0 flex-col bg-card">
         <!-- Toolbar: language and its compiler on the left; clear, settings and focus mode on the right. -->
-        <div class="flex h-11 flex-none items-center gap-2.5 border-b border-border bg-muted/40 pr-2 pl-2.5">
-            <Select v-model="selectedLanguage">
+        <div class="workspace-editor-toolbar flex h-11 flex-none items-center gap-2.5 border-b border-border bg-muted/40 pr-2 pl-2.5">
+            <Select v-model="languageChoice">
                 <SelectTrigger size="sm" class="h-[30px] w-[132px]" aria-label="Language">
                     <SelectValue>
                         {{ selectedLanguage ? selectedLanguage.name : 'Language' }}
@@ -82,8 +82,8 @@
 
         <!-- Editor fills the remaining height -->
         <div class="min-h-0 flex-1">
-            <CodeEditor v-model="sourceCode" :language="editorLanguage" :theme="editorTheme" height="100%"
-                :options="editorOptions" :disabled="isSubmitting" @mount="onEditorMount" />
+            <CodeEditor :model-value="sourceCode" :language="editorLanguage" :theme="editorTheme" height="100%"
+                :options="editorOptions" :disabled="isSubmitting" @update:model-value="updateCode" @mount="onEditorMount" />
         </div>
 
         <!-- Status bar: where the cursor is, and whether the draft is kept in this browser. -->
@@ -99,7 +99,7 @@
         <!-- Submit lives in the page's action bar (beside Run); without one it stays in this pane's toolbar row. -->
         <Teleport defer :to="actionsTo ?? 'body'" :disabled="!actionsTo">
             <div :class="actionsTo ? 'contents' : 'flex flex-none justify-end border-t border-border px-2.5 py-2'">
-                <Button v-if="authStore.isAuthenticated" size="sm"
+                <Button ref="submitButton" data-sakuga="impact" v-if="authStore.isAuthenticated" size="sm"
                     class="order-2 h-9 min-w-[112px] gap-2 px-3.5 aria-disabled:opacity-50"
                     aria-keyshortcuts="Control+Enter Meta+Enter" :aria-disabled="cooldownActive || undefined"
                     :aria-describedby="disabledReason ? 'submit-disabled-reason' : undefined"
@@ -164,6 +164,7 @@ import type { Submission, SubmissionRequest } from '@/types/submission'
 import { getMonacoLanguage } from '@/utils/editorUtils'
 import { readDraft, writeDraft } from '@/lib/codeDraft'
 import { compilerNoteOf } from '@/lib/compilerNote'
+import { starterCodeFor } from '@/lib/starterCode'
 
 // Monaco (3.7 MB) loads on its own: the page, and the statement beside this pane, render without waiting for it, and
 // the editor area shows a skeleton until it arrives.
@@ -206,12 +207,13 @@ const { toasts, triggerToast, loading, error: errorToast, countdown } = useToast
 const selectedLanguage = ref<Language>()
 const sourceCode = ref('')
 const isSubmitting = ref(false)
+const submitButton = ref<InstanceType<typeof Button> | null>(null)
 const isResetOpen = ref(false)
 // The Monaco editor, once it has mounted.
 let editorInstance: CodeEditorInstance | null = null
 
-// "Same as the site" follows the site theme; Light and Dark pin the editor to one.
-const themeChoice = ref<'match' | 'vs' | 'vs-dark'>('match')
+// Start with the reference's dark code surface; all three editor theme choices remain available.
+const themeChoice = ref<'match' | 'vs' | 'vs-dark'>('vs-dark')
 const { isDark } = useTheme()
 const editorTheme = computed(() =>
     themeChoice.value === 'match' ? (isDark.value ? 'vs-dark' : 'vs') : themeChoice.value,
@@ -223,6 +225,7 @@ const fontSizeChoice = ref('14')
 const editorOptions = computed(() => ({
     minimap: { enabled: false },
     fontSize: Number(fontSizeChoice.value),
+    fontFamily: getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() || 'monospace',
     scrollBeyondLastLine: false,
     automaticLayout: true,
     tabSize: TAB_SIZE,
@@ -246,39 +249,63 @@ const editorLanguage = computed(() => {
     return getMonacoLanguage(selectedLanguage.value)
 })
 
-// --- The draft: the code and its language, kept in this browser per account and problem ---
+// --- Drafts are kept in this browser per account, problem and language ---
 // The owner is fixed for this editor's life: SolvePane is keyed by the user too, so another account gets a new editor.
 const draftOwner = authStore.user?.id ?? null
-const draftSaved = ref(false)
 const draft = readDraft(draftOwner, props.problemSlug)
-if (draft) {
-    sourceCode.value = draft.code
-    draftSaved.value = true
-}
+const draftSaved = ref(!!draft)
+sourceCode.value = draft?.code ?? ''
+const editedDrafts = new Map<string, { code: string; saved: boolean }>()
 
-// The draft's language once the list arrives, else the first one.
-watch(
-    () => props.languages,
-    (list) => {
-        if (!list?.length || selectedLanguage.value) return
-        selectedLanguage.value = list.find((l) => l.identifier === draft?.languageIdentifier) ?? list[0]
-    },
-    { immediate: true },
-)
-
-// Saved a moment after typing stops, and on leaving.
+// Save after typing stops, before switching languages, and on leaving.
 const DRAFT_DELAY_MS = 600
 let draftTimer: ReturnType<typeof setTimeout> | undefined
 const saveDraft = () => {
     clearTimeout(draftTimer)
     draftTimer = undefined
     if (!selectedLanguage.value) return
-    draftSaved.value = writeDraft(draftOwner, props.problemSlug, selectedLanguage.value.identifier, sourceCode.value)
+    const identifier = selectedLanguage.value.identifier
+    const code = sourceCode.value
+    const saved = writeDraft(draftOwner, props.problemSlug, identifier, code)
+    editedDrafts.set(identifier, { code, saved })
+    draftSaved.value = saved
 }
-watch([sourceCode, selectedLanguage], () => {
+
+const updateCode = (code: string) => {
+    if (sourceCode.value === code) return
+    sourceCode.value = code
     clearTimeout(draftTimer)
     draftTimer = setTimeout(saveDraft, DRAFT_DELAY_MS)
+}
+
+const selectLanguage = (language: Language) => {
+    if (selectedLanguage.value?.identifier === language.identifier) return
+    if (draftTimer) saveDraft()
+    selectedLanguage.value = language
+    const edited = editedDrafts.get(language.identifier)
+    const saved = readDraft(draftOwner, props.problemSlug, language.identifier)
+    sourceCode.value = edited?.code ?? saved?.code ?? starterCodeFor(language)
+    draftSaved.value = edited?.saved ?? !!saved
+}
+
+const languageChoice = computed({
+    get: () => selectedLanguage.value,
+    set: (language) => {
+        if (language) selectLanguage(language)
+    },
 })
+
+watch(
+    () => props.languages,
+    (list) => {
+        if (!list?.length || selectedLanguage.value) return
+        const language = list.find((l) => l.identifier === draft?.languageIdentifier) ?? list[0]!
+        selectedLanguage.value = language
+        if (!draft && !sourceCode.value) sourceCode.value = starterCodeFor(language)
+    },
+    { immediate: true },
+)
+
 onBeforeUnmount(() => {
     if (draftTimer) saveDraft()
 })
@@ -339,6 +366,7 @@ const handleSubmit = async () => {
         }
 
         const res = await submissionService.submit(data)
+        submitButton.value?.done() // HTTP submission succeeded; the verdict remains in the console.
 
         // The console turns this toast into the verdict when judging ends.
         pending.update({
@@ -403,9 +431,9 @@ const onEditorMount = (editor: CodeEditorInstance, monaco: MonacoInstance) => {
 
 // Puts a submission's code back in the editor, in its language when that is still offered.
 const loadCode = (code: string, languageIdentifier?: string) => {
-    sourceCode.value = code
     const lang = props.languages?.find((l) => l.identifier === languageIdentifier)
-    if (lang) selectedLanguage.value = lang
+    if (lang) selectLanguage(lang)
+    updateCode(code)
     editorInstance?.focus()
 }
 

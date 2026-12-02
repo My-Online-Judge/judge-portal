@@ -1,5 +1,5 @@
 <template>
-    <div class="flex flex-col gap-6">
+    <div class="manga-card-stack flex flex-col">
         <Loading v-if="state === 'loading'" />
 
         <div v-else-if="state === 'notFound'" class="flex flex-col items-center gap-3 py-20 text-center" role="alert">
@@ -16,25 +16,28 @@
         <template v-else-if="contest">
             <!-- Page head (contest enrollment design §5.2): back link, title, status + countdown, then the facts as an
                  inline list, then the one action the viewer has right now. -->
-            <div class="min-w-0 rounded-xl border border-border bg-card p-5 sm:p-6 flex flex-col gap-4">
-                <RouterLink :to="ROUTE_PATH.CONTESTS"
-                    class="relative inline-flex items-center gap-1 self-start rounded-sm text-sm text-ink-2 transition-colors motion-reduce:transition-none after:absolute after:inset-x-0 after:-inset-y-3 hover:text-primary">
-                    <ChevronLeft class="size-4" aria-hidden="true" /> Contests
-                </RouterLink>
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <h1 class="font-display text-2xl break-words text-foreground">{{ contest.title }}</h1>
-                    <Badge v-if="contest.status === 'DRAFT'" variant="neutral">Draft</Badge>
+            <div class="contest-hero manga-panel min-w-0 bg-card p-5 sm:p-6">
+                <div class="flex min-w-0 flex-col gap-3">
+                    <RouterLink :to="ROUTE_PATH.CONTESTS"
+                        class="relative inline-flex items-center gap-1 self-start rounded-sm text-sm text-ink-2 transition-colors motion-reduce:transition-none after:absolute after:inset-x-0 after:-inset-y-3 hover:text-primary">
+                        <ChevronLeft class="size-4" aria-hidden="true" /> Contests
+                    </RouterLink>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <h1 class="font-display text-2xl break-words text-foreground">{{ contest.title }}</h1>
+                        <Badge v-if="contest.status === 'DRAFT'" variant="neutral">Draft</Badge>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                        <ContestStatus :phase="contest.phase" />
+                        <!-- 16 px against the 14 px of its neighbours: keep the label on the same baseline. -->
+                        <span v-if="contest.phase !== 'ENDED'" class="inline-flex items-baseline gap-1.5 text-ink-2">
+                            {{ contest.phase === 'UPCOMING' ? 'Starts in' : 'Ends in' }}
+                            <ContestCountdown :target="contest.phase === 'UPCOMING' ? contest.startsAt : contest.endsAt"
+                                :offset-ms="offsetMs" class="text-foreground" @elapsed="onElapsed()" />
+                        </span>
+                    </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                    <ContestStatus :phase="contest.phase" />
-                    <!-- 16 px against the 14 px of its neighbours: keep the label on the same baseline. -->
-                    <span v-if="contest.phase !== 'ENDED'" class="inline-flex items-baseline gap-1.5 text-ink-2">
-                        {{ contest.phase === 'UPCOMING' ? 'Starts in' : 'Ends in' }}
-                        <ContestCountdown :target="contest.phase === 'UPCOMING' ? contest.startsAt : contest.endsAt"
-                            :offset-ms="offsetMs" class="text-foreground" @elapsed="onElapsed()" />
-                    </span>
-                </div>
-                <dl class="meta-dl">
+                <img :src="contestArt" alt="" width="720" height="480" decoding="async" class="contest-hero-art" />
+                <dl class="meta-dl contest-hero-details">
                     <div>
                         <dt>Start</dt>
                         <dd>{{ formatContestDate(contest.startsAt) }}</dd>
@@ -61,7 +64,7 @@
                         <dd>{{ problemCountText }}</dd>
                     </div>
                 </dl>
-                <div class="flex flex-wrap items-center gap-3">
+                <div class="contest-hero-details flex flex-wrap items-center gap-3">
                     <EnrollmentAction :contest="contest" primary @changed="onChanged" />
                     <!-- Registration stays open while a required contest runs: the clock does not wait for late joiners. -->
                     <span v-if="contest.enrollment === 'REQUIRED' && contest.phase === 'RUNNING' && !contest.enrolled"
@@ -69,7 +72,7 @@
                 </div>
             </div>
 
-            <Tabs v-model="tab" class="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5">
+            <Tabs v-model="tab" class="min-w-0 manga-panel rounded-xl border border-border bg-card p-4 sm:p-5">
                 <!-- Tabs and their content share one reading surface and inset. -->
                 <div class="min-w-0">
                     <TabsList class="w-full">
@@ -148,6 +151,7 @@
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { isAxiosError } from 'axios'
+import contestArt from '@/assets/contest-ink.webp'
 import { Check, ChevronLeft, Info, ListChecks, Trophy } from 'lucide-vue-next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'

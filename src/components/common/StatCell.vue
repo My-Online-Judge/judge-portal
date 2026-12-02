@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@/components/ui/button'
 import type { Component } from 'vue'
 import { CircleAlert } from 'lucide-vue-next'
 
@@ -30,7 +31,7 @@ defineEmits<{ retry: [] }>()
       <span role="alert" class="flex flex-wrap items-center gap-1.5 text-sm text-destructive-ink">
         <CircleAlert class="size-3.5" aria-hidden="true" />
         Could not load.
-        <button type="button" :aria-label="`Retry loading ${label}`" class="text-link hover:underline" @click="$emit('retry')">Retry</button>
+        <Button variant="ghost" type="button" :aria-label="`Retry loading ${label}`" class="text-link hover:underline" @click="$emit('retry')">Retry</Button>
       </span>
     </template>
     <template v-else>
