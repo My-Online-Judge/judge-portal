@@ -6,8 +6,8 @@
             <template #actions><span class="manga-label"><Terminal class="size-3.5" aria-hidden="true" />Practice arena</span></template>
         </PageHeader>
 
-        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_264px]">
-            <section aria-label="Problem list" class="order-2 min-w-0 manga-panel rounded-xl border border-border bg-card px-4 pt-4 lg:order-none lg:px-5 lg:pt-5">
+        <div class="manga-card-grid grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_264px]">
+            <section aria-label="Problem list" class="order-2 min-w-0 manga-panel manga-stack-mobile-item rounded-xl border border-border bg-card px-4 pt-4 lg:order-none lg:px-5 lg:pt-5">
                 <MangaPlank title="Problem library" subtitle="Find your next challenge" :icon="ListChecks" class="mb-5">
                     <span v-if="pagination" class="rounded border border-current px-2 py-1 font-mono text-xs">{{ pagination.totalElements }}</span>
                 </MangaPlank>
@@ -16,11 +16,16 @@
                     :search="search"
                     :difficulty="difficulty"
                     :tag="tag"
-                    :filtered="isFiltered"
                     @update:search="onSearch"
                     @update:difficulty="onDifficulty"
-                    @clear-tag="onTag('')"
-                    @clear-filters="clearFilters" />
+                    @clear-tag="onTag('')">
+                    <template #view-options>
+                        <label for="problem-list-show-tags" class="inline-flex min-h-11 shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 text-xs font-medium text-ink-2 sm:flex-row sm:gap-1.5 sm:text-sm">
+                            <Switch id="problem-list-show-tags" v-model="showTags" aria-label="Show tags" class="problem-tags-switch" />
+                            Tags
+                        </label>
+                    </template>
+                </SearchBar>
                 <ListStateShell
                     :loading="isLoading"
                     :error="error ? 'error' : null"
@@ -42,7 +47,7 @@
                             </div>
                         </div>
                     </template>
-                    <ProblemTable :problems="problems" />
+                    <ProblemTable :problems="problems" :show-tags="showTags" />
                 </ListStateShell>
                 <!-- The final row provides the divider. Pagination wraps within the list surface when the rail narrows the column. -->
                 <div class="[&>div]:mt-0 [&>div]:border-t-0 sm:[&>div]:flex-wrap [&_p]:whitespace-nowrap">
@@ -53,22 +58,24 @@
             <!-- The rail, a column beside the table from lg up. Under lg it steps aside (contents): the tag row goes above
                  the table and the contests below the pager. The contests carry their own order so that, with nothing to
                  show, no empty grid item is left to add a gap. -->
-            <aside aria-label="Filters" class="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
+            <aside aria-label="Filters" class="manga-card-stack manga-desktop-stack contents lg:flex lg:min-w-0 lg:flex-col">
                 <TagCloud :selected="tag" class="order-1 lg:order-none" @select="onTag" />
-                <UpcomingContests class="order-3 min-w-0 lg:order-none" />
-                <section class="practice-guide manga-panel order-4 hidden rounded-lg bg-card lg:block" aria-label="Practice workflow">
-                    <div class="border-b-2 border-[var(--ink-outline)] px-4 py-3"><h2 class="flex items-center gap-2 text-sm font-bold"><Zap class="size-4 text-[var(--sakura)]" aria-hidden="true" />One step closer</h2></div>
-                    <div class="relative p-4">
-                        <BarberConnector vertical class="practice-connector" />
-                        <ol class="relative flex flex-col gap-5">
-                            <li v-for="(step, i) in practiceSteps" :key="step.title" class="flex items-start gap-3">
-                                <span class="practice-step">{{ i + 1 }}</span>
-                                <div><p class="text-sm font-semibold">{{ step.title }}</p><p class="mt-0.5 text-xs text-muted-foreground">{{ step.hint }}</p></div>
-                            </li>
-                        </ol>
-                    </div>
-                    <p class="border-t border-border bg-muted px-4 py-3 text-xs text-muted-foreground">Every accepted solution starts with an attempt.</p>
-                </section>
+                <UpcomingContests class="manga-stack-mobile-item order-3 min-w-0 lg:order-none" />
+                <div class="manga-stack-item hidden lg:block">
+                    <section class="practice-guide manga-panel rounded-lg bg-card" aria-label="Practice workflow">
+                        <div class="border-b-2 border-[var(--ink-outline)] px-4 py-3"><h2 class="flex items-center gap-2 text-sm font-bold"><Zap class="size-4 text-[var(--sakura)]" aria-hidden="true" />One step closer</h2></div>
+                        <div class="relative p-4">
+                            <BarberConnector vertical class="practice-connector" />
+                            <ol class="relative flex flex-col gap-5">
+                                <li v-for="(step, i) in practiceSteps" :key="step.title" class="flex items-start gap-3">
+                                    <span class="practice-step">{{ i + 1 }}</span>
+                                    <div><p class="text-sm font-semibold">{{ step.title }}</p><p class="mt-0.5 text-xs text-muted-foreground">{{ step.hint }}</p></div>
+                                </li>
+                            </ol>
+                        </div>
+                        <p class="border-t border-border bg-muted px-4 py-3 text-xs text-muted-foreground">Every accepted solution starts with an attempt.</p>
+                    </section>
+                </div>
             </aside>
         </div>
     </div>
@@ -76,9 +83,11 @@
 
 <script setup lang="ts">
 import { ref, computed, defineAsyncComponent } from 'vue'
+import { useStorage } from '@vueuse/core'
 import { Terminal, ListChecks, Zap } from 'lucide-vue-next'
 import MangaPlank from '@/components/common/MangaPlank.vue'
 import BarberConnector from '@/components/common/BarberConnector.vue'
+import { Switch } from '@/components/ui/switch'
 
 import { useSlashFocus } from '@/composables/useSlashFocus'
 import SearchBar from '@/components/problem/SearchBar.vue'
@@ -106,6 +115,7 @@ const size = ref(10)
 const search = ref('')
 const difficulty = ref('all')
 const tag = ref('')
+const showTags = useStorage('oj:problems:show-tags', true)
 const searchBar = ref<InstanceType<typeof SearchBar> | null>(null)
 
 const { data: response, isLoading, error, execute } = useFetch(problemService.getProblems, {

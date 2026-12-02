@@ -2,11 +2,11 @@
     <div class="flex flex-col gap-3.5 px-4 pt-3.5 pb-4">
         <div class="flex flex-wrap items-center gap-2">
             <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Test cases">
-                <span v-for="(c, i) in cases" :key="c.id" class="relative inline-flex">
+                <span v-for="(c, i) in cases" :key="c.id" class="inline-flex items-center gap-0.5">
                     <Button variant="ghost" type="button" role="tab" :aria-selected="c.id === selectedId" :data-test="`case-${i + 1}`"
                         :class="[
                             'inline-flex h-8 items-center gap-1.5 rounded-lg border text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                            c.custom ? 'pr-7 pl-3' : 'px-3',
+                            'px-3',
                             c.id === selectedId
                                 ? 'border-foreground bg-foreground text-background'
                                 : 'border-border bg-card text-muted-foreground hover:border-input hover:text-foreground',
@@ -18,7 +18,7 @@
                     </Button>
                     <Button variant="ghost" v-if="c.custom" type="button" :aria-label="`Remove case ${i + 1}`"
                         :class="[
-                            'absolute top-1/2 right-1 grid size-5 -translate-y-1/2 place-items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                            'grid size-7 shrink-0 place-items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
                             c.id === selectedId ? 'text-background/70 hover:text-background' : 'text-muted-foreground hover:text-foreground',
                         ]"
                         @click="removeCase(c.id)">

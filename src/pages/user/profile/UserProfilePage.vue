@@ -15,30 +15,37 @@
         </div>
 
         <!-- A profile reads best at about 60rem: the strip and the table would only stretch on a wide screen. -->
-        <div v-else-if="profile && stats" class="flex max-w-[60rem] flex-col gap-8">
-            <header class="flex min-w-0 items-center gap-4 manga-panel rounded-xl border border-border bg-card p-5 sm:p-6">
+        <div v-else-if="profile && stats" class="manga-card-stack manga-card-stack-spaced flex max-w-[60rem] flex-col">
+            <header class="manga-panel flex min-w-0 items-center gap-3 bg-card p-4 sm:gap-5 sm:p-6">
                 <!-- Initials only: a public page never loads a third-party photo, which would tell its host who looks. -->
-                <Avatar class="size-16">
-                    <AvatarFallback class="bg-primary-soft font-display text-xl text-info-ink">{{ initials }}</AvatarFallback>
-                </Avatar>
-                <div class="min-w-0">
+                <div class="profile-member-portrait" aria-hidden="true">
+                    <Avatar class="size-full rounded-sm">
+                        <AvatarFallback class="rounded-sm bg-card font-display text-xl text-foreground sm:text-2xl">{{ initials }}</AvatarFallback>
+                    </Avatar>
+                </div>
+                <div class="min-w-0 flex-1">
                     <h1 class="font-display text-2xl break-words text-foreground">{{ heading }}</h1>
-                    <p class="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-base text-ink-2 [&>*+*]:border-l [&>*+*]:border-rule-2 [&>*+*]:pl-4">
+                    <p class="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-base text-ink-2 sm:gap-x-4 sm:[&>*+*]:border-l sm:[&>*+*]:border-rule-2 sm:[&>*+*]:pl-4">
                         <!-- No handle only for an unresolved or legacy email-shaped username; Google accounts have a handle since SP14. -->
                         <span v-if="handle">@{{ handle }}</span>
                         <span>Joined {{ joined }}</span>
                     </p>
                 </div>
+                <div aria-hidden="true" class="profile-member-stub hidden self-stretch sm:block">
+                    <ScanLine class="size-6" />
+                </div>
             </header>
 
-            <StatStrip :cols="3">
-                <StatCell data-test="tile-solved" label="Solved" :value="stats.solvedCount" />
-                <StatCell data-test="tile-attempted" label="Attempted" :value="stats.attemptedCount" />
-                <StatCell data-test="tile-acceptance" label="Acceptance" :value="acceptance" />
-            </StatStrip>
+            <div class="manga-stack-item">
+                <StatStrip :cols="3" class="max-sm:[&>*]:px-2">
+                    <StatCell data-test="tile-solved" label="Solved" :value="stats.solvedCount" />
+                    <StatCell data-test="tile-attempted" label="Attempted" :value="stats.attemptedCount" />
+                    <StatCell data-test="tile-acceptance" label="Acceptance" :value="acceptance" />
+                </StatStrip>
+            </div>
 
             <section aria-labelledby="solved-heading" class="min-w-0 manga-panel rounded-xl border border-border bg-card p-5 flex flex-col gap-3">
-                <h2 id="solved-heading" class="text-base font-semibold text-foreground">Solved problems</h2>
+                <MangaPlank title="Solved problems" heading-id="solved-heading" :icon="ListChecks" class="manga-plank-compact" />
                 <ul v-if="stats.solvedProblems.length" class="flex flex-wrap gap-x-5 gap-y-1">
                     <li v-for="slug in stats.solvedProblems" :key="slug">
                         <RouterLink :to="`/problems/${slug}`"
@@ -49,7 +56,7 @@
             </section>
 
             <section aria-labelledby="recent-heading" class="min-w-0 manga-panel rounded-xl border border-border bg-card p-5 flex flex-col gap-3">
-                <h2 id="recent-heading" class="text-base font-semibold text-foreground">Recent submissions</h2>
+                <MangaPlank title="Recent submissions" heading-id="recent-heading" :icon="History" class="manga-plank-compact" />
                 <!-- The rows sit 12 px outside the column (8 px on a phone) so their text lines up with the head. Under sm the
                      time and the language sit under the slug, so a row is the problem and its verdict and a slug never wraps. -->
                 <div v-if="stats.recent.length" class="-mx-2 sm:-mx-3">
@@ -101,10 +108,12 @@
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { isAxiosError } from 'axios'
+import { History, ListChecks, ScanLine } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import Loading from '@/components/common/Loading.vue'
+import MangaPlank from '@/components/common/MangaPlank.vue'
 import StatCell from '@/components/common/StatCell.vue'
 import StatStrip from '@/components/common/StatStrip.vue'
 import VerdictChip from '@/components/common/VerdictChip.vue'

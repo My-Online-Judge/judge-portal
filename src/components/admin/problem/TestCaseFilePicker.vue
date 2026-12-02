@@ -1,7 +1,7 @@
 <template>
     <div class="flex items-center gap-2">
         <label
-            class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border bg-background px-3 text-xs font-medium shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px] dark:bg-input/30 dark:border-input dark:hover:bg-input/50"
+            class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border bg-background px-3 text-xs font-medium shadow-[var(--shadow-xs)] transition-colors hover:bg-accent hover:text-accent-foreground focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px] dark:bg-input/30 dark:border-input dark:hover:bg-input/50"
         >
             <Upload class="size-3.5" />
             {{ label }}

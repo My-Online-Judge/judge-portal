@@ -1,15 +1,26 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
-defineProps<{ title: string; subtitle?: string; icon?: Component; paper?: boolean }>()
+
+withDefaults(defineProps<{
+  title: string
+  subtitle?: string
+  icon?: Component
+  paper?: boolean
+  align?: 'start' | 'center'
+  headingId?: string
+}>(), { align: 'start' })
 </script>
 
 <template>
-  <div :class="['manga-plank', paper && 'manga-plank-paper']">
-    <span class="manga-plank-icon" aria-hidden="true"><component :is="icon" v-if="icon" class="size-4" /><span v-else>#</span></span>
-    <div class="min-w-0 flex-1">
-      <span v-if="subtitle" class="block text-xs text-[var(--plank-muted)]">{{ subtitle }}</span>
-      <h2 class="text-sm font-bold sm:text-base">{{ title }}</h2>
+  <div class="manga-plank" :class="{ 'manga-plank-paper': paper, 'manga-plank-centered': align === 'center' }">
+    <span class="manga-plank-frame" aria-hidden="true" />
+    <div class="manga-plank-heading">
+      <span v-if="icon" class="manga-plank-icon" aria-hidden="true"><component :is="icon" class="size-4" /></span>
+      <div class="min-w-0">
+        <h2 :id="headingId" class="text-sm font-bold sm:text-base">{{ title }}</h2>
+        <span v-if="subtitle" class="block text-xs text-[var(--plank-muted)]">{{ subtitle }}</span>
+      </div>
     </div>
-    <slot />
+    <div v-if="$slots.default" class="manga-plank-aside"><slot /></div>
   </div>
 </template>

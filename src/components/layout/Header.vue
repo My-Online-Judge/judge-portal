@@ -129,8 +129,9 @@ const openLogin = () => {
     loginPrompt.request()
 }
 
-const handleLogout = () => {
-    authStore.logout()
+const handleLogout = async () => {
+    await authStore.logout()
+    await router.replace(ROUTE_PATH.PROBLEM)
 }
 
 // Through the store's one load, so a page that waits for the session on a hard load shares this request.

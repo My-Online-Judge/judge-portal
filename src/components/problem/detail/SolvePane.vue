@@ -13,38 +13,43 @@
                         @toggle-focus="focused = !focused" />
                 </section>
             </ResizablePanel>
-            <WorkspaceHandle aria-label="Resize console" :class="view ? '!hidden' : ''" />
+            <WorkspaceHandle aria-label="Resize console" class="manga-stack-handle" :class="view ? '!hidden' : ''" />
             <ResizablePanel ref="consolePanel" :default-size="100 - EDITOR_SPLIT" :min-size="16" collapsible
-                :collapsed-size="COLLAPSED_SIZE" :class="view === 'code' ? '!hidden' : view === 'result' ? '!flex-[1_1_0%]' : ''"
+                :collapsed-size="COLLAPSED_SIZE" :class="view === 'code' ? '!hidden' : view === 'result' ? '!flex-[1_1_0%]' : consoleCollapsed ? 'min-h-15' : ''"
                 @collapse="consoleCollapsed = true" @expand="consoleCollapsed = false">
-                <section aria-label="Console" class="workspace-console h-full min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card">
+                <section aria-label="Console" class="workspace-console manga-panel h-full min-w-0 overflow-hidden">
                     <Tabs v-model="tab" class="flex h-full min-h-0 flex-col gap-0">
-                        <div class="flex h-11 flex-none items-stretch border-b border-border bg-muted/40 pr-1.5 pl-1">
-                            <TabsList class="h-auto items-stretch gap-0.5 rounded-none bg-transparent p-0">
-                                <TabsTrigger v-for="t in tabs" :key="t.value" :value="t.value"
-                                    :data-test="`console-tab-${t.value}`" class="gap-2 px-3 text-sm">
-                                    {{ t.label }}
-                                    <span v-if="t.value === 'result' && resultMeta" :class="['console-badge', `v-${resultMeta.tone}`]">
-                                        <span v-if="resultBusy" class="size-1.5 animate-pulse rounded-full bg-current motion-reduce:animate-none" aria-hidden="true" />
-                                        <template v-else>{{ resultMeta.code }}</template>
-                                        <span class="sr-only">, {{ resultMeta.name }}</span>
-                                    </span>
-                                    <span v-if="t.value === 'submissions' && submissionCount" class="console-badge neutral"
-                                        data-test="submission-count">{{ submissionCount }}</span>
-                                </TabsTrigger>
-                            </TabsList>
-                            <span class="flex-1" />
-                            <!-- In focus mode the page's action bar is covered: Run and Submit move in here. -->
-                            <div v-if="focused" :id="FOCUS_ACTIONS_ID" class="flex items-center gap-2 self-center" />
-                            <Button variant="ghost" size="icon-sm" class="self-center text-muted-foreground"
-                                :class="view ? 'hidden' : ''"
-                                :aria-label="consoleCollapsed ? 'Expand the console' : 'Collapse the console'"
-                                :aria-expanded="!consoleCollapsed" @click="toggleConsole">
-                                <ChevronUp v-if="consoleCollapsed" />
-                                <ChevronDown v-else />
-                            </Button>
+                        <div class="flex min-h-14 flex-none flex-col gap-1.5 px-2.5 pt-1.5">
+                            <div class="flex h-10 items-center gap-1.5">
+                                <TabsList class="h-auto items-center gap-0.5 border-b-0 bg-transparent p-0">
+                                    <TabsTrigger v-for="t in tabs" :key="t.value" :value="t.value"
+                                        :data-test="`console-tab-${t.value}`" class="gap-2 px-3 text-sm">
+                                        {{ t.label }}
+                                        <span v-if="t.value === 'result' && resultMeta" :class="['console-badge', `v-${resultMeta.tone}`]">
+                                            <span v-if="resultBusy" class="size-1.5 animate-pulse rounded-full bg-current motion-reduce:animate-none" aria-hidden="true" />
+                                            <template v-else>{{ resultMeta.code }}</template>
+                                            <span class="sr-only">, {{ resultMeta.name }}</span>
+                                        </span>
+                                        <span v-if="t.value === 'submissions' && submissionCount" class="console-badge neutral"
+                                            data-test="submission-count">{{ submissionCount }}</span>
+                                    </TabsTrigger>
+                                </TabsList>
+                                <span class="flex-1" />
+                                <!-- In focus mode the page's action bar is covered: Run and Submit move in here. -->
+                                <div v-if="focused" :id="FOCUS_ACTIONS_ID" class="flex items-center gap-2 self-center" />
+                                <Button variant="ghost" size="icon-sm" class="self-center text-muted-foreground"
+                                    :class="view ? 'hidden' : ''"
+                                    :aria-label="consoleCollapsed ? 'Expand the console' : 'Collapse the console'"
+                                    :aria-expanded="!consoleCollapsed" @click="toggleConsole">
+                                    <ChevronUp v-if="consoleCollapsed" />
+                                    <ChevronDown v-else />
+                                </Button>
+                            </div>
+                            <p class="truncate px-3 pb-1 text-xs text-muted-foreground" aria-live="polite" data-test="console-tab-hint">
+                                {{ activeTabHint }}
+                            </p>
                         </div>
-                        <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
+                        <div class="min-h-0 min-w-0 flex-1 overflow-y-auto" :class="{ invisible: consoleCollapsed && !view }">
                             <TabsContent value="testcases" force-mount class="mt-0 data-[state=inactive]:hidden">
                                 <TestcasesPanel ref="testcasesRef" :problem-slug="slug" :contest-slug="contestSlug"
                                     :sample-input="sampleInput" :sample-output="sampleOutput" />
@@ -80,7 +85,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount, inject, provide, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, inject, provide, watch, nextTick } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useEventListener } from '@vueuse/core'
 import { ChevronDown, ChevronUp, Loader2, Play } from 'lucide-vue-next'
@@ -125,7 +130,7 @@ const authStore = useAuthStore()
 
 // Editor share of the pane's height; the console takes the rest, or only its tab bar when collapsed. A submit hands
 // the console the larger share, so the ladder is in view while the judge works; the handle puts it back.
-const EDITOR_SPLIT = 60
+const EDITOR_SPLIT = 54
 const COLLAPSED_SIZE = 6
 const CONSOLE_WHILE_JUDGING = 55
 
@@ -142,8 +147,31 @@ useEventListener(document, 'keydown', (e: KeyboardEvent) => {
     focused.value = false
 })
 // The page under the layer must not scroll along with the editor.
-watch(focused, (f) => document.documentElement.classList.toggle('overflow-hidden', f))
-onBeforeUnmount(() => document.documentElement.classList.remove('overflow-hidden'))
+let focusConsoleSize: number | null = null
+let focusConsoleWasCollapsed = false
+watch(focused, async (active) => {
+    document.documentElement.classList.toggle('overflow-hidden', active)
+    document.documentElement.classList.toggle('solve-focus-active', active)
+    const panel = consolePanel.value
+    if (!panel) return
+    if (active) {
+        focusConsoleSize = panel.getSize?.() ?? null
+        focusConsoleWasCollapsed = consoleCollapsed.value || (focusConsoleSize !== null && focusConsoleSize < 20)
+        // Focus mode is for the whole workspace: don't let a previously collapsed console hide its tabs.
+        if (focusConsoleWasCollapsed) {
+            panel.expand()
+            await nextTick()
+            panel.resize?.(46)
+        }
+    } else if (focusConsoleSize !== null) {
+        if (focusConsoleWasCollapsed) panel.collapse()
+        else panel.resize?.(focusConsoleSize)
+        focusConsoleSize = null
+    }
+}, { flush: 'post' })
+onBeforeUnmount(() => {
+    document.documentElement.classList.remove('overflow-hidden', 'solve-focus-active')
+})
 
 // This pane owns language loading: it fetches on mount. The store caches, so the call is idempotent.
 const languageStore = useLanguageStore()
@@ -160,11 +188,19 @@ const onKeydown = (e: KeyboardEvent) => {
 
 type ConsoleTab = 'testcases' | 'result' | 'submissions'
 const tab = ref<ConsoleTab>('testcases')
+watch(() => props.view, (view) => {
+    if (view === 'result') tab.value = 'result'
+})
 const tabs: { value: ConsoleTab; label: string }[] = [
-    { value: 'testcases', label: 'Testcases' },
-    { value: 'result', label: 'Result' },
+    { value: 'testcases', label: 'Test cases' },
+    { value: 'result', label: 'Verdict' },
     { value: 'submissions', label: 'Submissions' },
 ]
+const activeTabHint = computed(() => ({
+    testcases: 'Run against the sample or add custom inputs to compare outputs.',
+    result: 'Follow judging progress and inspect the result for each test.',
+    submissions: 'Review previous attempts, open their details or load code into the editor.',
+}[tab.value]))
 
 const consolePanel = ref<{ collapse: () => void; expand: () => void; resize?: (size: number) => void; getSize?: () => number } | null>(null)
 const consoleCollapsed = ref(false)

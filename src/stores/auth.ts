@@ -16,9 +16,8 @@ export const useAuthStore = defineStore('auth', () => {
         signedOut = false
     }
 
-    const logout = async (options: { reload?: boolean, notifyServer?: boolean } = {}) => {
-        const { reload = true, notifyServer = true } = options
-
+    // The auth cookies are HttpOnly. POST /auth/logout clears them on the server.
+    const logout = async ({ notifyServer = true }: { notifyServer?: boolean } = {}) => {
         if (notifyServer) {
             try {
                 await authService.logout()
@@ -30,13 +29,6 @@ export const useAuthStore = defineStore('auth', () => {
         user.value = null
         isAuthenticated.value = false
         signedOut = true
-
-        // The auth cookies are HttpOnly — only the server can clear them, which
-        // POST /auth/logout above does.
-
-        if (reload) {
-            window.location.href = '/'
-        }
     }
 
     const fetchUser = async () => {
@@ -48,7 +40,7 @@ export const useAuthStore = defineStore('auth', () => {
         } catch (error) {
             console.error('Failed to fetch user', error)
             // If fetching user fails (e.g. 401), we just clear local state without calling server logout again
-            await logout({ reload: false, notifyServer: false })
+            await logout({ notifyServer: false })
             // Only a 401 says "signed out"; after a network error or a 5xx the next ensureLoaded asks again.
             signedOut = (error as { response?: { status?: number } } | null)?.response?.status === 401
         }

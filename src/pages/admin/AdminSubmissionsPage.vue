@@ -71,7 +71,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="s in rows" :key="s.id" class="cursor-pointer" @click="openView(s)">
+                            <tr v-for="s in rows" :key="s.id" class="cursor-pointer" @click="openDetails(s)">
                                 <td class="pl-4 font-mono text-xs whitespace-nowrap">{{ formatDateTime(s.createdAt) }}</td>
                                 <td>
                                     <!-- Without a public username (a Google account), "Contestant" and the id's start. -->
@@ -105,9 +105,9 @@
             <div class="px-4">
                 <PaginationFooter :pagination="pagination ?? undefined" @change-page="onPageChange" @update:size="onSizeChange" />
             </div>
-        </div>
 
         <SubmissionDetailDialog :open="viewOpen" :submission-id="viewId" show-source @update:open="onViewOpenChange" />
+        </div>
 
         <ConfirmDialog
             :open="rejudgeOpen"
@@ -153,7 +153,7 @@
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { watchDebounced } from '@vueuse/core'
 import { isAxiosError } from 'axios'
 import { Eye, RotateCcw, Search, X } from 'lucide-vue-next'
@@ -185,10 +185,10 @@ import submissionService from '@/services/submissionService'
 import { useAuthStore } from '@/stores/auth'
 import { isTerminalStatus, SubmissionResult, type Submission, type SubmissionListItem, type SubmissionSearchParams } from '@/types/submission'
 
-// Loaded on first use: the problem page imports this dialog too, so a static import here would move it (and its
-// verdict tiles) into the chunk every page loads.
 const SubmissionDetailDialog = defineAsyncComponent(() => import('@/components/problem/detail/SubmissionDetailDialog.vue'))
 
+// Loaded on first use: the problem page imports this dialog too, so a static import here would move it (and its
+// verdict tiles) into the chunk every page loads.
 const authStore = useAuthStore()
 const { triggerToast, error: errorToast, success: successToast, info: infoToast } = useToast()
 const canRejudge = computed(() => authStore.hasPermission('submission:rejudge'))
@@ -401,22 +401,28 @@ const onSizeChange = (n: number) => {
     load()
 }
 
-// --- View: the detail dialog with the source ---
+// --- Open the durable detail route or the compact quick view ---
+const router = useRouter()
+const openDetails = (s: SubmissionListItem) => {
+    void router.push({ name: 'AdminSubmissionDetail', params: { id: s.id } })
+}
 const viewOpen = ref(false)
 const viewId = ref<string | null>(null)
-// The dialog can rejudge or otherwise change the submission, so the list is read again when it closes.
-const onViewOpenChange = (v: boolean) => {
+const onViewOpenChange = (open: boolean) => {
     const wasOpen = viewOpen.value
-    viewOpen.value = v
-    if (wasOpen && !v) void refreshQuietly()
+    viewOpen.value = open
+    if (wasOpen && !open) void refreshQuietly()
 }
-const openView = (s: SubmissionListItem) => {
+const openQuickView = (s: SubmissionListItem) => {
     viewId.value = s.id
     viewOpen.value = true
 }
 
 const rowActions = (s: SubmissionListItem): RowAction[] => {
-    const items: RowAction[] = [{ label: 'View', icon: Eye, onSelect: () => openView(s) }]
+    const items: RowAction[] = [
+        { label: 'Open details', icon: Eye, onSelect: () => openDetails(s) },
+        { label: 'View', icon: Eye, onSelect: () => openQuickView(s) },
+    ]
     if (canRejudge.value) {
         const finished = isTerminalStatus(s.status)
         items.push({

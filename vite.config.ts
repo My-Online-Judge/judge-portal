@@ -5,12 +5,11 @@ import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 
 const isAdmin = (id: string) => id.includes('/src/pages/admin/') || id.includes('/src/components/admin/')
-// Monaco, plus our code that loads it: if an admin page ever imports the editor, these must not fall into "shared",
-// which the entry imports.
+// Group the editor engine and its setup. Keep CodeEditor.vue as a separate dynamic entry so the bundler can emit
+// its component export for both the workspace and admin importers.
 const isMonaco = (id: string) =>
   id.includes('node_modules/monaco-editor') ||
-  id.includes('/src/lib/monaco') ||
-  id.includes('/src/components/common/CodeEditor.vue')
+  id.includes('/src/lib/monaco')
 
 // https://vite.dev/config/
 export default defineConfig({

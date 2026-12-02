@@ -55,7 +55,12 @@ describe('design tokens', () => {
     expect(root.get('--sakura')).toBe('#f472b6')
     expect(root.get('--ink-outline')).toBe('#363359')
     expect(root.get('--ink-shadow')).toBe('#b8b3ff')
-    expect(root.get('--shadow-sm')).toBe('0 3px 0 var(--ink-shadow)')
-    expect(css).not.toMatch(/(?:linear|radial|conic)-gradient\s*\(/)
+    for (const palette of [root, dark]) {
+      expect(palette.get('--shadow-sm')).toBe('3px 4px 0 var(--ink-shadow)')
+      expect(palette.get('--shadow-control')).toBe('6px 7px 0 var(--ink-shadow)')
+      expect(palette.get('--shadow-overlay')).toBe('var(--shadow-control)')
+    }
+    const paperCss = css.replace(/--manga-cord-pattern:\s*repeating-linear-gradient\([^;]+;/, '')
+    expect(paperCss).not.toMatch(/(?:linear|radial|conic)-gradient\s*\(/)
   })
 })

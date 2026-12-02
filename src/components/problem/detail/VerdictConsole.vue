@@ -4,7 +4,8 @@
             <p class="font-medium text-foreground">No result yet</p>
             <p class="text-muted-foreground">Submit your code and the verdict for each test shows here.</p>
         </div>
-        <VerdictTiles v-else-if="terminal" :submission="current" />
+        <VerdictTiles v-else-if="terminal" :submission="current" :animate-stamp="arrivedVerdictId === current.id"
+            @stamp-placed="arrivedVerdictId = null" />
         <div v-else-if="stalled" class="flex flex-col gap-3 text-sm" data-test="stalled">
             <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <h3 class="text-lg leading-snug font-semibold tracking-[-0.01em] text-foreground">No verdict yet</h3>
@@ -64,6 +65,7 @@ const emit = defineEmits<{
 }>()
 
 const current = ref<Submission | null>(props.submission ?? null)
+const arrivedVerdictId = ref<string | null>(null)
 const rootEl = ref<HTMLElement | null>(null)
 // The page can hide this console (mobile Problem view); View asks it to show the console first.
 const showConsole = inject(SHOW_CONSOLE, undefined)
@@ -140,8 +142,10 @@ function follow(sub: Submission) {
         sub.id,
         (verdict) => {
             if (current.value?.id !== sub.id) return
+            const finished = isTerminalStatus(verdict.status)
+            if (finished && !isTerminalStatus(current.value.status)) arrivedVerdictId.value = verdict.id
             current.value = verdict
-            if (isTerminalStatus(verdict.status)) {
+            if (finished) {
                 emit('judged', verdict)
                 settle(verdict)
             }
@@ -173,6 +177,7 @@ watch(
     () => props.submission,
     (sub) => {
         if (!sub) return
+        if (sub.id !== current.value?.id) arrivedVerdictId.value = null
         current.value = sub
         resetLadder()
         if (isTerminalStatus(sub.status)) {

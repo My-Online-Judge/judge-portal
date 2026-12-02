@@ -1,11 +1,14 @@
 <template>
     <div ref="root" class="problem-search flex flex-wrap items-center gap-3 border-b border-border pb-4">
-        <div class="relative min-w-0 w-full sm:w-72 xl:flex-1">
-            <Search class="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <SakugaInput ref="searchInput" v-model="localSearch" type="search" placeholder="Search by title or slug" aria-label="Search problems" class="sakuga-search-field" />
-            <!-- The key hint gives way to the browser's own clear button once there is something to clear. -->
-            <kbd v-if="!localSearch" aria-hidden="true"
-                class="pointer-events-none absolute right-2 top-1/2 inline-flex h-5 min-w-5 -translate-y-1/2 items-center justify-center rounded-sm border border-rule-2 bg-background px-1 font-mono text-xs text-ink-2">/</kbd>
+        <div class="flex w-full min-w-0 items-center gap-4 sm:w-96 xl:flex-1">
+            <div class="relative min-w-0 flex-1">
+                <Search class="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <SakugaInput ref="searchInput" v-model="localSearch" type="search" :placeholder="narrow ? 'Title or slug' : 'Search by title or slug'" aria-label="Search problems" class="sakuga-search-field" />
+                <!-- The key hint gives way to the browser's own clear button once there is something to clear. -->
+                <kbd v-if="!localSearch" aria-hidden="true"
+                    class="pointer-events-none absolute right-2 top-1/2 inline-flex h-5 min-w-5 -translate-y-1/2 items-center justify-center rounded-sm border border-rule-2 bg-background px-1 font-mono text-xs text-ink-2">/</kbd>
+            </div>
+            <slot name="view-options" />
         </div>
 
         <sakuga-tabs v-if="tabsReady" label="Difficulty" class="sakuga-difficulty-tabs" :selected.attr="selectedDifficulty" @change="onDifficultyChange">
@@ -23,14 +26,12 @@
                 <X class="size-3" />
             </Button>
         </Badge>
-
-        <Button v-if="filtered" variant="ghost" size="sm" class="ml-auto" @click="emit('clear-filters')">Clear filters</Button>
     </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { watchDebounced } from '@vueuse/core'
+import { useMediaQuery, watchDebounced } from '@vueuse/core'
 import { Search, X } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -41,19 +42,16 @@ const props = withDefaults(defineProps<{
     search?: string
     difficulty?: string
     tag?: string
-    filtered?: boolean
 }>(), {
     search: '',
     difficulty: 'all',
     tag: '',
-    filtered: false,
 })
 
 const emit = defineEmits<{
     (e: 'update:search', value: string): void
     (e: 'update:difficulty', value: string): void
     (e: 'clear-tag'): void
-    (e: 'clear-filters'): void
 }>()
 
 const options = [
@@ -64,6 +62,7 @@ const options = [
 ]
 
 const tabsReady = ref(!!window.customElements?.get('sakuga-tabs'))
+const narrow = useMediaQuery('(width < 360px)')
 const selectedDifficulty = computed(() => Math.max(0, options.findIndex((option) => option.value === props.difficulty)))
 let disposed = false
 onMounted(async () => {

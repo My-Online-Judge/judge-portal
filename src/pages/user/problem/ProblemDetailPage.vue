@@ -10,7 +10,7 @@
             </div>
         </div>
 
-        <div v-else-if="isLoading || contestLoading" class="flex justify-center py-20">
+        <div v-else-if="!error && !contestError && (contestLoading || (problemPending && !canShowWorkspace))" class="flex justify-center py-20">
             <Loading />
         </div>
 
@@ -32,7 +32,7 @@
             </div>
         </div>
 
-        <template v-else-if="problem">
+        <template v-else-if="problem && canShowWorkspace">
             <!-- Desktop: the workspace's own bar, the way back and on to the next problem, Run and Submit. -->
             <div v-if="isDesktop" class="-mt-2 mb-4 flex min-h-10 items-center gap-4">
                 <nav aria-label="Breadcrumb" class="flex min-w-0 items-center gap-1.5 text-sm">
@@ -43,20 +43,14 @@
                     <ChevronRight class="size-3.5 shrink-0 text-muted-foreground/70" aria-hidden="true" />
                     <span class="truncate font-semibold text-foreground" aria-current="page">{{ crumbTitle }}</span>
                 </nav>
-                <div class="flex shrink-0 gap-1">
-                    <component :is="n.link ? RouterLink : 'span'" v-for="n in neighborLinks" :key="n.key"
-                        v-bind="n.link ? { to: n.link.to } : { 'aria-disabled': 'true' }"
-                        :aria-label="n.link ? `${n.label}: ${n.link.title}` : n.label" :title="n.link?.title"
-                        :class="[
-                            'grid size-[34px] place-items-center rounded-lg border border-border bg-card text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                            n.link ? 'hover:border-input hover:text-foreground' : 'opacity-40',
-                        ]">
-                        <component :is="n.icon" class="size-4" aria-hidden="true" />
-                    </component>
-                </div>
+                <ProblemNeighborNav :prev="prev" :next="next" />
+                <span v-if="problemPending" role="status" class="shrink-0 text-muted-foreground">
+                    <LoaderCircle class="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                    <span class="sr-only">Loading problem</span>
+                </span>
                 <span class="flex-1" />
                 <!-- Run and Submit render in here (SolvePane and ProblemSubmit). -->
-                <div :id="ACTIONS_ID" class="flex shrink-0 items-center gap-2" />
+                <div :id="ACTIONS_ID" :inert="problemPending" class="flex shrink-0 items-center gap-2" />
             </div>
 
             <!-- Phone: a compact head with the title and limits, then the Problem | Code | Result switch. -->
@@ -67,27 +61,32 @@
                         <ChevronLeft class="size-5" aria-hidden="true" />
                     </RouterLink>
                     <div class="min-w-0 flex-1">
-                        <h1 class="truncate text-base leading-tight font-bold text-foreground">{{ problem.title }}</h1>
-                        <p class="meta-strip text-xs text-muted-foreground">
+                        <h1 class="line-clamp-2 break-words text-base leading-tight font-bold text-foreground">{{ problem.title }}</h1>
+                        <p class="meta-strip workspace-mobile-meta text-xs text-muted-foreground">
                             <span :class="difficultyInk">{{ getLevelInfo(problem.hardnessLevel).text }}</span>
                             <span>{{ limitTime }}</span>
                             <span>{{ problem.memoryLimit }} MB</span>
                         </p>
                     </div>
+                    <span v-if="problemPending" role="status" class="shrink-0 text-muted-foreground">
+                        <LoaderCircle class="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                        <span class="sr-only">Loading problem</span>
+                    </span>
+                    <ProblemNeighborNav v-if="prev || next" :prev="prev" :next="next" />
                     <ProblemStatsDialog :problem="problem">
-                        <Button variant="ghost" type="button" aria-label="Problem statistics" aria-haspopup="dialog"
+                        <Button variant="ghost" type="button" aria-label="Problem statistics" aria-haspopup="dialog" :disabled="problemPending"
                             class="-mr-2.5 grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                             <ChartColumn class="size-[18px]" aria-hidden="true" />
                         </Button>
                     </ProblemStatsDialog>
                 </div>
-                <div role="tablist" aria-label="View" class="grid grid-cols-3 gap-1 rounded-lg border border-border bg-card p-1"
+                <div role="tablist" aria-label="View" :inert="problemPending" class="workspace-view-tabs"
                     @keydown="onViewKeydown">
                     <button v-for="v in mobileViews" :id="`problem-view-tab-${v.key}`" :key="v.key" type="button"
                         role="tab" :aria-selected="mobileView === v.key"
                         :aria-controls="v.key === 'problem' ? 'problem-view-problem' : 'problem-view-code'"
                         :tabindex="mobileView === v.key ? 0 : -1"
-                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-selected:bg-primary-soft aria-selected:font-semibold aria-selected:text-info-ink"
+                        class="workspace-view-tab"
                         @click="mobileView = v.key">
                         {{ v.label }}
                         <span v-if="v.key === 'result' && lastMeta" :class="['console-badge', `v-${lastMeta.tone}`]">{{ lastMeta.code }}</span>
@@ -103,7 +102,8 @@
             </p>
 
             <!-- 900 px and up: statement | editor over console, three cards split by draggable gaps -->
-            <div v-if="isDesktop" class="h-[calc(100dvh-7.75rem)] min-h-[560px] min-w-0">
+            <div v-if="isDesktop" :inert="problemPending" :aria-busy="problemPending || undefined"
+                class="h-[calc(100dvh-7.75rem)] min-h-[560px] min-w-0" :class="{ 'opacity-60': problemPending }">
                 <ResizablePanelGroup direction="horizontal" auto-save-id="problem-detail-split">
                     <ResizablePanel ref="statementPanel" :default-size="SPLIT_DEFAULT" :min-size="28">
                         <!-- While this page's submission is judged the statement recedes a step: the verdict is the
@@ -124,7 +124,7 @@
 
             <!-- Narrower: one view at a time. Both slots stay mounted, so the editor, the console and its verdict
                  stream survive the switch. -->
-            <div v-else>
+            <div v-else :inert="problemPending" :aria-busy="problemPending || undefined" :class="{ 'opacity-60': problemPending }">
                 <div class="h-[calc(100dvh-13.5rem)] min-h-[420px]">
                     <div v-show="mobileView === 'problem'" id="problem-view-problem" role="tabpanel"
                         aria-labelledby="problem-view-tab-problem"
@@ -161,7 +161,7 @@
                  layout's slots instead of mounting new ones, so typed code, the console and its stream survive.
                  Another problem gets a fresh solve pane: its own editor, console and submissions. -->
             <Teleport defer :to="isDesktop ? '#problem-pane-problem' : '#problem-view-problem'">
-                <StatementPane :problem="problem" :compact="!isDesktop" />
+                <StatementPane :key="slug" :problem="problem" :compact="!isDesktop" />
             </Teleport>
             <Teleport defer :to="isDesktop ? '#problem-pane-code' : '#problem-view-code'">
                 <SolvePane :key="`${slug}:${authStore.user?.id ?? ''}`" :slug="slug" :actions-to="isDesktop ? `#${ACTIONS_ID}` : `#${MOBILE_ACTIONS_ID}`"
@@ -179,14 +179,15 @@
 import { ref, computed, shallowRef, watch, watchEffect, onBeforeUnmount, onMounted, provide } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { useElementSize, useMediaQuery } from '@vueuse/core'
-import { ChartColumn, ChevronLeft, ChevronRight, CodeXml, Info } from 'lucide-vue-next'
+import { ChartColumn, ChevronLeft, ChevronRight, CodeXml, Info, LoaderCircle } from 'lucide-vue-next'
 import { ResizablePanelGroup, ResizablePanel } from '@/components/ui/resizable'
 import WorkspaceHandle from '@/components/problem/detail/WorkspaceHandle.vue'
 import StatementPane from '@/components/problem/detail/StatementPane.vue'
 import ProblemStatsDialog from '@/components/problem/detail/ProblemStatsDialog.vue'
+import ProblemNeighborNav from '@/components/problem/detail/ProblemNeighborNav.vue'
 import { useProblemNeighbors } from '@/composables/useProblemNeighbors'
 import { verdictMeta } from '@/lib/verdict'
-import { getLevelInfo } from '@/types/problem'
+import { getLevelInfo, type Problem } from '@/types/problem'
 import type { Submission } from '@/types/submission'
 import { refreshStatsUntilChanged } from '@/lib/problemStats'
 import { SHOW_CONSOLE } from '@/lib/consoleReveal'
@@ -209,12 +210,19 @@ const authStore = useAuthStore()
 // the problem through the contest. Navigating between them reuses this component, so everything follows the route.
 const contestSlug = computed(() => (route.params.contestSlug as string | undefined) ?? '')
 const label = computed(() => (route.params.label as string | undefined) ?? '')
-const routeKey = computed(() => (contestSlug.value ? `contest:${contestSlug.value}/${label.value}` : `problem:${route.params.slug}`))
+const practiceSlug = computed(() => (route.params.slug as string | undefined) ?? '')
+const routeKey = computed(() => (contestSlug.value ? `contest:${contestSlug.value}/${label.value}` : `problem:${practiceSlug.value}`))
 
 const fetchProblem = (signal: AbortSignal) =>
     contestSlug.value
         ? contestService.getProblem(signal, contestSlug.value, label.value)
-        : problemService.getProblemBySlug(signal, route.params.slug as string)
+        : problemService.getProblemBySlug(signal, practiceSlug.value)
+
+// Keep the current workspace on screen during a same-scope navigation. The displayed
+// problem, route label and editor key are swapped together once the new data arrives.
+const workspace = shallowRef<{ key: string; contest: string; label: string; slug: string; problem: Problem } | null>(null)
+const problem = computed(() => workspace.value?.problem ?? null)
+const canShowWorkspace = computed(() => workspace.value?.contest === contestSlug.value)
 
 const isDesktop = useMediaQuery('(min-width: 900px)')
 
@@ -278,14 +286,16 @@ watchEffect(() => {
 onBeforeUnmount(() => rootStyle.removeProperty('--toast-offset'))
 
 const {
-    data: problem,
+    data: fetchedProblem,
     isLoading,
     error,
     execute,
+    abort,
 } = useFetch(fetchProblem, {
     immediate: false,
     transform: (res) => res.data,
 })
+const problemPending = computed(() => isLoading.value || workspace.value?.key !== routeKey.value)
 
 // A contest's problems are for signed-in readers: a signed-out visitor gets the header's login dialog, and the problem
 // once signed in (the Google sign-in comes back to this page, or a login in place re-runs this).
@@ -295,20 +305,37 @@ const needsLogin = ref(false)
 let loadSeq = 0
 const loadProblem = async () => {
     const mine = ++loadSeq
+    const key = routeKey.value
+    abort()
+    error.value = null
     // Wait for the session first: right after a reload the header's /auth/me (and the interceptor's refresh of a lapsed
     // cookie) may still be on its way. The problem read is public and answers a lapsed cookie as anonymous, so an
     // editor's draft would be a 404: a signed-in reader makes the session fresh before it.
     await authStore.ensureLoaded()
-    if (mine !== loadSeq) return
+    if (mine !== loadSeq || key !== routeKey.value) return
     if (contestSlug.value && !authStore.user) {
         needsLogin.value = true
         loginPrompt.request()
         return
     }
     if (authStore.user) await ensureFreshSession()
-    if (mine !== loadSeq) return
+    if (mine !== loadSeq || key !== routeKey.value) return
     needsLogin.value = false
     await execute()
+    if (mine !== loadSeq || key !== routeKey.value || error.value || !fetchedProblem.value) return
+
+    if (workspace.value?.key !== key) {
+        mobileView.value = 'problem'
+        lastSubmission.value = null
+        judging.value = false
+    }
+    workspace.value = {
+        key,
+        contest: contestSlug.value,
+        label: label.value,
+        slug: contestSlug.value ? fetchedProblem.value.problemSlug : practiceSlug.value,
+        problem: fetchedProblem.value,
+    }
 }
 onMounted(loadProblem)
 onBeforeUnmount(() => loadSeq++)
@@ -320,7 +347,7 @@ watch(
 )
 
 // The problem's own slug: the editor's drafts and the submissions list are kept by it, in a contest too.
-const slug = computed(() => (contestSlug.value ? (problem.value?.problemSlug ?? '') : (route.params.slug as string)))
+const slug = computed(() => workspace.value?.slug ?? '')
 
 // --- Contest mode: the contest's phase decides how a submission counts ---
 const contest = shallowRef<ContestDetail | null>(null)
@@ -410,21 +437,12 @@ const disabledReason = computed(() =>
 
 const backTo = computed(() => (contestSlug.value ? `${ROUTE_PATH.CONTESTS}/${contestSlug.value}` : ROUTE_PATH.PROBLEM))
 const backLabel = computed(() => (contestSlug.value ? (contest.value?.title ?? 'Contest') : 'Problems'))
-const crumbTitle = computed(() => (contestSlug.value ? `${label.value}. ${problem.value?.title ?? ''}` : (problem.value?.title ?? '')))
+const crumbTitle = computed(() => (contestSlug.value ? `${workspace.value?.label ?? ''}. ${problem.value?.title ?? ''}` : (problem.value?.title ?? '')))
 
 // The problems before and after this one, for the arrows beside the breadcrumb.
-const { prev, next } = useProblemNeighbors({ contestSlug, label, slug, contest })
-const neighborLinks = computed(() => [
-    { key: 'prev', label: 'Previous problem', icon: ChevronLeft, link: prev.value },
-    { key: 'next', label: 'Next problem', icon: ChevronRight, link: next.value },
-])
+const { prev, next } = useProblemNeighbors({ contestSlug, label, slug: practiceSlug, contest })
 
-// Navigating problem → problem reuses this component, so setup() does not re-run
-// and the mount-time fetch never fires again. Refetch + reset state on route change.
-watch(routeKey, () => {
-    mobileView.value = 'problem'
-    void loadProblem()
-})
+watch(routeKey, loadProblem)
 watch(contestSlug, () => {
     contest.value = null
     contestStopped.value = false
@@ -434,18 +452,22 @@ watch(contestSlug, () => {
 // The statistics (meta-bar chips, stats dialog) come with the problem, fetched once on load. Once a submission has its
 // verdict, fetch them again in the background — no loading state — and replace only those fields.
 const refreshStats = async () => {
-    if (!problem.value) return
+    const current = workspace.value
+    const mine = loadSeq
+    if (current?.key !== routeKey.value) return
     const fresh = await refreshStatsUntilChanged(
         async () => (await fetchProblem(new AbortController().signal)).data.data,
-        problem.value.totalSubmission ?? 0,
+        current.problem.totalSubmission ?? 0,
     )
-    // useFetch keeps the problem in a shallowRef: only a new object re-renders, a field set on the old one does not.
-    if (fresh && problem.value) {
-        problem.value = {
-            ...problem.value,
-            totalSubmission: fresh.totalSubmission,
-            acceptedSubmission: fresh.acceptedSubmission,
-            statisticInfo: fresh.statisticInfo,
+    if (fresh && mine === loadSeq && workspace.value?.key === routeKey.value) {
+        workspace.value = {
+            ...workspace.value,
+            problem: {
+                ...workspace.value.problem,
+                totalSubmission: fresh.totalSubmission,
+                acceptedSubmission: fresh.acceptedSubmission,
+                statisticInfo: fresh.statisticInfo,
+            },
         }
     }
 }

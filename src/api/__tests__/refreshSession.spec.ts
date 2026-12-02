@@ -452,7 +452,7 @@ describe('ensureFreshSession', () => {
         const { useToast } = await import('@/composables/useToast')
         await expect(app.session.ensureFreshSession()).resolves.toBeUndefined()
         expect(auth.logout).toHaveBeenCalledTimes(1)
-        expect(auth.logout).toHaveBeenCalledWith({ reload: false, notifyServer: false })
+        expect(auth.logout).toHaveBeenCalledWith({ notifyServer: false })
         const titles = useToast().toasts.value.map((t) => t.title)
         expect(titles).toContain('Your session expired')
     })

@@ -43,6 +43,15 @@ describe('codeDraft', () => {
         expect(writeDraft('u1', 'sum', 'cpp17', '  \n')).toBe(false)
         expect(readDraft('u1', 'sum')).toBeNull()
     })
+    it('keepsAnEarlierVersionsDraftWhenAddingOrClearingAnotherLanguage', () => {
+        localStorage.setItem('oj:draft:u1:sum', JSON.stringify({ languageIdentifier: 'cpp', code: 'C++ draft', savedAt: 1 }))
+        writeDraft('u1', 'sum', 'java', 'Java draft', 2)
+        expect(readDraft('u1', 'sum')?.code).toBe('Java draft')
+        expect(readDraft('u1', 'sum', 'cpp')?.code).toBe('C++ draft')
+        writeDraft('u1', 'sum', 'java', '')
+        expect(readDraft('u1', 'sum', 'java')).toBeNull()
+        expect(readDraft('u1', 'sum')?.code).toBe('C++ draft')
+    })
     it('aBrokenEntryReadsAsNoDraft', () => {
         localStorage.setItem('oj:draft:u1:sum', '{not json')
         expect(readDraft('u1', 'sum')).toBeNull()

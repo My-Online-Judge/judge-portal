@@ -1,7 +1,6 @@
 /**
- * The editor's draft for a problem, kept in this browser: the code and the language it was written in. One draft per
- * account and problem, so a reload or a later visit opens where the reader left off, and another account signed in on
- * the same browser does not get it. `owner` is the signed-in user's id, null when signed out. Storage that throws
+ * The editor keeps one draft per account, problem and language. The most recently edited draft opens first.
+ * `owner` is the signed-in user's id, null when signed out. Storage that throws
  * (private mode, a full quota) only means no draft.
  */
 export interface CodeDraft {
@@ -16,48 +15,56 @@ type Owner = string | null | undefined
 const PREFIX = 'oj:draft:'
 const keyOf = (owner: Owner, problemSlug: string) => `${PREFIX}${owner || 'guest'}:${problemSlug}`
 
-function parse(raw: string | null): CodeDraft | null {
-    if (!raw) return null
+function parse(raw: string | null): CodeDraft[] {
+    if (!raw) return []
     try {
-        const d = JSON.parse(raw) as Partial<CodeDraft>
-        if (typeof d.code !== 'string' || typeof d.languageIdentifier !== 'string') return null
-        return { code: d.code, languageIdentifier: d.languageIdentifier, savedAt: Number(d.savedAt) || 0 }
+        const data: unknown = JSON.parse(raw)
+        // Older versions stored a single draft object.
+        const entries = Array.isArray(data) ? data : [data]
+        return entries.flatMap((draft: Partial<CodeDraft> | null) => {
+            if (typeof draft?.code !== 'string' || typeof draft.languageIdentifier !== 'string') return []
+            return [{ code: draft.code, languageIdentifier: draft.languageIdentifier, savedAt: Number(draft.savedAt) || 0 }]
+        })
     } catch {
-        return null
+        return []
     }
 }
 
-export function readDraft(owner: Owner, problemSlug: string): CodeDraft | null {
+export function readDraft(owner: Owner, problemSlug: string, languageIdentifier?: string): CodeDraft | null {
     if (!problemSlug) return null
     try {
         // Earlier versions kept one draft per problem for every account of the browser: it is someone's, maybe not this reader's.
         localStorage.removeItem(`${PREFIX}${problemSlug}`)
-        const own = parse(localStorage.getItem(keyOf(owner, problemSlug)))
-        if (own || !owner) return own
+        const key = keyOf(owner, problemSlug)
+        let drafts = parse(localStorage.getItem(key))
         // Code typed signed out goes to whoever signs in next: Submit asks to sign in, and the sign-in comes back here.
-        const guestKey = keyOf(null, problemSlug)
-        const guest = parse(localStorage.getItem(guestKey))
-        if (guest) {
-            localStorage.setItem(keyOf(owner, problemSlug), JSON.stringify(guest))
-            localStorage.removeItem(guestKey)
+        if (drafts.length === 0 && owner) {
+            const guestKey = keyOf(null, problemSlug)
+            drafts = parse(localStorage.getItem(guestKey))
+            if (drafts.length) {
+                localStorage.setItem(key, JSON.stringify(drafts))
+                localStorage.removeItem(guestKey)
+            }
         }
-        return guest
+        return (languageIdentifier === undefined
+            ? drafts[0]
+            : drafts.find((draft) => draft.languageIdentifier === languageIdentifier)) ?? null
     } catch {
         return null
     }
 }
 
-/** Saves the draft, or forgets it when the code is blank. True when the browser kept it. */
+/** Saves or clears the draft for a language. True when the browser kept the code. */
 export function writeDraft(owner: Owner, problemSlug: string, languageIdentifier: string, code: string, now = Date.now()): boolean {
     if (!problemSlug) return false
     try {
-        if (code.trim() === '') {
-            localStorage.removeItem(keyOf(owner, problemSlug))
-            return false
-        }
-        const draft: CodeDraft = { languageIdentifier, code, savedAt: now }
-        localStorage.setItem(keyOf(owner, problemSlug), JSON.stringify(draft))
-        return true
+        const key = keyOf(owner, problemSlug)
+        const drafts = parse(localStorage.getItem(key)).filter((draft) => draft.languageIdentifier !== languageIdentifier)
+        const hasCode = code.trim() !== ''
+        if (hasCode) drafts.unshift({ languageIdentifier, code, savedAt: now })
+        if (drafts.length) localStorage.setItem(key, JSON.stringify(drafts))
+        else localStorage.removeItem(key)
+        return hasCode
     } catch {
         return false
     }

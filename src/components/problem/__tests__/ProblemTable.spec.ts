@@ -59,6 +59,16 @@ describe('ProblemTable', () => {
         expect(w.find('.font-mono').exists()).toBe(false)
     })
 
+    it('hides tags in both layouts when the visibility option is off', async () => {
+        const w = mountTable([make({ tags: ['math'] })])
+        expect(w.get('ul').text()).toContain('math')
+        await w.setProps({ showTags: false })
+        expect(w.findAll('th').map((h) => h.text())).toEqual(['Title', 'Difficulty', 'Acceptance', 'Submissions'])
+        expect(w.find('[data-col="tags"]').exists()).toBe(false)
+        expect(w.get('ul').text()).not.toContain('math')
+        expect(w.get('ul a').attributes('href')).toBe('/problems/lis')
+    })
+
     it('keepsTitleLink', () => {
         const w = mountTable([make({ problemSlug: 'tong-tu-1-den-n', title: 'Tong tu 1 den n' })])
         expect(w.get('tbody a').attributes('href')).toBe('/problems/tong-tu-1-den-n')

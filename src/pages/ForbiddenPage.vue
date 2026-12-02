@@ -32,7 +32,7 @@ const signedIn = computed(() => auth.user !== null)
 const username = computed(() => auth.user?.username ?? 'your account')
 
 const loginAsSomeoneElse = async () => {
-    await auth.logout({ reload: false })
+    await auth.logout()
     loginPrompt.request()
 }
 </script>

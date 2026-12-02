@@ -162,7 +162,7 @@
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 <ThemeMenu />
-                                <DropdownMenuItem @click="authStore.logout()">
+                                <DropdownMenuItem @click="handleLogout">
                                     <LogOut class="size-4" />
                                     Log out
                                 </DropdownMenuItem>
@@ -184,7 +184,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch, type Component } from 'vue'
-import { RouterLink, RouterView, useRoute, type RouteLocationRaw } from 'vue-router'
+import { RouterLink, RouterView, useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { useMediaQuery } from '@vueuse/core'
 import {
     ArrowLeft,
@@ -223,8 +223,14 @@ import { ROUTE_PATH } from '@/constants/routePath'
 import { cn } from '@/lib/utils'
 
 const route = useRoute()
+const router = useRouter()
 const authStore = useAuthStore()
 const user = computed(() => authStore.user)
+
+const handleLogout = async () => {
+    await authStore.logout()
+    await router.replace(ROUTE_PATH.PROBLEM)
+}
 
 const sidebarOpen = ref(false)
 watch(() => route.fullPath, () => (sidebarOpen.value = false))

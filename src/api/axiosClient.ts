@@ -52,7 +52,7 @@ export async function giveUpSession(): Promise<void> {
     // /admin/login if they touch a gated route, and a public visitor stays put.
     const auth = useAuthStore()
     const wasAuthenticated = auth.isAuthenticated
-    await auth.logout({ reload: false, notifyServer: false })
+    await auth.logout({ notifyServer: false })
     if (!shouldAnnounceSessionExpiry(wasAuthenticated)) return
     useToast().error('Your session expired', {
         description: 'Log in again to keep working.',
