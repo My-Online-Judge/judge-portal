@@ -27,7 +27,7 @@
             <section class="manga-panel rounded-xl border border-border bg-card p-4 sm:p-5" aria-labelledby="submission-summary">
                 <div class="flex flex-wrap items-start gap-4">
                     <div class="min-w-0 flex-1">
-                        <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Submission <span class="font-mono normal-case">#{{ submission.id.slice(0, 8) }}</span></p>
+                        <p class="text-xs font-semibold text-muted-foreground">Submission <span class="font-mono">#{{ submission.id.slice(0, 8) }}</span></p>
                         <h2 id="submission-summary" class="mt-1 flex flex-wrap items-center gap-2 font-display text-xl text-foreground">
                             <VerdictChip :status="submission.status" />
                             <span>{{ verdictMeta(submission.status).name }}</span>
@@ -59,7 +59,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
                     <div>
                         <h2 id="source-heading" class="font-display text-lg font-semibold">Source code</h2>
-                        <p class="mt-0.5 text-xs text-muted-foreground">{{ submission.language?.name ?? 'Unknown language' }} · read only</p>
+                        <p class="mt-0.5 text-xs text-muted-foreground">{{ submission.language?.name ?? 'Unknown language' }}, read-only</p>
                     </div>
                     <Button variant="outline" size="sm" :disabled="!submission.sourceCode" @click="copySource">
                         <Check v-if="copied" class="size-4" /><Copy v-else class="size-4" />{{ copied ? 'Copied' : 'Copy code' }}
