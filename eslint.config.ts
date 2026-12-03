@@ -14,7 +14,8 @@ export default defineConfigWithVueTs(
     files: ['**/*.{vue,ts,mts,tsx}'],
   },
 
-  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
+  // public/sakuga-vfx is upstream code kept byte-for-byte (scripts/sync-sakuga.mjs), so it is not linted.
+  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**', 'public/sakuga-vfx/**']),
 
   ...pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
