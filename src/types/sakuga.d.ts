@@ -12,6 +12,7 @@ interface SakugaFX {
   at(el: Element, x?: number, y?: number): { x: number; y: number; w: number; h: number }
   ticks(x: number, y: number, options?: Record<string, number>): void
   puff(x: number, y: number, options?: Record<string, number>): void
+  kira(x: number, y: number, options?: Record<string, number>): void
   sfx(word: string, x: number, y: number, options?: Record<string, number>): void
 }
 interface Window { SakugaFX?: SakugaFX }

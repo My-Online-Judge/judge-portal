@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { installSakugaMotion } from '../sakugaMotion'
+import { installSakugaMotion, reactToPick } from '../sakugaMotion'
 
 installSakugaMotion()
 afterEach(() => { document.body.innerHTML = ''; delete window.SakugaFX })
@@ -21,7 +21,7 @@ function setup({ calm = false, disabled = false } = {}) {
     calm, now: 0, Spring,
     later: (_ms: number, fn: () => void) => timers.push(fn),
     at: () => ({ x: 100, y: 100, w: 80, h: 40 }),
-    ticks: vi.fn(), puff: vi.fn(), sfx: vi.fn(),
+    ticks: vi.fn(), puff: vi.fn(), sfx: vi.fn(), kira: vi.fn(),
   }
   window.SakugaFX = fx
   const advance = () => { for (const fn of timers.splice(0)) fn() }
@@ -84,5 +84,61 @@ describe('Sakuga decoration on native controls', () => {
     advance()
     expect(button.style.transform).toBe('')
     expect(timers).toHaveLength(0)
+  })
+})
+
+function control(tag: 'button' | 'textarea', slot: string) {
+  const el = document.createElement(tag)
+  el.dataset.slot = slot
+  document.body.append(el)
+  return el
+}
+
+describe('Sakuga decoration on select, menu and textarea', () => {
+  it('a pick reacts once on the select trigger used last', () => {
+    const { fx } = setup()
+    control('button', 'select-trigger').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    reactToPick()
+    expect(fx.sfx).toHaveBeenCalledTimes(1)
+    expect(fx.kira).toHaveBeenCalledTimes(1)
+  })
+
+  it('a pick draws nothing under reduced motion or after its trigger is gone', () => {
+    const { fx } = setup({ calm: true })
+    const trigger = control('button', 'select-trigger')
+    trigger.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }))
+    reactToPick()
+    fx.calm = false
+    trigger.remove()
+    reactToPick()
+    expect(fx.sfx).not.toHaveBeenCalled()
+  })
+
+  it('a destructive menu item only gets ticks, never a sound word', () => {
+    const { fx } = setup()
+    const item = control('button', 'dropdown-menu-item')
+    item.dataset.variant = 'destructive'
+    item.click()
+    expect(fx.ticks).toHaveBeenCalledTimes(1)
+    expect(fx.sfx).not.toHaveBeenCalled()
+  })
+
+  it('a textarea ticks on focus and throttles its typing puffs', () => {
+    const { fx } = setup()
+    const field = control('textarea', 'textarea') as HTMLTextAreaElement
+    field.focus()
+    fx.now = 10
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    expect(fx.ticks).toHaveBeenCalledTimes(1)
+    expect(fx.puff).toHaveBeenCalledTimes(1)
+  })
+
+  it('a read-only textarea stays quiet', () => {
+    const { fx } = setup()
+    const field = control('textarea', 'textarea') as HTMLTextAreaElement
+    field.readOnly = true
+    field.focus()
+    expect(fx.ticks).not.toHaveBeenCalled()
   })
 })

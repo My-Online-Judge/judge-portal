@@ -1,9 +1,17 @@
 // Native controls keep their form, Reka, focus and router contracts. Decorative motion
 // uses the original Sakuga springs, canvas and shared clock; it never changes state.
-const selector = '[data-slot="button"], [data-slot="switch"], [data-slot="checkbox"], [data-slot="tabs-trigger"], [data-sakuga="quiet"], [data-sakuga="impact"]'
+const selector = ['button', 'switch', 'checkbox', 'tabs-trigger', 'select-trigger', 'dropdown-menu-item', 'dropdown-menu-checkbox-item', 'dropdown-menu-radio-item', 'pagination-item', 'pagination-first', 'pagination-previous', 'pagination-next', 'pagination-last']
+  .map((slot) => `[data-slot="${slot}"]`).concat('[data-sakuga="quiet"]', '[data-sakuga="impact"]').join(', ')
 type Motion = { spring: SakugaSpring; active: boolean; last: number }
 const motions = new WeakMap<HTMLElement, Motion>()
 let installed = false
+let usedSelect: HTMLElement | undefined
+let pickReaction: ((el: HTMLElement) => void) | undefined
+
+// Reka reports a pick without an element, so the reaction lands on the select trigger used last.
+export function reactToPick() {
+  if (usedSelect?.isConnected) pickReaction?.(usedSelect)
+}
 
 export function installSakugaMotion() {
   if (installed) return
@@ -44,6 +52,41 @@ export function installSakugaMotion() {
     fx.later(0, frame)
   }
   const release = () => { if (held) { move(held, 1); held = undefined } }
+  pickReaction = (el) => {
+    const fx = window.SakugaFX
+    if (!fx || fx.calm) return
+    move(el, 1, true)
+    const c = fx.at(el, 1, 0.5), b = fx.at(el, 0.5, 1)
+    fx.ticks(c.x + 2, c.y - c.h / 2 - 2, { n: 3, r: 5, len: 15, dir: -0.9, life: 0.45 })
+    fx.puff(b.x - b.w / 2 + 10, b.y + 6, { n: 3, size: 7, vx: -30, life: 0.5 })
+    fx.puff(b.x + b.w / 2 - 6, b.y + 6, { n: 3, size: 7, vx: 30, life: 0.5 })
+    fx.kira(c.x + 12, c.y - 14, { r: 8 })
+    fx.sfx('kachi', Math.min(c.x + 40, window.scrollX + window.innerWidth - 34), Math.max(window.scrollY + 24, c.y - 28), { size: 32 })
+  }
+  const rememberSelect = (event: Event) => {
+    const el = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-slot="select-trigger"]') : null
+    if (el) usedSelect = el
+  }
+  document.addEventListener('pointerdown', rememberSelect, true)
+  document.addEventListener('keydown', rememberSelect, true)
+  const textarea = (event: Event) => {
+    const el = event.target
+    return el instanceof HTMLTextAreaElement && el.dataset.slot === 'textarea' && !el.disabled && !el.readOnly ? el : undefined
+  }
+  document.addEventListener('focusin', (event) => {
+    const el = textarea(event), fx = window.SakugaFX
+    if (!el || !fx || fx.calm) return
+    const c = fx.at(el, 1, 0)
+    fx.ticks(c.x - 4, c.y - 3, { n: 3, r: 5, len: 15, dir: -1.05, life: 0.45 })
+  })
+  let puffedAt = -1
+  document.addEventListener('input', (event) => {
+    const el = textarea(event), fx = window.SakugaFX
+    if (!el || !fx || fx.calm || fx.now - puffedAt < 0.12) return
+    puffedAt = fx.now
+    const c = fx.at(el, 1, 1)
+    fx.puff(c.x - 18, c.y - 4, { n: 2, size: 6, vx: 14, life: 0.4 })
+  })
   document.addEventListener('pointerdown', (event) => {
     const el = target(event)
     if (!el || event.button !== 0) return

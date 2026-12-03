@@ -23,7 +23,7 @@ Only public CSS parts and `--sk-*` variables are styled. Vendor effects and artw
 
 ## Components retained
 
-Links and `asChild` retain their actual link semantics. Number/date/file inputs remain native because Sakuga input supports only text, email, search, url, tel and password. Manual/vertical tabs retain Reka. The upstream library has no select, dropdown, dialog, textarea or data table equivalents; those components retain Reka/native behavior with the portal's skin.
+Links and `asChild` retain their actual link semantics. Number/date/file inputs remain native because Sakuga input supports only text, email, search, url, tel and password. Manual/vertical tabs retain Reka. The upstream library has no select, dropdown, dialog, textarea or data table equivalents; those components retain Reka/native behavior. Select, dropdown, dialog, textarea, pagination arrows and badge carry a Sakuga skin (main.css) and core effects (lib/sakugaMotion.ts), described in DESIGN.md; data tables keep the portal's skin.
 
 The toast stack retains queueing, loading and verdict states, countdown, pause, swipe and Undo. Upstream toast is a single-message control and cannot replace those contracts directly. Existing tooltips attach to arbitrary action buttons and sidebar links; upstream tooltip creates its own trigger. Native radio choices remain in contest registration. Slider and rating are not introduced because the application has no corresponding function. These are explicit remaining differences from using every upstream element.
 
