@@ -124,4 +124,48 @@ describe('EnrollmentAction', () => {
         expect(h.error).toHaveBeenCalledWith('Registration for this contest is closed')
         expect(w.emitted('changed')).toBeUndefined()
     })
+
+    const submitPassword = async (password: string) => {
+        const input = document.body.querySelector('input[type="password"]') as HTMLInputElement
+        input.value = password
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        await flushPromises()
+        ;[...document.body.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((b) => b.textContent?.trim() === 'Register')!.click()
+        await flushPromises()
+    }
+
+    it('aPasswordContestAsksForItAndKeepsRefusalsInTheDialog', async () => {
+        const w = mountAction({ contest: contest({ enrollment: 'PASSWORD' }) })
+        await w.find('button').trigger('click')
+        await flushPromises()
+        expect(h.enroll).not.toHaveBeenCalled()
+
+        h.enroll.mockRejectedValueOnce({ isAxiosError: true, response: { status: 403, data: { code: 'CONTEST_PASSWORD_WRONG', message: 'Wrong contest password' } } })
+        await submitPassword('guess')
+        expect(document.body.querySelector('[role="alert"]')!.textContent).toBe('Wrong contest password')
+
+        h.enroll.mockRejectedValueOnce({ isAxiosError: true, response: { status: 429, headers: { 'retry-after': '600' }, data: { code: 'CONTEST_PASSWORD_LOCKED', message: 'x' } } })
+        await submitPassword('guess')
+        expect(document.body.querySelector('[role="alert"]')!.textContent).toBe('Too many wrong passwords. Try again in 10 minutes.')
+        expect(w.emitted('changed')).toBeUndefined()
+
+        await submitPassword('open sesame')
+        expect(h.enroll).toHaveBeenLastCalledWith('spring-cup', 'open sesame')
+        expect(w.emitted('changed')).toHaveLength(1)
+        expect(document.body.querySelector('[role="dialog"]')).toBeNull()
+    })
+
+    it('anInvitedContestantCannotWithdraw', () => {
+        const w = mountAction({ contest: contest({ enrollment: 'INVITE', enrolled: true }) })
+        expect(w.text()).toContain('Registered')
+        expect(w.findAll('button')).toHaveLength(0)
+    })
+
+    it('aPrivateContestThatEndedShowsStandingsToItsContestantsOnly', () => {
+        const stranger = mountAction({ contest: contest({ enrollment: 'PASSWORD', phase: 'ENDED' }) })
+        expect(stranger.find('a').exists()).toBe(false)
+        stranger.unmount()
+        const member = mountAction({ contest: contest({ enrollment: 'PASSWORD', phase: 'ENDED', enrolled: true }) })
+        expect(member.find('a').text()).toBe('Standings')
+    })
 })

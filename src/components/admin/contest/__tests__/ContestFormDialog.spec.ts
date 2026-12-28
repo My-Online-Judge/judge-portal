@@ -51,6 +51,9 @@ const detail = (over: Record<string, unknown> = {}) => ({
     enrollment: 'OPEN',
     enrolledCount: 0,
     enrolled: false,
+    membersOnly: false,
+    freezeAt: null,
+    frozen: false,
     ...over,
 })
 const LOCKED = 'Problems, start time and registration are locked once the contest has started'
@@ -91,7 +94,7 @@ const rows = () =>
             .filter(Boolean)
             .join(' '),
     )
-const radio = (value: 'OPEN' | 'REQUIRED') =>
+const radio = (value: 'OPEN' | 'REQUIRED' | 'PASSWORD') =>
     $<HTMLInputElement>(`input[name="contest-enrollment"][value="${value}"]`)!
 const radioLabel = (value: 'OPEN' | 'REQUIRED') =>
     document.body.querySelector(`label[for="${radio(value).id}"]`)!.textContent!.replace(/\s+/g, ' ').trim()
@@ -228,6 +231,7 @@ describe('ContestFormDialog', () => {
             status: 'DRAFT',
             problemSlugs: ['sum'],
             enrollment: 'OPEN',
+            freezeMinutes: 0,
         })
         expect(wrapper!.emitted('saved')![0]![0]).toMatchObject({ slug: 'autumn-cup' })
     })
@@ -317,5 +321,35 @@ describe('ContestFormDialog', () => {
         await flushPromises()
         expect(h.get).toHaveBeenCalledTimes(2)
         expect($<HTMLInputElement>('#contest-title')!.value).toBe('Spring cup')
+    })
+
+    it('aPasswordContestAsksForAPasswordAndWarnsAboutPublicProblems', async () => {
+        h.get.mockResolvedValue({ data: { data: detail() } })
+        await mountDialog('spring-cup')
+        expect($('#contest-password')).toBeNull()
+        radio('PASSWORD').click()
+        await nextTick()
+        expect($('[data-test="private-note"]')!.textContent).toContain('already public stays readable')
+        await save()
+        expect(h.update).not.toHaveBeenCalled()
+        expect($('[role="alert"]')!.textContent).toBe('Enter a password for this contest')
+
+        await type('#contest-password', 'open sesame')
+        await type('#contest-freeze', '30')
+        await save()
+        expect(h.update).toHaveBeenCalledWith('spring-cup', expect.objectContaining({ enrollment: 'PASSWORD', password: 'open sesame', freezeMinutes: 30 }))
+    })
+
+    it('theFreezeIsLockedOnceItHasBegun', async () => {
+        const running = { status: 'PUBLISHED', phase: 'RUNNING', freezeAt: '2026-11-01T03:00:00Z' }
+        h.get.mockResolvedValue({ data: { data: detail({ ...running, serverTime: '2026-11-01T02:59:59Z' }) } })
+        await mountDialog('spring-cup')
+        expect($<HTMLInputElement>('#contest-freeze')!.value).toBe('60')
+        expect($<HTMLInputElement>('#contest-freeze')!.disabled).toBe(false)
+        wrapper!.unmount()
+
+        h.get.mockResolvedValue({ data: { data: detail({ ...running, serverTime: '2026-11-01T03:00:00Z' }) } })
+        await mountDialog('spring-cup')
+        expect($<HTMLInputElement>('#contest-freeze')!.disabled).toBe(true)
     })
 })

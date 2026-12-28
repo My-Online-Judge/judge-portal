@@ -39,7 +39,7 @@ describe('contestService admin calls', () => {
 describe('contestService registration calls', () => {
     it('enrollPostsTheSlug', () => {
         contestService.enroll('spring cup')
-        expect(h.post).toHaveBeenCalledWith('/contests/spring%20cup/enroll')
+        expect(h.post).toHaveBeenCalledWith('/contests/spring%20cup/enroll', undefined)
     })
     it('withdrawDeletes', () => {
         contestService.withdraw('spring-cup')

@@ -53,7 +53,7 @@
                         </div>
                     </div>
 
-                    <!-- The two kinds of contest (contest enrollment design §4.1), as a radio group: the choice is
+                    <!-- The kinds of contest (contest enrollment design §4.1), as a radio group: the choice is
                          part of what a contest is, so it sits with the slug and status. Locked with the start. -->
                     <fieldset class="flex flex-col gap-2" :disabled="locked" :aria-describedby="locked ? 'contest-locked' : undefined">
                         <legend class="mb-2 text-sm font-medium leading-none">Registration</legend>
@@ -87,6 +87,18 @@
                         </div>
                     </fieldset>
 
+                    <div v-if="form.enrollment === 'PASSWORD'" class="space-y-1.5">
+                        <Label for="contest-password">Contest password</Label>
+                        <Input id="contest-password" v-model="form.password" autocomplete="off" spellcheck="false" class="font-mono" maxlength="64" aria-describedby="contest-password-hint" />
+                        <p id="contest-password-hint" class="text-xs text-muted-foreground">
+                            {{ hasPassword ? "Leave empty to keep the current one, which can't be shown. Contestants already in stay in." : "4 to 64 characters. Write it down: it can't be shown again." }}
+                        </p>
+                    </div>
+                    <p v-if="isPrivate(form.enrollment)" class="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning-ink" data-test="private-note">
+                        <Info class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                        A problem that is already public stays readable on the Problems page. Use unpublished problems to keep them secret.
+                    </p>
+
                     <div class="space-y-1.5">
                         <Label for="contest-title">Title</Label>
                         <Input id="contest-title" v-model="form.title" autocomplete="off" />
@@ -115,6 +127,14 @@
                             </div>
                         </div>
                         <p class="text-xs text-muted-foreground">In your time zone.</p>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <Label for="contest-freeze">Freeze the scoreboard for the last (minutes) <span class="font-normal text-muted-foreground">(optional)</span></Label>
+                        <Input id="contest-freeze" v-model="form.freezeMinutes" inputmode="numeric" autocomplete="off" class="sm:w-40" placeholder="60" :disabled="freezeLocked" aria-describedby="contest-freeze-hint" />
+                        <p id="contest-freeze-hint" class="text-xs text-muted-foreground">
+                            {{ freezeLocked ? "The freeze can't be changed once it has begun or the contest has ended." : 'Contestants stop seeing new results until you reveal them after the end. Leave empty for no freeze.' }}
+                        </p>
                     </div>
 
                     <p v-if="locked" id="contest-locked" class="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
@@ -201,7 +221,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import axios from 'axios'
-import { ArrowDown, ArrowUp, Loader2, Lock, Plus, RotateCw, X } from 'lucide-vue-next'
+import { ArrowDown, ArrowUp, Info, Loader2, Lock, Plus, RotateCw, X } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -214,6 +234,7 @@ import { useToast } from '@/composables/useToast'
 import { getErrorMessage } from '@/lib/errorMessage'
 import {
     MAX_CONTEST_PROBLEMS,
+    freezeMinutesOf,
     isoToLocal,
     labelFor,
     toPayload,
@@ -221,6 +242,7 @@ import {
     type ContestForm,
     type ContestOriginal,
 } from '@/lib/contestForm'
+import { isPrivate } from '@/lib/contestEnrollment'
 import contestService from '@/services/contestService'
 import type { ContestDetail, ContestEnrollment } from '@/types/contest'
 import type { Problem } from '@/types/problem'
@@ -229,6 +251,8 @@ import type { Problem } from '@/types/problem'
 const ENROLLMENT_KINDS: { value: ContestEnrollment; title: string; hint: string }[] = [
     { value: 'OPEN', title: 'Open to everyone', hint: 'any signed-in user can solve while it runs' },
     { value: 'REQUIRED', title: 'Registration required', hint: 'students register first; you can see and manage who is in' },
+    { value: 'PASSWORD', title: 'Password required', hint: 'private; students register with a password you give them' },
+    { value: 'INVITE', title: 'By invitation', hint: 'private and hidden; you add the students under Participants' },
 ]
 
 // `slug` null creates a contest; a slug edits that one, read fresh from the API (the list has no description or problems).
@@ -247,6 +271,8 @@ const blank = (): ContestForm => ({
     status: 'DRAFT',
     problemSlugs: [],
     enrollment: 'OPEN',
+    password: '',
+    freezeMinutes: '',
 })
 const form = reactive<ContestForm>(blank())
 // What the form started from, to tell a change from none (the scrim click) and to build an edit's body.
@@ -264,8 +290,14 @@ const locked = computed(() => original.value?.status === 'PUBLISHED' && original
 // A contest always has problems: an empty list means the caller may not see them yet (contest:update without
 // problem:update, before the start). The edit then leaves them out, which keeps them.
 const problemsHidden = computed(() => editing.value && original.value?.problems.length === 0)
+const hasPassword = computed(() => original.value?.enrollment === 'PASSWORD')
+const freezeLocked = computed(() => {
+    const c = original.value
+    if (!c || !locked.value) return false
+    return c.phase === 'ENDED' || (c.freezeAt !== null && Date.parse(c.freezeAt) <= Date.parse(c.serverTime))
+})
 const invalid = computed(() =>
-    validateContestForm(form, editing.value ? 'edit' : 'create', { problemsHidden: problemsHidden.value }),
+    validateContestForm(form, editing.value ? 'edit' : 'create', { problemsHidden: problemsHidden.value, hasPassword: hasPassword.value }),
 )
 
 // The picker's choice, until Add puts it on the list.
@@ -308,6 +340,8 @@ async function load() {
             status: c.status,
             problemSlugs: c.problems.map((p) => p.problemSlug),
             enrollment: c.enrollment,
+            password: '',
+            freezeMinutes: freezeMinutesOf(c),
         })
         loadState.value = 'ready'
     } catch (err) {
@@ -381,6 +415,7 @@ async function submit() {
                 endsAt: original.value.endsAt,
                 problemSlugs: original.value.problems.map((p) => p.problemSlug),
                 enrollment: original.value.enrollment,
+                freezeAt: original.value.freezeAt,
             }
             res = await contestService.update(props.slug, toPayload(form, from))
         } else {

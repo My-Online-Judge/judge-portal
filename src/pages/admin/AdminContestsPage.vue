@@ -69,8 +69,8 @@
                                 <td :class="c.status === 'DRAFT' ? 'text-muted-foreground' : PHASES[c.phase].class">{{ PHASES[c.phase].label }}</td>
                                 <!-- The kind, and for a required contest how many are in, under it (text, no chip). -->
                                 <td class="whitespace-nowrap">
-                                    <template v-if="c.enrollment === 'REQUIRED'">
-                                        <span class="block">Required</span>
+                                    <template v-if="needsRegistration(c.enrollment)">
+                                        <span class="block">{{ ENROLLMENT_NAMES[c.enrollment] }}</span>
                                         <span class="block text-xs tabular-nums text-muted-foreground">{{ registered(c.enrolledCount) }}</span>
                                     </template>
                                     <span v-else class="text-muted-foreground">Open</span>
@@ -136,6 +136,7 @@ import { useToast } from '@/composables/useToast'
 import { ensureFreshSession } from '@/api/refreshSession'
 import { getErrorMessage } from '@/lib/errorMessage'
 import { formatContestDate } from '@/lib/contestTime'
+import { ENROLLMENT_NAMES, needsRegistration } from '@/lib/contestEnrollment'
 import contestService from '@/services/contestService'
 import { useAuthStore } from '@/stores/auth'
 import { ROUTE_PATH } from '@/constants/routePath'
@@ -216,7 +217,7 @@ const onSaved = () => {
     void load()
 }
 
-// --- Participants of a required contest: the same permission as the edit (contest:update) ---
+// --- Participants of a contest with registration: the same permission as the edit (contest:update) ---
 const participantsOpen = ref(false)
 const participantsTarget = ref<ContestSummary | null>(null)
 const openParticipants = (c: ContestSummary) => {
@@ -227,7 +228,7 @@ const openParticipants = (c: ContestSummary) => {
 const rowActions = (c: ContestSummary): RowAction[] => {
     const items: RowAction[] = []
     if (canUpdate.value) items.push({ label: 'Edit', icon: Pencil, onSelect: () => openEdit(c) })
-    if (canUpdate.value && c.enrollment === 'REQUIRED') {
+    if (canUpdate.value && needsRegistration(c.enrollment)) {
         items.push({ label: 'Participants', icon: Users, onSelect: () => openParticipants(c) })
     }
     if (canDelete.value) {

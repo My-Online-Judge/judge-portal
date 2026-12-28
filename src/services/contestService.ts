@@ -3,7 +3,8 @@ import type { AxiosResponse } from 'axios'
 import type { ApiResponse } from '@/types/common'
 import type { Problem } from '@/types/problem'
 import type {
-    ContestDetail, ContestList, ContestPayload, ContestSummary, EnrollmentRow, EnrollmentState, Scoreboard,
+    ContestDetail, ContestList, ContestMessages, ContestPayload, ContestSummary, EnrollmentRow, EnrollmentState, InviteResult,
+    Scoreboard,
 } from '@/types/contest'
 import { API_ROUTES } from '@/constants/apiPath'
 
@@ -37,9 +38,15 @@ class ContestService {
         return axiosClient.get(API_ROUTES.CONTESTS.SCOREBOARD(slug), { signal })
     }
 
-    // Registration (contest enrollment design §4.3): register / withdraw the signed-in user; both idempotent.
-    enroll(slug: string): Promise<AxiosResponse<ApiResponse<EnrollmentState>>> {
-        return axiosClient.post(API_ROUTES.CONTESTS.ENROLL(slug))
+    // contest:update: shows contestants the real scores, for good. A contest that has not ended is a 409.
+    unfreeze(slug: string): Promise<AxiosResponse<ApiResponse<void>>> {
+        return axiosClient.post(API_ROUTES.CONTESTS.UNFREEZE(slug))
+    }
+
+    // Registration (contest enrollment design §4.3): register / withdraw the signed-in user; both idempotent. A
+    // PASSWORD contest takes its password: a wrong one is a 403, too many wrong ones a 429.
+    enroll(slug: string, password?: string): Promise<AxiosResponse<ApiResponse<EnrollmentState>>> {
+        return axiosClient.post(API_ROUTES.CONTESTS.ENROLL(slug), password === undefined ? undefined : { password })
     }
 
     withdraw(slug: string): Promise<AxiosResponse<ApiResponse<EnrollmentState>>> {
@@ -55,8 +62,35 @@ class ContestService {
         return axiosClient.get(API_ROUTES.CONTESTS.ENROLLMENTS(slug), { signal, params })
     }
 
+    // contest:update: registers up to 100 users at once; one unknown username is a 400 and adds nobody.
+    invite(slug: string, usernames: string[]): Promise<AxiosResponse<ApiResponse<InviteResult>>> {
+        return axiosClient.post(API_ROUTES.CONTESTS.ENROLLMENTS(slug), { usernames })
+    }
+
     removeParticipant(slug: string, userId: string): Promise<AxiosResponse<ApiResponse<void>>> {
         return axiosClient.delete(API_ROUTES.CONTESTS.ENROLLMENT(slug, userId))
+    }
+
+    // Announcements for everyone who may enter the contest; questions as far as the caller may read them.
+    messages(signal: AbortSignal, slug: string): Promise<AxiosResponse<ApiResponse<ContestMessages>>> {
+        return axiosClient.get(API_ROUTES.CONTESTS.MESSAGES(slug), { signal })
+    }
+
+    ask(slug: string, body: string, problemLabel: string | null): Promise<AxiosResponse<ApiResponse<void>>> {
+        return axiosClient.post(API_ROUTES.CONTESTS.QUESTIONS(slug), { body, problemLabel })
+    }
+
+    // contest:update: the three below.
+    announce(slug: string, body: string): Promise<AxiosResponse<ApiResponse<void>>> {
+        return axiosClient.post(API_ROUTES.CONTESTS.ANNOUNCEMENTS(slug), { body })
+    }
+
+    removeAnnouncement(slug: string, id: string): Promise<AxiosResponse<ApiResponse<void>>> {
+        return axiosClient.delete(API_ROUTES.CONTESTS.ANNOUNCEMENT(slug, id))
+    }
+
+    answer(slug: string, id: string, answer: string, published: boolean): Promise<AxiosResponse<ApiResponse<void>>> {
+        return axiosClient.put(API_ROUTES.CONTESTS.ANSWER(slug, id), { answer, published })
     }
 
     // contest:create. A taken slug is a 409.

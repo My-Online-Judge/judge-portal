@@ -15,6 +15,10 @@
                 <Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                 <Input v-model="search" type="search" placeholder="Find a contestant" aria-label="Find a contestant" class="h-8 pl-8 text-sm" />
             </div>
+            <Button v-if="canManage" variant="ghost" size="sm" data-test="export" :disabled="exporting" @click="exportCsv">
+                <Download class="size-4" aria-hidden="true" />
+                {{ exporting ? 'Exporting…' : 'Export CSV' }}
+            </Button>
             <Button v-if="viewerId" variant="ghost" size="sm" data-test="my-row" :disabled="!hasMyRow"
                 :title="hasMyRow ? 'Scroll to your row' : 'You are not on this board'" @click="scrollToMine">
                 <LocateFixed class="size-4" aria-hidden="true" />
@@ -24,6 +28,18 @@
                 <RefreshCw class="size-4" :class="loading ? 'motion-safe:animate-spin' : ''" aria-hidden="true" />
             </Button>
         </div>
+
+        <div v-if="board?.frozen" data-test="frozen" class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-primary-soft px-3.5 py-2.5 text-sm text-info-ink">
+            <Snowflake class="size-4 shrink-0" aria-hidden="true" />
+            <template v-if="canManage">
+                <span class="min-w-0 flex-1"><b class="font-semibold">Frozen for contestants.</b> You see the real scores.</span>
+                <Button v-if="phase === 'ENDED'" variant="outline" size="sm" data-test="reveal" @click="revealing = true">Reveal the results</Button>
+            </template>
+            <span v-else class="min-w-0 flex-1">The scoreboard is frozen. Later tries show as <b class="font-semibold">?</b> until the organisers reveal the results.</span>
+        </div>
+        <ConfirmDialog v-if="canManage" v-model:open="revealing" title="Reveal the results?"
+            description="Everyone sees the final scoreboard right away. It can't be frozen again." confirm-label="Reveal" tone="neutral"
+            :busy="unfreezing" @confirm="unfreeze" />
 
         <!-- Only the first read shows the skeleton: a background poll keeps the board as it is, with no refresh bar. -->
         <ListStateShell :loading="loading && !board" :error="error ? 'Check your connection and try again.' : null"
@@ -108,6 +124,10 @@
                                     <span class="sr-only">{{ solvedText(row.problems[label]!) }}</span>
                                     <span v-if="firstByLabel[label] === row.user.id" class="sr-only">, first to solve</span>
                                 </template>
+                                <template v-else-if="row.problems[label]?.pending">
+                                    <span aria-hidden="true" class="text-sm font-semibold">? {{ row.problems[label]!.pending }}</span>
+                                    <span class="sr-only">{{ pendingText(row.problems[label]!) }}</span>
+                                </template>
                                 <template v-else-if="row.problems[label]?.attempts">
                                     <span aria-hidden="true" class="text-sm font-semibold">-{{ row.problems[label]!.attempts }}</span>
                                     <span class="sr-only">{{ tries(row.problems[label]!.attempts) }}, not solved</span>
@@ -122,6 +142,7 @@
                 <span class="inline-flex items-center gap-1"><Star class="size-3 fill-current text-success-ink" aria-hidden="true" />first to solve</span>
                 <span><span class="font-semibold text-success-ink">+N</span> solved, N wrong tries before, time in minutes</span>
                 <span><span class="font-semibold text-destructive-ink">-N</span> tried, not solved</span>
+                <span v-if="board?.frozen && !canManage"><span class="font-semibold text-info-ink">? N</span> N tries since the freeze, result hidden</span>
                 <span><span class="font-semibold">-</span> registered, nothing counted yet</span>
             </p>
         </ListStateShell>
@@ -131,13 +152,18 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, type ComponentPublicInstance } from 'vue'
 import axios from 'axios'
-import { CalendarClock, Flag, LocateFixed, Medal, RefreshCw, Search, Star } from 'lucide-vue-next'
+import { CalendarClock, Download, Flag, LocateFixed, Medal, RefreshCw, Search, Snowflake, Star } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import ListStateShell from '@/components/common/ListStateShell.vue'
+import { ensureFreshSession } from '@/api/refreshSession'
+import { useToast } from '@/composables/useToast'
 import contestService from '@/services/contestService'
 import { SCOREBOARD_POLL_MS } from '@/lib/contestTime'
+import { downloadCsv, toCsv } from '@/lib/csv'
+import { getErrorMessage } from '@/lib/errorMessage'
 import { profilePath, publicHandle, publicName } from '@/lib/publicName'
 import { ROUTE_PATH } from '@/constants/routePath'
 import type { ContestPhase, Scoreboard, ScoreboardCell, ScoreboardRow } from '@/types/contest'
@@ -151,7 +177,9 @@ const props = withDefaults(defineProps<{
     viewerId?: string | null
     /** Whether the label heads link to the problems (the viewer may open them). */
     canOpenProblems?: boolean
-}>(), { endsAt: undefined, offsetMs: 0, viewerId: null, canOpenProblems: false })
+    /** contest:update: real scores during a freeze, the export and the reveal. */
+    canManage?: boolean
+}>(), { endsAt: undefined, offsetMs: 0, viewerId: null, canOpenProblems: false, canManage: false })
 
 const board = shallowRef<Scoreboard | null>(null)
 const loading = ref(false)
@@ -208,7 +236,7 @@ const summary = computed(() => {
 const ageSeconds = computed(() => (updatedAt.value === null ? 0 : Math.max(0, Math.floor((now.value - updatedAt.value) / 1000))))
 const statusText = computed(() => {
     if (props.phase === 'UPCOMING') return 'Opens at the start'
-    if (props.phase === 'ENDED') return 'Final standings'
+    if (props.phase === 'ENDED') return board.value?.frozen ? 'The contest has ended' : 'Final standings'
     return `Live, updated ${ageSeconds.value}s ago`
 })
 const emptyHint = computed(() =>
@@ -223,7 +251,59 @@ const solvedText = (c: ScoreboardCell) =>
     `Solved at minute ${c.minutes}` + (c.attempts > 1 ? ` after ${tries(c.attempts - 1)}` : '')
 const cellClass = (c: ScoreboardCell | undefined, first: boolean) => {
     if (c?.solved) return first ? 'text-success-ink bg-[color-mix(in_oklch,var(--success-ink)_14%,transparent)]' : 'text-success-ink bg-[color-mix(in_oklch,var(--success-ink)_8%,transparent)]'
+    if (c?.pending) return 'text-info-ink'
     return c?.attempts ? 'text-destructive-ink' : ''
+}
+const pendingText = (c: ScoreboardCell) =>
+    `${c.pending === 1 ? '1 try' : `${c.pending} tries`} since the freeze, result hidden` + (c.attempts > 0 ? `, after ${tries(c.attempts)}` : '')
+
+// --- What a contest manager does with the board ---
+const { success: successToast, error: errorToast } = useToast()
+const revealing = ref(false)
+const unfreezing = ref(false)
+const unfreeze = async () => {
+    if (unfreezing.value) return
+    unfreezing.value = true
+    try {
+        await contestService.unfreeze(props.slug)
+        successToast('Results revealed')
+        void load()
+    } catch (err) {
+        errorToast(getErrorMessage(err, "Couldn't reveal the results. Try again."))
+    } finally {
+        unfreezing.value = false
+        revealing.value = false
+    }
+}
+
+const exporting = ref(false)
+const exportCell = (c: ScoreboardCell | undefined) => {
+    if (!c) return ''
+    // Words, not the board's +N and -N: a spreadsheet would read those as formulas.
+    if (c.solved) return `solved at ${c.minutes}` + (c.attempts > 1 ? ` after ${tries(c.attempts - 1)}` : '')
+    return c.attempts ? tries(c.attempts) : ''
+}
+const exportCsv = async () => {
+    if (exporting.value) return
+    exporting.value = true
+    try {
+        await ensureFreshSession()
+        const { labels: heads, rows: all } = (await contestService.scoreboard(new AbortController().signal, props.slug)).data.data
+        // Only a session that has ended is shown pending tries: that file would hold the frozen scores.
+        if (all.some((r) => Object.values(r.problems).some((c) => c.pending > 0))) {
+            errorToast('Your session expired. Log in again to export the real scores.')
+            return
+        }
+        downloadCsv(`scoreboard-${props.slug}.csv`, toCsv([
+            ['rank', 'username', 'name', 'solved', 'penalty', ...heads],
+            ...all.map((r) => [isZero(r) ? '' : String(r.rank), r.user.username ?? r.user.id, r.user.name ?? '', String(r.solved), String(r.penalty),
+                ...heads.map((label) => exportCell(r.problems[label]))]),
+        ]))
+    } catch (err) {
+        errorToast(getErrorMessage(err, "Couldn't export the scoreboard. Try again."))
+    } finally {
+        exporting.value = false
+    }
 }
 
 // --- "My row": the viewer's row, scrolled into view on request ---
@@ -260,6 +340,10 @@ const load = async () => {
     inFlight = ctl
     loading.value = true
     try {
+        // The scoreboard is public and answers a lapsed session as anonymous: a private contest would refuse its own
+        // contestant, and a frozen one hide the real scores from its admin.
+        if (props.viewerId) await ensureFreshSession()
+        if (inFlight !== ctl) return
         const res = await contestService.scoreboard(ctl.signal, props.slug)
         if (inFlight !== ctl) return
         board.value = res.data.data

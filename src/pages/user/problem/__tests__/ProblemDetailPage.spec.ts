@@ -29,6 +29,7 @@ vi.mock('vue-router', async (importOriginal) => {
 })
 vi.mock('@/services/problemService', () => ({ default: { getProblemBySlug: h.getProblemBySlug } }))
 vi.mock('@/services/contestService', () => ({ default: { get: h.getContest, getProblem: h.getContestProblem } }))
+vi.mock('@/composables/useContestMessages', () => ({ useContestMessages: vi.fn() })) // has its own tests
 vi.mock('@/services/authService', () => ({ default: { getMe: h.getMe, logout: vi.fn() } }))
 vi.mock('@/api/refreshSession', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/api/refreshSession')>()),

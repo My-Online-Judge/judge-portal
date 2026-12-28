@@ -3,8 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { defineComponent, h as render } from 'vue'
 
-const h = vi.hoisted(() => ({ scoreboard: vi.fn() }))
-vi.mock('@/services/contestService', () => ({ default: { scoreboard: h.scoreboard } }))
+const h = vi.hoisted(() => ({ scoreboard: vi.fn(), unfreeze: vi.fn(), ensureFreshSession: vi.fn(), downloadCsv: vi.fn(), success: vi.fn(), error: vi.fn() }))
+vi.mock('@/services/contestService', () => ({ default: { scoreboard: h.scoreboard, unfreeze: h.unfreeze } }))
+vi.mock('@/api/refreshSession', () => ({ ensureFreshSession: h.ensureFreshSession }))
+vi.mock('@/composables/useToast', () => ({ useToast: () => ({ success: h.success, error: h.error }) }))
+vi.mock('@/lib/csv', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/lib/csv')>()), downloadCsv: h.downloadCsv }))
 
 import ContestScoreboard from '../ContestScoreboard.vue'
 
@@ -377,5 +380,62 @@ describe('ContestScoreboard', () => {
         expect(summary).toContain('3 contestants')
         expect(summary).toContain('2 solved at least one')
         expect(summary).toContain('first solve: A by alice at 15')
+    })
+
+    const frozenBoard = {
+        ...board,
+        frozen: true,
+        rows: [{ ...board.rows[0]!, problems: { A: board.rows[0]!.problems.A, B: { solved: false, attempts: 2, minutes: null, pending: 3 } } }],
+    }
+
+    it('aFrozenBoardShowsHowManyTriesAreHidden', async () => {
+        h.scoreboard.mockResolvedValue({ data: { data: frozenBoard } })
+        const w = await mountBoard('ENDED')
+        expect(w.get('[data-test="frozen"]').text()).toContain('The scoreboard is frozen')
+        expect(w.get('[data-test="board-status"]').text()).toBe('The contest has ended')
+        expect(shown(0, 'B')).toBe('? 3')
+        expect(cell(0, 'B').get('.sr-only').text()).toBe('3 tries since the freeze, result hidden, after 2 wrong tries')
+        expect(w.find('[data-test="reveal"]').exists()).toBe(false)
+        expect(w.find('[data-test="export"]').exists()).toBe(false)
+    })
+
+    it('aManagerRevealsAFrozenBoardOnlyAfterTheEnd', async () => {
+        h.scoreboard.mockResolvedValue({ data: { data: { ...board, frozen: true } } })
+        const running = await mountBoard('RUNNING', { canManage: true })
+        expect(running.get('[data-test="frozen"]').text()).toContain('Frozen for contestants')
+        expect(running.find('[data-test="reveal"]').exists()).toBe(false)
+        running.unmount()
+
+        const w = await mountBoard('ENDED', { canManage: true })
+        await w.get('[data-test="reveal"]').trigger('click')
+        await flushPromises()
+        expect(h.unfreeze).not.toHaveBeenCalled()
+        h.scoreboard.mockClear()
+        ;[...document.body.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Reveal')!.click()
+        await flushPromises()
+        expect(h.unfreeze).toHaveBeenCalledWith('spring-cup')
+        expect(h.scoreboard).toHaveBeenCalledTimes(1)
+    })
+
+    it('theExportHoldsEveryRowAsTextASpreadsheetDoesNotRun', async () => {
+        h.scoreboard.mockResolvedValue({ data: { data: { ...board, rows: [{ ...board.rows[0]!, user: { id: 'x', username: 'alice', name: '=1+1' } }, board.rows[1]!] } } })
+        const w = await mountBoard('ENDED', { canManage: true })
+        await w.get('[data-test="export"]').trigger('click')
+        await flushPromises()
+        expect(h.downloadCsv).toHaveBeenCalledWith('scoreboard-spring-cup.csv', [
+            'rank,username,name,solved,penalty,A,B,C',
+            "1,alice,'=1+1,1,55,solved at 15 after 2 wrong tries,2 wrong tries,",
+            `2,${ANON_ID},,1,70,,,solved at 70`,
+            '',
+        ].join('\r\n'))
+    })
+
+    it('anExpiredSessionNeverExportsTheFrozenScores', async () => {
+        h.scoreboard.mockResolvedValue({ data: { data: frozenBoard } })
+        const w = await mountBoard('ENDED', { canManage: true })
+        await w.get('[data-test="export"]').trigger('click')
+        await flushPromises()
+        expect(h.downloadCsv).not.toHaveBeenCalled()
+        expect(h.error).toHaveBeenCalledWith('Your session expired. Log in again to export the real scores.')
     })
 })
