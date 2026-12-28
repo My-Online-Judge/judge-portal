@@ -52,7 +52,7 @@
                     :class="alertTone[alert.tone]"
                 >
                     <component :is="alert.icon" class="mt-px size-4 shrink-0" aria-hidden="true" />
-                    <span><b class="font-semibold">{{ alert.title }}</b> {{ alert.body }}</span>
+                    <span><b class="font-semibold">{{ alert.title }}</b> {{ alert.body }} <ContactAdmin v-if="alert.canContact" class="text-current underline" /></span>
                 </div>
 
                 <Button type="submit" size="lg" class="w-full" :disabled="loading || !username || !password" :aria-busy="loading ? 'true' : undefined">
@@ -68,6 +68,7 @@
                 <ArrowLeft class="size-3.5" aria-hidden="true" />
                 Back to problems
             </RouterLink>
+            <ContactAdmin class="mx-auto" />
         </div>
     </div>
 </template>
@@ -81,6 +82,9 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
+import ContactAdmin from '@/components/common/ContactAdmin.vue'
+import { formatWait } from '@/lib/retryAfter'
+import { retryAfterSeconds } from '@/lib/submitErrors'
 import authService from '@/services/authService'
 import { useAuthStore } from '@/stores/auth'
 import { ROUTE_PATH } from '@/constants/routePath'
@@ -99,6 +103,8 @@ interface LoginAlert {
     icon: Component
     title: string
     body: string
+    /** Offers the contact form inside the message: a ban is lifted only by an admin. */
+    canContact?: boolean
 }
 
 const alertTone: Record<LoginAlert['tone'], string> = {
@@ -119,13 +125,14 @@ const ALERTS: Record<'invalid' | 'limited' | 'banned' | 'other', LoginAlert> = {
         tone: 'warn',
         icon: Timer,
         title: 'Too many failed attempts.',
-        body: 'Wait a few minutes, then try again.',
+        body: 'Try again later.',
     },
     banned: {
         tone: 'danger',
         icon: ShieldAlert,
         title: 'Sign-in from this address or device is blocked.',
-        body: 'Ask another admin to remove the ban.',
+        body: 'Only an admin can remove the ban.',
+        canContact: true,
     },
     other: {
         tone: 'danger',
@@ -140,7 +147,10 @@ const alert = ref<LoginAlert | null>(null)
 const alertFor = (e: unknown): LoginAlert => {
     const status = axios.isAxiosError(e) ? e.response?.status : undefined
     if (status === 401 || status === 400) return ALERTS.invalid
-    if (status === 429) return ALERTS.limited
+    if (status === 429) {
+        const wait = retryAfterSeconds(e, 0)
+        return wait ? { ...ALERTS.limited, body: `Try again in ${formatWait(wait)}.` } : ALERTS.limited
+    }
     if (status === 403) return ALERTS.banned
     return ALERTS.other
 }

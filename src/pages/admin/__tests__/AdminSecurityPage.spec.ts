@@ -6,6 +6,7 @@ import { createPinia, setActivePinia } from 'pinia'
 
 const h = vi.hoisted(() => ({
   listAttempts: vi.fn(), listBans: vi.fn(), createBan: vi.fn(), deleteBan: vi.fn(), deleteBanKeepalive: vi.fn(),
+  listContacts: vi.fn(), markContactHandled: vi.fn(),
   toast: vi.fn(), undo: vi.fn(), error: vi.fn(),
 }))
 
@@ -13,6 +14,7 @@ vi.mock('@/services/securityService', () => ({
   default: {
     listAttempts: h.listAttempts, listBans: h.listBans, createBan: h.createBan,
     deleteBan: h.deleteBan, deleteBanKeepalive: h.deleteBanKeepalive,
+    listContacts: h.listContacts, markContactHandled: h.markContactHandled,
   },
 }))
 vi.mock('@/composables/useToast', () => ({
@@ -27,6 +29,7 @@ const pagination = (over = {}) => ({
 })
 const attempt = { id: 'a1', username: 'mallory', ip: '203.0.113.7', deviceHash: 'dev-1', success: false, errorCode: 'BAD', createdAt: '2026-10-01T00:00:00Z' }
 const ban = { id: 'b1', type: 'IP', value: '198.51.100.9', reason: null, expiresAt: null, createdBy: 'root' }
+const contact = { id: 'c1', message: '<img src=x onerror=alert(1)> unban me', replyTo: 'me@example.com', username: null, ip: '198.51.100.9', handled: false, createdAt: '2026-10-01T00:00:00Z' }
 
 let wrapper: VueWrapper | undefined
 
@@ -58,6 +61,8 @@ const banRowShown = () => document.body.textContent?.includes('198.51.100.9') ??
 beforeEach(() => {
   h.listAttempts.mockResolvedValue({ data: { data: [attempt], pagination: pagination() } })
   h.listBans.mockResolvedValue({ data: { data: [ban], pagination: pagination() } })
+  h.listContacts.mockResolvedValue({ data: { data: [contact], pagination: pagination() } })
+  h.markContactHandled.mockResolvedValue({})
   h.createBan.mockResolvedValue({})
   h.deleteBan.mockResolvedValue({})
 })
@@ -69,6 +74,38 @@ afterEach(() => {
 })
 
 describe('AdminSecurityPage', () => {
+  async function openMessagesTab() {
+    await tabs()[2].trigger('mousedown', { button: 0, ctrlKey: false })
+    await flushPromises()
+  }
+
+  it('shows a contact message as plain text, markup included', async () => {
+    await mountPage()
+    await openMessagesTab()
+    expect(document.body.textContent).toContain('<img src=x onerror=alert(1)> unban me')
+    expect(document.body.querySelector('img[src="x"]')).toBeNull()
+  })
+
+  it('marks a contact message as handled and reloads the list', async () => {
+    await mountPage()
+    await openMessagesTab()
+    h.listContacts.mockResolvedValue({ data: { data: [{ ...contact, handled: true }], pagination: pagination() } })
+    bodyButton('Mark handled')!.click()
+    await flushPromises()
+    expect(h.markContactHandled).toHaveBeenCalledWith('c1')
+    expect(bodyButton('Mark handled')).toBeUndefined()
+  })
+
+  it('says so when a message could not be marked as handled', async () => {
+    h.markContactHandled.mockRejectedValue(new Error('down'))
+    await mountPage()
+    await openMessagesTab()
+    bodyButton('Mark handled')!.click()
+    await flushPromises()
+    expect(h.error).toHaveBeenCalledTimes(1)
+    expect(bodyButton('Mark handled')!.disabled).toBe(false)
+  })
+
   it('tabsAreKeyboardNavigable', async () => {
     await mountPage()
     expect(tabs()[0].attributes('aria-selected')).toBe('true')

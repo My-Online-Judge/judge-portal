@@ -68,5 +68,10 @@ export const API_ROUTES = {
         ATTEMPTS: '/security/attempts',
         BANS: '/security/bans',
         BAN: (id: string) => `/security/bans/${id}`,
+        CONTACTS: '/security/contacts',
+        CONTACT_HANDLED: (id: string) => `/security/contacts/${id}/handled`,
+    },
+    CONTACT: {
+        ROOT: '/contact',
     },
 }

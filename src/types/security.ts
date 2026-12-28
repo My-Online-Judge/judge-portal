@@ -21,6 +21,17 @@ export interface AccessBan {
     createdAt: string
 }
 
+export interface ContactMessage {
+    id: string
+    message: string
+    /** An email address or any other way to answer, as the sender typed it. */
+    replyTo: string
+    username: string | null
+    ip: string | null
+    handled: boolean
+    createdAt: string
+}
+
 export interface AttemptListParams {
     page?: number
     size?: number

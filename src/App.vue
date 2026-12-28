@@ -12,6 +12,7 @@
     <footer class="border-t border-[var(--ink-outline)] bg-card py-5 text-sm text-muted-foreground">
       <div class="mx-auto flex w-full max-w-[84rem] flex-wrap items-center justify-between gap-3 px-4 md:px-6 lg:px-10">
         <p class="inline-flex items-center gap-2"><span class="font-display text-base text-foreground">MOJ.</span><span class="h-4 border-l border-border" aria-hidden="true" />Practice, submit and get judged in real time.</p>
+        <ContactAdmin />
         <span class="font-mono text-xs text-muted-foreground">&lt; think. code. repeat. /&gt;</span>
       </div>
     </footer>
@@ -24,6 +25,7 @@
 import { computed, onMounted } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import Header from '@/components/layout/Header.vue'
+import ContactAdmin from '@/components/common/ContactAdmin.vue'
 import Toaster from '@/components/ui/toast/Toaster.vue'
 import { useToast } from '@/composables/useToast'
 
