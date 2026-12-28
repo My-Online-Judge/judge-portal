@@ -7,7 +7,8 @@ import { loadSakuga } from '@/lib/sakugaLoader'
 defineOptions({ inheritAttrs: false })
 const props = defineProps<SwitchRootProps & { class?: HTMLAttributes['class'] }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
-const value = useVModel(props, 'modelValue', emit, { passive: true, defaultValue: props.defaultValue ?? false })
+// Controlled: the parent may refuse a change (it asks first), so keep no local copy of the state.
+const value = useVModel(props, 'modelValue', emit, { defaultValue: props.defaultValue ?? false })
 const attrs = useAttrs()
 // Vue casts absent boolean props to false; forwarding `trueValue: false` would invert the native control.
 const forwarded = useForwardProps(props)
@@ -32,6 +33,11 @@ function activateFromLabel(event: MouseEvent) {
     element.shadowRoot?.querySelector<HTMLButtonElement>('button')?.click()
   }
 }
+// The painted toggle flips itself on click; put it back when the parent kept the old value.
+function onChange() {
+  value.value = host.value?.checked ?? false
+  void nextTick(sync)
+}
 watchPostEffect(sync)
 onUpdated(sync)
 onMounted(async () => {
@@ -50,6 +56,6 @@ onBeforeUnmount(() => { disposed = true; fieldsetObserver?.disconnect() })
 <template>
   <sakuga-toggle v-if="ready && !asChild" ref="host" v-bind="$attrs" :id="id" :name="name" :value.attr="String(props.value ?? 'on')"
     :class="['sakuga-toggle-control', props.class]" :disabled="disabled || undefined" :tabindex="disabled ? -1 : 0"
-    :data-state="value ? 'checked' : 'unchecked'" @click="activateFromLabel" @change="value = host?.checked ?? false" />
+    :data-state="value ? 'checked' : 'unchecked'" @click="activateFromLabel" @change="onChange" />
   <NativeSwitch v-else v-bind="{ ...forwarded, ...$attrs }" v-model="value"><slot /></NativeSwitch>
 </template>

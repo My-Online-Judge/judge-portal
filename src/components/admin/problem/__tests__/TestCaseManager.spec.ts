@@ -64,6 +64,20 @@ describe('TestCaseManager', () => {
         expect(document.body.textContent).toContain('2 tests: 1 sample, 1 hidden')
     })
 
+    it('cancelKeepsTheSwitchOffAndAsksAgainNextTime', async () => {
+        await mountManager([tc('01')])
+        for (let i = 0; i < 2; i++) {
+            toggle('01').click()
+            await flushPromises()
+            expect(document.body.textContent).toContain('Make test case 01 a sample?')
+            button('Cancel').click()
+            await flushPromises()
+            expect(document.body.textContent).not.toContain('Make test case 01 a sample?')
+            expect(toggle('01').getAttribute('aria-checked')).toBe('false')
+        }
+        expect(svc.setSample).not.toHaveBeenCalled()
+    })
+
     it('openToHiddenAppliesImmediately', async () => {
         await mountManager([tc('01', true)])
         svc.setSample.mockResolvedValue({ data: { data: tc('01', false) } })
