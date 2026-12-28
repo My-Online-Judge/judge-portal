@@ -67,18 +67,27 @@
                 <div class="contest-hero-details flex flex-wrap items-center gap-3">
                     <EnrollmentAction :contest="contest" primary @changed="onChanged" />
                     <!-- Registration stays open while a required contest runs: the clock does not wait for late joiners. -->
-                    <span v-if="contest.enrollment === 'REQUIRED' && contest.phase === 'RUNNING' && !contest.enrolled"
+                    <span v-if="mustRegister && contest.enrollment !== 'INVITE'"
                         class="text-sm text-ink-2">Registration is still open; the clock started at the start time.</span>
                 </div>
             </div>
 
-            <Tabs v-model="tab" class="min-w-0 manga-panel rounded-xl border border-border bg-card p-4 sm:p-5">
+            <section v-if="contest.membersOnly" class="manga-panel flex flex-col items-center gap-2 rounded-xl border border-border bg-card px-4 py-12 text-center" data-test="members-only">
+                <Lock class="size-5 text-ink-2" aria-hidden="true" />
+                <h2 class="text-base font-semibold text-foreground">This contest is private</h2>
+                <p class="max-w-[52ch] text-base text-ink-2">
+                    {{ contest.phase === 'ENDED' ? 'It has ended. Only its contestants can see the problems and the standings.' : 'Register with the password from the organisers to see the description, the problems and the standings.' }}
+                </p>
+            </section>
+
+            <Tabs v-else v-model="tab" class="min-w-0 manga-panel rounded-xl border border-border bg-card p-4 sm:p-5">
                 <!-- Tabs and their content share one reading surface and inset. -->
                 <div class="min-w-0">
                     <TabsList class="w-full">
                         <TabsTrigger value="overview"><Info aria-hidden="true" />Overview</TabsTrigger>
                         <TabsTrigger value="problems"><ListChecks aria-hidden="true" />Problems</TabsTrigger>
                         <TabsTrigger value="standings"><Trophy aria-hidden="true" />Standings</TabsTrigger>
+                        <TabsTrigger value="messages"><MessagesSquare aria-hidden="true" />{{ messagesLabel }}</TabsTrigger>
                     </TabsList>
                 </div>
 
@@ -92,6 +101,7 @@
                                 <li>{{ kindLine }}</li>
                                 <li>ICPC rules: contestants are ranked by problems solved, then by penalty time: minutes from the start to each accepted solution, plus 20 per wrong try before it.</li>
                                 <li>{{ timingLine }}</li>
+                                <li v-if="freezeLine">{{ freezeLine }}</li>
                             </ul>
                         </section>
                     </div>
@@ -140,7 +150,12 @@
                     <!-- Mounted only while shown: it polls every 15 s while the contest runs. -->
                     <ContestScoreboard v-if="tab === 'standings'" :slug="contest.slug" :phase="contest.phase"
                         :ends-at="contest.endsAt" :offset-ms="offsetMs" :viewer-id="authStore.user?.id ?? null"
-                        :can-open-problems="contest.problems.length > 0 && contest.phase !== 'UPCOMING'" />
+                        :can-open-problems="contest.problems.length > 0 && contest.phase !== 'UPCOMING'" :can-manage="canManage" />
+                </TabsContent>
+
+                <TabsContent value="messages" class="mt-5">
+                    <ContestMessages :slug="contest.slug" :messages="messages" :error="messagesError"
+                        :problems="contest.problems" :can-manage="canManage" @changed="refreshMessages" />
                 </TabsContent>
             </Tabs>
         </template>
@@ -151,8 +166,9 @@
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { isAxiosError } from 'axios'
+import { useMediaQuery } from '@vueuse/core'
 import contestArt from '@/assets/contest-ink.webp'
-import { Check, ChevronLeft, Info, ListChecks, Trophy } from 'lucide-vue-next'
+import { Check, ChevronLeft, Info, ListChecks, Lock, MessagesSquare, Trophy } from 'lucide-vue-next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -160,23 +176,29 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import Loading from '@/components/common/Loading.vue'
 import ContestCountdown from '@/components/contest/ContestCountdown.vue'
 import ContestStatus from '@/components/contest/ContestStatus.vue'
+import ContestMessages from '@/components/contest/ContestMessages.vue'
 import ContestScoreboard from '@/components/contest/ContestScoreboard.vue'
 import EnrollmentAction from '@/components/contest/EnrollmentAction.vue'
 import contestService from '@/services/contestService'
 import { ensureFreshSession } from '@/api/refreshSession'
 import { useAuthStore } from '@/stores/auth'
+import { useContestMessages } from '@/composables/useContestMessages'
+import { ENROLLMENT_NAMES, isPrivate, needsRegistration } from '@/lib/contestEnrollment'
 import { formatContestDate, formatDuration, serverOffsetMs } from '@/lib/contestTime'
 import { ROUTE_PATH } from '@/constants/routePath'
-import type { ContestDetail } from '@/types/contest'
+import type { ContestDetail, ContestEnrollment } from '@/types/contest'
 
 const RESERVED_SLUG = 'all'
-type Tab = 'overview' | 'problems' | 'standings'
+type Tab = 'overview' | 'problems' | 'standings' | 'messages'
 
 const route = useRoute()
 const authStore = useAuthStore()
 const slug = computed(() => String(route.params.slug ?? ''))
-/** `?tab=standings` (the list's "Standings" link) opens that tab; anything else opens the problems. */
-const initialTab = (): Tab => (route.query?.tab === 'standings' ? 'standings' : 'problems')
+/** `?tab=standings` (the list's link) and `?tab=messages` (the solve page's) open that tab; anything else the problems. */
+const initialTab = (): Tab => {
+    const asked = route.query?.tab
+    return asked === 'standings' || asked === 'messages' ? asked : 'problems'
+}
 
 const state = ref<'loading' | 'ready' | 'notFound' | 'error'>('loading')
 const contest = shallowRef<ContestDetail | null>(null)
@@ -189,16 +211,16 @@ const registered = (n: number) => (n === 1 ? '1 registered' : `${n} registered`)
 const registrationText = computed(() => {
     const c = contest.value
     if (!c) return ''
-    return c.enrollment === 'REQUIRED' ? `Required, ${registered(c.enrolledCount)}` : 'Open to everyone'
+    return needsRegistration(c.enrollment) ? `${ENROLLMENT_NAMES[c.enrollment]}, ${registered(c.enrolledCount)}` : ENROLLMENT_NAMES.OPEN
 })
 const problemCountText = computed(() => {
     const n = contest.value?.problemCount ?? 0
     return n === 1 ? '1 problem' : `${n} problems`
 })
-/** A required contest that runs, seen by someone who is not in: the problems stay hidden until they register. */
+/** A contest with registration that runs, seen by someone who is not in: the problems stay hidden until they register. */
 const mustRegister = computed(() => {
     const c = contest.value
-    return !!c && c.enrollment === 'REQUIRED' && c.phase === 'RUNNING' && !c.enrolled
+    return !!c && needsRegistration(c.enrollment) && c.phase === 'RUNNING' && !c.enrolled
 })
 const problemsEmptyText = computed(() => {
     const c = contest.value
@@ -207,18 +229,22 @@ const problemsEmptyText = computed(() => {
     if (mustRegister.value) return 'Register to see the problems.'
     return 'This contest has no problems.'
 })
-const kindLine = computed(() => {
-    const c = contest.value
-    if (!c) return ''
-    return c.enrollment === 'REQUIRED'
-        ? 'Registration required: register before or during the contest to see the problems and submit. You can withdraw until it starts.'
-        : 'Open to everyone: any signed-in user can see the problems and submit while it runs.'
+const KIND_LINES: Record<ContestEnrollment, string> = {
+    OPEN: 'Open to everyone: any signed-in user can see the problems and submit while it runs.',
+    REQUIRED: 'Registration required: register before or during the contest to see the problems and submit. You can withdraw until it starts.',
+    PASSWORD: 'Private: only users who registered with the password see it, after the end too. You can withdraw until it starts.',
+    INVITE: 'Private: only the users an organiser added see it, after the end too.',
+}
+const kindLine = computed(() => (contest.value ? KIND_LINES[contest.value.enrollment] : ''))
+const freezeLine = computed(() => {
+    const at = contest.value?.freezeAt
+    return at ? `The scoreboard freezes at ${formatContestDate(at)}: results after that show once the organisers reveal them. You always see your own.` : ''
 })
 const timingLine = computed(() => {
     const c = contest.value
     if (!c) return ''
     const length = formatDuration(Date.parse(c.endsAt) - Date.parse(c.startsAt))
-    return `It runs for ${length}, from ${formatContestDate(c.startsAt)} to ${formatContestDate(c.endsAt)}. After the end the problems stay open for practice.`
+    return `It runs for ${length}, from ${formatContestDate(c.startsAt)} to ${formatContestDate(c.endsAt)}. After the end the problems stay open for practice${isPrivate(c.enrollment) ? ' to its contestants' : ''}.`
 })
 
 let seq = 0
@@ -259,6 +285,17 @@ const load = async ({ quiet = false } = {}): Promise<boolean> => {
         if (inFlight === ctl) inFlight = null
     }
 }
+
+// The strip does not scroll: the full name would run off a phone's screen.
+const wide = useMediaQuery('(min-width: 640px)')
+const messagesLabel = computed(() => (wide.value ? 'Announcements & questions' : 'Q&A'))
+const canManage = computed(() => authStore.hasPermission('contest:update'))
+const { messages, error: messagesError, refresh: refreshMessages } = useContestMessages({
+    slug: computed(() => (contest.value && !contest.value.membersOnly ? contest.value.slug : '')),
+    live: computed(() => contest.value?.phase !== 'ENDED'),
+    canManage,
+    action: () => ({ label: 'Open', onClick: () => (tab.value = 'messages') }),
+})
 
 /** A register or withdraw landed: read the contest again (its count, the viewer's flag, the problems it now shows). */
 const onChanged = () => void load({ quiet: true })

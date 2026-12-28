@@ -5,8 +5,12 @@ export type ContestStatus = 'DRAFT' | 'PUBLISHED'
 /** Where a contest is in time; it runs over the half-open window [startsAt, endsAt). */
 export type ContestPhase = 'UPCOMING' | 'RUNNING' | 'ENDED'
 
-/** Who may take part while it runs: everyone signed in, or only the users who registered first. */
-export type ContestEnrollment = 'OPEN' | 'REQUIRED'
+/**
+ * Who may take part while it runs: everyone signed in, or only the users who registered first: freely (REQUIRED), with
+ * the contest's password, or by an admin's invite. The last two are private: strangers read no more than the title and
+ * the times (PASSWORD), or nothing at all (INVITE).
+ */
+export type ContestEnrollment = 'OPEN' | 'REQUIRED' | 'PASSWORD' | 'INVITE'
 
 export interface ContestSummary {
     slug: string
@@ -61,12 +65,24 @@ export interface ContestDetail {
     enrollment: ContestEnrollment
     enrolledCount: number
     enrolled: boolean
+    /** A private contest the caller has not joined: no description, problems, scoreboard or messages. */
+    membersOnly: boolean
+    /** When the scoreboard freezes; null when it never does. */
+    freezeAt: string | null
+    /** Whether contestants see a frozen scoreboard now. */
+    frozen: boolean
 }
 
 /** The answer to a register or withdraw. */
 export interface EnrollmentState {
     enrolled: boolean
     enrolledCount: number
+}
+
+/** The answer to an admin's invite. */
+export interface InviteResult {
+    added: number
+    alreadyIn: number
 }
 
 /** One registered user, as the admin's participants list shows them. */
@@ -81,6 +97,8 @@ export interface ScoreboardCell {
     attempts: number
     /** Whole minutes from the start to the first accepted submit; null while unsolved. */
     minutes: number | null
+    /** Tries since the freeze, result unknown; 0 when not frozen and for contest editors. */
+    pending: number
 }
 
 export interface ScoreboardUser {
@@ -105,6 +123,36 @@ export interface Scoreboard {
     /** The contest's labels in contest order. Before the start there are labels and no rows. */
     labels: string[]
     rows: ScoreboardRow[]
+    /** Contestants see it as it stood at the freeze; contest editors always get the real scores. */
+    frozen: boolean
+}
+
+export interface ContestAnnouncement {
+    id: string
+    body: string
+    createdAt: string
+}
+
+export interface ContestQuestion {
+    id: string
+    /** Null when it is about the contest as a whole. */
+    problemLabel: string | null
+    body: string
+    askedAt: string
+    answer: string | null
+    answeredAt: string | null
+    /** Whether every contestant reads the question and its answer. */
+    published: boolean
+    mine: boolean
+    /** For contest editors only. */
+    askedBy: ScoreboardUser | null
+}
+
+/** Newest first. Plain text: always shown as text, never as HTML. */
+export interface ContestMessages {
+    announcements: ContestAnnouncement[]
+    questions: ContestQuestion[]
+    canAsk: boolean
 }
 
 /** Create or update body. `slug` is ignored on update; send `startsAt`/`endsAt` back as returned. */
@@ -119,4 +167,8 @@ export interface ContestPayload {
     problemSlugs?: string[]
     /** Required on create. Left out on update, the kind stays as it is. */
     enrollment?: ContestEnrollment
+    /** For a PASSWORD contest. Left out on update, the password stays; it is never sent back. */
+    password?: string
+    /** The scoreboard freezes this long before the end; 0 never. Left out on update, it stays. */
+    freezeMinutes?: number
 }

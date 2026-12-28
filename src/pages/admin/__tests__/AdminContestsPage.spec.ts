@@ -264,9 +264,9 @@ describe('AdminContestsPage', () => {
         expect(wrapper!.findAll('thead th')[3]!.text()).toBe('Registration')
         // Two lines: the kind, and how many are in under it.
         const lines = (title: string) => row(title).findAll('td')[3]!.findAll('span').map((s) => s.text())
-        expect(lines('Spring cup')).toEqual(['Required', '25 registered'])
+        expect(lines('Spring cup')).toEqual(['Registration required', '25 registered'])
         expect(lines('Autumn cup')).toEqual(['Open'])
-        expect(lines('One cup')).toEqual(['Required', '1 registered'])
+        expect(lines('One cup')).toEqual(['Registration required', '1 registered'])
     })
 
     it('participantsActionOpensTheDialogForRequiredContests', async () => {

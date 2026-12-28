@@ -11,16 +11,33 @@
                 <UserPlus class="size-4" aria-hidden="true" />
                 Register
             </Button>
+            <Dialog :open="asking" @update:open="(v) => { if (!busy) asking = v }">
+                <DialogContent class="sm:max-w-sm">
+                    <DialogHeader>
+                        <DialogTitle>Contest password</DialogTitle>
+                        <DialogDescription>The organisers gave it to the contestants.</DialogDescription>
+                    </DialogHeader>
+                    <form class="flex flex-col gap-3" novalidate @submit.prevent="registerWithPassword">
+                        <Label :for="passwordId">Password</Label>
+                        <Input :id="passwordId" v-model="password" type="password" autocomplete="off" maxlength="64" :disabled="busy"
+                            @keydown.enter.prevent="registerWithPassword" />
+                        <p v-if="passwordError" role="alert" class="text-sm text-destructive-ink">{{ passwordError }}</p>
+                        <DialogFooter>
+                            <Button type="submit" :disabled="busy || !password">Register</Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </template>
 
         <template v-else-if="state === 'registered'">
             <span class="inline-flex items-center gap-1.5 text-sm font-medium text-success-ink">
                 <Check class="size-4" aria-hidden="true" />Registered
             </span>
-            <Button v-if="contest.phase === 'UPCOMING'" variant="ghost" :size="size" :disabled="busy" @click="confirming = true">
+            <Button v-if="contest.phase === 'UPCOMING' && contest.enrollment !== 'INVITE'" variant="ghost" :size="size" :disabled="busy" @click="confirming = true">
                 Withdraw
             </Button>
-            <Button v-else :variant="primary ? 'default' : 'outline'" :size="size" as-child>
+            <Button v-else-if="contest.phase === 'RUNNING'" :variant="primary ? 'default' : 'outline'" :size="size" as-child>
                 <RouterLink :to="enterTo">Enter</RouterLink>
             </Button>
             <ConfirmDialog v-model:open="confirming" title="Withdraw from this contest?"
@@ -43,16 +60,22 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { RouterLink } from 'vue-router'
+import { isAxiosError } from 'axios'
 import { Check, UserPlus } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import contestService from '@/services/contestService'
 import { useAuthStore } from '@/stores/auth'
 import { useLoginPrompt } from '@/composables/useLoginPrompt'
 import { useToast } from '@/composables/useToast'
-import { getErrorMessage } from '@/lib/errorMessage'
+import { isPrivate, needsRegistration } from '@/lib/contestEnrollment'
+import { getErrorCode, getErrorMessage } from '@/lib/errorMessage'
+import { formatWait, parseRetryAfter } from '@/lib/retryAfter'
 import { ROUTE_PATH } from '@/constants/routePath'
 import type { ContestEnrollment, ContestPhase, ContestStatus, EnrollmentState } from '@/types/contest'
 
@@ -87,9 +110,11 @@ type State = 'login' | 'register' | 'registered' | 'enter' | 'standings' | null
 
 const state = computed<State>(() => {
     const c = props.contest
-    if (c.phase === 'ENDED') return 'standings'
-    if (c.enrollment === 'REQUIRED') {
+    // A private contest shows its standings to its own contestants only.
+    if (c.phase === 'ENDED') return isPrivate(c.enrollment) && !c.enrolled ? null : 'standings'
+    if (needsRegistration(c.enrollment)) {
         if (c.enrolled) return 'registered'
+        if (c.enrollment === 'INVITE') return null // only an admin sees it without being in
         if (!authStore.user) return 'login'
         return 'register'
     }
@@ -115,7 +140,34 @@ const call = async (fn: () => Promise<{ data: { data: EnrollmentState } }>, fall
         busy.value = false
     }
 }
-const register = () => call(() => contestService.enroll(props.contest.slug), "Couldn't register you")
+
+const passwordId = useId()
+const asking = ref(false)
+const password = ref('')
+const passwordError = ref('')
+const register = () => {
+    if (props.contest.enrollment !== 'PASSWORD') return call(() => contestService.enroll(props.contest.slug), "Couldn't register you")
+    password.value = ''
+    passwordError.value = ''
+    asking.value = true
+}
+/** Refusals show in the dialog, next to the field they are about. */
+const registerWithPassword = async () => {
+    if (busy.value || !password.value) return
+    busy.value = true
+    passwordError.value = ''
+    try {
+        const res = await contestService.enroll(props.contest.slug, password.value)
+        asking.value = false
+        emit('changed', res.data.data)
+    } catch (error) {
+        passwordError.value = getErrorCode(error) === 'CONTEST_PASSWORD_LOCKED' && isAxiosError(error)
+            ? `Too many wrong passwords. Try again in ${formatWait(parseRetryAfter(error.response?.headers?.['retry-after'], 900))}.`
+            : getErrorMessage(error, "Couldn't register you. Try again.")
+    } finally {
+        busy.value = false
+    }
+}
 const withdraw = async () => {
     await call(() => contestService.withdraw(props.contest.slug), "Couldn't withdraw your registration")
     confirming.value = false

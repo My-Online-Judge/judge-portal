@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
     ensureFreshSession: vi.fn(),
     getMe: vi.fn(),
     calls: [] as string[],
+    messagesFor: () => '',
 }))
 
 vi.mock('vue-router', async () => {
@@ -26,6 +27,17 @@ vi.mock('@/api/refreshSession', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/api/refreshSession')>()),
     ensureFreshSession: h.ensureFreshSession,
 }))
+
+// It has its own tests; here it only must be told what to read.
+vi.mock('@/composables/useContestMessages', async () => {
+    const { ref } = await import('vue')
+    return {
+        useContestMessages: (opts: { slug: { value: string } }) => {
+            h.messagesFor = () => opts.slug.value
+            return { messages: ref({ announcements: [], questions: [], canAsk: false }), error: ref(false), refresh: vi.fn() }
+        },
+    }
+})
 
 import { RouterLink, useRoute } from 'vue-router'
 import ContestDetailPage from '../ContestDetailPage.vue'
@@ -64,6 +76,9 @@ const detail = (over: Record<string, unknown> = {}) => ({
     enrollment: 'OPEN',
     enrolledCount: 0,
     enrolled: false,
+    membersOnly: false,
+    freezeAt: null,
+    frozen: false,
     ...over,
 })
 
@@ -288,7 +303,7 @@ describe('ContestDetailPage', () => {
     it('theHeadShowsTheKindAndTheCount', async () => {
         h.get.mockImplementation(async () => ({ data: { data: detail({ enrollment: 'REQUIRED', enrolledCount: 24 }) } }))
         const w = await mountPage()
-        expect(w.text()).toContain('Required, 24 registered')
+        expect(w.text()).toContain('Registration required, 24 registered')
         expect(w.text()).toContain('ICPC: solved, then penalty')
         expect(w.getComponent(ActionStub).props('primary')).toBe(true)
     })
@@ -319,11 +334,11 @@ describe('ContestDetailPage', () => {
             .mockImplementationOnce(async () => ({ data: { data: detail({ enrollment: 'REQUIRED', enrolledCount: 24, enrolled: true, phase: 'UPCOMING', startsAt: at(600_000), problems: [] }) } }))
             .mockImplementationOnce(async () => ({ data: { data: detail({ enrollment: 'REQUIRED', enrolledCount: 23, enrolled: false, phase: 'UPCOMING', startsAt: at(600_000), problems: [] }) } }))
         const w = await mountPage()
-        expect(w.text()).toContain('Required, 24 registered')
+        expect(w.text()).toContain('Registration required, 24 registered')
         await w.find('[data-test="enrollment-action"]').trigger('click')
         await flushPromises()
         expect(h.get).toHaveBeenCalledTimes(2)
-        expect(w.text()).toContain('Required, 23 registered')
+        expect(w.text()).toContain('Registration required, 23 registered')
         expect((w.getComponent(ActionStub).props('contest') as { enrolled: boolean }).enrolled).toBe(false)
     })
 
@@ -336,5 +351,21 @@ describe('ContestDetailPage', () => {
         } finally {
             delete route.query.tab
         }
+    })
+
+    it('aPrivateContestShowsAStrangerNoTabsAndReadsNoMessages', async () => {
+        h.get.mockResolvedValue({ data: { data: detail({ enrollment: 'PASSWORD', membersOnly: true, description: null, problems: [] }) } })
+        const w = await mountPage()
+        expect(w.get('[data-test="members-only"]').text()).toContain('This contest is private')
+        expect(w.find('[role="tab"]').exists()).toBe(false)
+        expect(h.messagesFor()).toBe('')
+    })
+
+    it('aLinkOpensTheMessagesTab', async () => {
+        ;(useRoute() as unknown as { query: Record<string, string> }).query = { tab: 'messages' }
+        const w = await mountPage()
+        expect(w.text()).toContain('No announcements yet.')
+        expect(h.messagesFor()).toBe('spring-cup')
+        ;(useRoute() as unknown as { query: Record<string, string> }).query = {}
     })
 })

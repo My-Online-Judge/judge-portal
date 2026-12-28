@@ -197,6 +197,7 @@ import { Button } from '@/components/ui/button'
 import { ROUTE_PATH } from '@/constants/routePath'
 import { useFetch } from '@/composables/useFetch'
 import problemService from '@/services/problemService'
+import { useContestMessages } from '@/composables/useContestMessages'
 import contestService from '@/services/contestService'
 import { useAuthStore } from '@/stores/auth'
 import { ensureFreshSession } from '@/api/refreshSession'
@@ -426,6 +427,15 @@ const contestNote = computed(() => {
     if (contestStopped.value) return 'Practice: this contest is no longer running, so submissions do not count.'
     return null
 })
+// Announcements and answers reach a contestant here too, as toasts. The contest page shows them all.
+useContestMessages({
+    slug: computed(() => (contestSlug.value && authStore.user && contest.value?.phase === 'RUNNING' ? contestSlug.value : '')),
+    live: computed(() => true),
+    canManage: computed(() => authStore.hasPermission('contest:update')),
+    // A new tab: the editor's page keeps its console and stream.
+    action: () => ({ label: 'Open', onClick: () => window.open(`${ROUTE_PATH.CONTESTS}/${contestSlug.value}?tab=messages`, '_blank', 'noopener') }),
+})
+
 // A contest may hold an unpublished problem: once the contest is over, only problem editors may still submit to it.
 const disabledReason = computed(() =>
     (contest.value?.phase === 'ENDED' || contestStopped.value) &&

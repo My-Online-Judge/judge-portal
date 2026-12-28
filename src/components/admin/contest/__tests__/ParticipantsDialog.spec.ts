@@ -6,6 +6,7 @@ import { nextTick } from 'vue'
 const h = vi.hoisted(() => ({
     participants: vi.fn(),
     removeParticipant: vi.fn(),
+    invite: vi.fn(),
     ensureFreshSession: vi.fn(),
     downloadCsv: vi.fn(),
     success: vi.fn(),
@@ -13,7 +14,7 @@ const h = vi.hoisted(() => ({
 }))
 
 vi.mock('@/services/contestService', () => ({
-    default: { participants: h.participants, removeParticipant: h.removeParticipant },
+    default: { participants: h.participants, removeParticipant: h.removeParticipant, invite: h.invite },
 }))
 vi.mock('@/api/refreshSession', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/api/refreshSession')>()),
@@ -237,5 +238,40 @@ describe('ParticipantsDialog', () => {
         await flushPromises()
         expect(h.participants).toHaveBeenLastCalledWith(expect.any(AbortSignal), 'autumn-cup', { page: 0, size: 20 })
         expect(body()).toContain('Participants in Autumn cup')
+    })
+
+    const typeNames = async (text: string) => {
+        const box = document.body.querySelector('#invite-usernames') as HTMLTextAreaElement
+        box.value = text
+        box.dispatchEvent(new Event('input', { bubbles: true }))
+        await nextTick()
+        button('Add')!.click()
+        await flushPromises()
+        return box
+    }
+
+    it('addsEachPastedNameOnceAndReloads', async () => {
+        h.invite.mockResolvedValue({ data: { data: { added: 2, alreadyIn: 1 } } })
+        const w = await mountDialog()
+        h.participants.mockClear()
+        const box = await typeNames(' dave, erin\ndave;alice ')
+        expect(h.invite).toHaveBeenCalledWith('spring-cup', ['dave', 'erin', 'alice'])
+        expect(h.success).toHaveBeenCalledWith('2 participants added', { description: '1 already in' })
+        expect(box.value).toBe('')
+        expect(w.emitted('changed')).toHaveLength(1)
+        expect(h.participants).toHaveBeenCalledTimes(1)
+    })
+
+    it('aRefusedInviteKeepsTheNamesAndSaysWhich', async () => {
+        h.invite.mockRejectedValue({ isAxiosError: true, response: { status: 400, data: { message: 'Unknown username: nobody' } } })
+        await mountDialog()
+        const box = await typeNames('dave nobody')
+        expect(box.value).toBe('dave nobody')
+        expect(document.body.querySelector('[role="alert"]')!.textContent).toBe('Unknown username: nobody')
+
+        h.invite.mockClear()
+        await typeNames(Array.from({ length: 101 }, (_, i) => `u${i}`).join(' '))
+        expect(h.invite).not.toHaveBeenCalled()
+        expect(document.body.querySelector('[role="alert"]')!.textContent).toContain('there are 101 here')
     })
 })

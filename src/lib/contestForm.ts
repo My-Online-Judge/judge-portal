@@ -13,6 +13,10 @@ export interface ContestForm {
     status: ContestStatus
     problemSlugs: string[]
     enrollment: ContestEnrollment
+    /** Only for a PASSWORD contest; empty on an edit keeps the current one. */
+    password: string
+    /** Whole minutes before the end, as typed; empty never freezes the scoreboard. */
+    freezeMinutes: string
 }
 
 /** Where an edit started, as the server returned it. */
@@ -21,10 +25,13 @@ export interface ContestOriginal {
     endsAt: string
     problemSlugs: string[]
     enrollment: ContestEnrollment
+    freezeAt: string | null
 }
 
 export const MAX_CONTEST_PROBLEMS = 26
 const SLUG = /^[a-z0-9-]{3,64}$/
+// Printable ASCII, as the server takes it: BCrypt reads 72 bytes, and an accent can be typed two ways.
+const PASSWORD = /^[ -~]{4,64}$/
 
 /** A problem's label from its position: A, B, C and so on. */
 export function labelFor(index: number): string {
@@ -39,19 +46,32 @@ export function isoToLocal(iso: string): string {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+/** How long before the end the scoreboard freezes, as the form shows it; empty for never. */
+export function freezeMinutesOf(contest: { endsAt: string; freezeAt: string | null }): string {
+    return contest.freezeAt === null ? '' : String(Math.floor((Date.parse(contest.endsAt) - Date.parse(contest.freezeAt)) / 60_000))
+}
+
 /**
- * The first thing to fix, or null. `problemsHidden`: an edit by a caller who cannot see the contest's problems yet
+ * The first thing to fix, or null. `hasPassword`: the contest has a password already, so the field may stay empty.
+ * `problemsHidden`: an edit by a caller who cannot see the contest's problems yet
  * (contest:update without problem:update, before the start); the list then stays as it is and is not checked.
  */
 export function validateContestForm(
     form: ContestForm,
     mode: 'create' | 'edit',
-    { problemsHidden = false }: { problemsHidden?: boolean } = {},
+    { problemsHidden = false, hasPassword = false }: { problemsHidden?: boolean; hasPassword?: boolean } = {},
 ): string | null {
     if (mode === 'create' && !SLUG.test(form.slug)) return 'Use 3 to 64 lowercase letters, digits or hyphens for the slug'
     if (!form.title.trim()) return 'Enter a title'
     if (!form.startsLocal || !form.endsLocal) return 'Choose a start and an end time'
     if (!(Date.parse(form.endsLocal) > Date.parse(form.startsLocal))) return 'The end must be after the start'
+    if (form.enrollment === 'PASSWORD') {
+        if (!form.password && !hasPassword) return 'Enter a password for this contest'
+        if (form.password && !PASSWORD.test(form.password)) return 'Use 4 to 64 letters, digits or symbols without accents for the password'
+    }
+    const freeze = form.freezeMinutes.trim()
+    if (freeze && !/^\d{1,6}$/.test(freeze)) return 'Enter the freeze in whole minutes, or leave it empty'
+    if (Number(freeze) * 60_000 > Date.parse(form.endsLocal) - Date.parse(form.startsLocal)) return 'The scoreboard cannot freeze before the contest starts'
     const count = form.problemSlugs.length
     if (!problemsHidden && (count < 1 || count > MAX_CONTEST_PROBLEMS)) return `Add 1 to ${MAX_CONTEST_PROBLEMS} problems`
     return null
@@ -72,9 +92,13 @@ export function toPayload(form: ContestForm, original?: ContestOriginal): Contes
         endsAt: time(form.endsLocal, original?.endsAt),
         status: form.status,
     }
-    if (!original) return { slug: form.slug, ...payload, problemSlugs: [...form.problemSlugs], enrollment: form.enrollment }
+    if (form.enrollment === 'PASSWORD' && form.password) payload.password = form.password
+    const freezeMinutes = Number(form.freezeMinutes)
+    if (!original) return { slug: form.slug, ...payload, problemSlugs: [...form.problemSlugs], enrollment: form.enrollment, freezeMinutes }
     if (!sameList(form.problemSlugs, original.problemSlugs)) payload.problemSlugs = [...form.problemSlugs]
     // The kind goes only when it changed: the server locks it once the contest has started.
     if (form.enrollment !== original.enrollment) payload.enrollment = form.enrollment
+    // The freeze too: once it has begun the server refuses a change.
+    if (freezeMinutes !== Number(freezeMinutesOf(original))) payload.freezeMinutes = freezeMinutes
     return payload
 }

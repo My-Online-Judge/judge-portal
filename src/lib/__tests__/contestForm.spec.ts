@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isoToLocal, labelFor, toPayload, validateContestForm, type ContestForm } from '../contestForm'
+import { freezeMinutesOf, isoToLocal, labelFor, toPayload, validateContestForm, type ContestForm } from '../contestForm'
 
 const form = (over: Partial<ContestForm> = {}): ContestForm => ({
     slug: 'spring-cup',
@@ -10,6 +10,8 @@ const form = (over: Partial<ContestForm> = {}): ContestForm => ({
     status: 'DRAFT',
     problemSlugs: ['sum', 'max'],
     enrollment: 'OPEN',
+    password: '',
+    freezeMinutes: '',
     ...over,
 })
 
@@ -68,6 +70,7 @@ describe('contestForm', () => {
             status: 'DRAFT',
             problemSlugs: ['sum', 'max'],
             enrollment: 'OPEN',
+            freezeMinutes: 0,
         })
     })
 
@@ -108,7 +111,7 @@ describe('contestForm', () => {
 
 // Registration kind (contest enrollment design §5.4).
 describe('contestForm registration kind', () => {
-    const original = { startsAt: '2026-10-20T02:00:00Z', endsAt: '2026-10-20T04:00:00Z', problemSlugs: ['sum', 'max'], enrollment: 'OPEN' as const }
+    const original = { startsAt: '2026-10-20T02:00:00Z', endsAt: '2026-10-20T04:00:00Z', problemSlugs: ['sum', 'max'], enrollment: 'OPEN' as const, freezeAt: null }
     it('toPayloadSendsTheKindOnCreate', () => {
         expect(toPayload(form({ enrollment: 'REQUIRED' })).enrollment).toBe('REQUIRED')
         expect(toPayload(form()).enrollment).toBe('OPEN')
@@ -116,5 +119,41 @@ describe('contestForm registration kind', () => {
     it('toPayloadSendsTheKindOnlyWhenChanged', () => {
         expect(toPayload(form(), original)).not.toHaveProperty('enrollment')
         expect(toPayload(form({ enrollment: 'REQUIRED' }), original).enrollment).toBe('REQUIRED')
+    })
+})
+
+describe('contestForm private contests and the freeze', () => {
+    const original = { startsAt: '2026-10-20T02:00:00Z', endsAt: '2026-10-20T04:00:00Z', problemSlugs: ['sum', 'max'], enrollment: 'PASSWORD' as const, freezeAt: '2026-10-20T03:00:00Z' }
+    const edited = (over: Partial<ContestForm> = {}) => form({ enrollment: 'PASSWORD', freezeMinutes: '60', ...over })
+
+    it('aPasswordContestNeedsAPasswordUnlessItHasOne', () => {
+        expect(validateContestForm(form({ enrollment: 'PASSWORD' }), 'create')).toBe('Enter a password for this contest')
+        expect(validateContestForm(form({ enrollment: 'PASSWORD' }), 'edit', { hasPassword: true })).toBeNull()
+        for (const password of ['abc', 'mật khẩu', 'x'.repeat(65)]) {
+            expect(validateContestForm(form({ enrollment: 'PASSWORD', password }), 'create')).toContain('Use 4 to 64')
+        }
+        expect(validateContestForm(form({ enrollment: 'PASSWORD', password: 'open sesame' }), 'create')).toBeNull()
+    })
+
+    it('thePasswordGoesOnlyWhenTypedForAPasswordContest', () => {
+        expect(toPayload(edited(), original)).not.toHaveProperty('password')
+        expect(toPayload(edited({ password: 'new one' }), original).password).toBe('new one')
+        expect(toPayload(form({ enrollment: 'OPEN', password: 'typed then changed kind' }))).not.toHaveProperty('password')
+    })
+
+    it('theFreezeIsWholeMinutesInsideTheContest', () => {
+        for (const freezeMinutes of ['-1', '1.5', 'x']) {
+            expect(validateContestForm(form({ freezeMinutes }), 'create')).toBe('Enter the freeze in whole minutes, or leave it empty')
+        }
+        expect(validateContestForm(form({ freezeMinutes: '121' }), 'create')).toBe('The scoreboard cannot freeze before the contest starts')
+        expect(validateContestForm(form({ freezeMinutes: '120' }), 'create')).toBeNull()
+    })
+
+    it('theFreezeGoesOnlyWhenChanged', () => {
+        expect(freezeMinutesOf(original)).toBe('60')
+        expect(toPayload(edited(), original)).not.toHaveProperty('freezeMinutes')
+        expect(toPayload(edited({ freezeMinutes: '30' }), original).freezeMinutes).toBe(30)
+        expect(toPayload(edited({ freezeMinutes: '' }), original).freezeMinutes).toBe(0)
+        expect(toPayload(form()).freezeMinutes).toBe(0)
     })
 })

@@ -53,8 +53,8 @@
                                         </div>
                                         <!-- The kind, in one quiet line (text, no chip), and whether the viewer is in. -->
                                         <p class="mt-0.5 text-sm text-ink-2" data-test="kind">
-                                            <template v-if="c.enrollment === 'REQUIRED'">
-                                                Registration required, {{ registered(c.enrolledCount) }}
+                                            <template v-if="needsRegistration(c.enrollment)">
+                                                {{ ENROLLMENT_NAMES[c.enrollment] }}, {{ registered(c.enrolledCount) }}
                                             </template>
                                             <template v-else>Open to everyone</template>
                                             <span v-if="c.enrolled" class="ml-2 inline-flex items-center gap-1 text-success-ink">
@@ -104,6 +104,7 @@ import ListStateShell from '@/components/common/ListStateShell.vue'
 import ContestCountdown from '@/components/contest/ContestCountdown.vue'
 import ContestStatus from '@/components/contest/ContestStatus.vue'
 import EnrollmentAction from '@/components/contest/EnrollmentAction.vue'
+import { ENROLLMENT_NAMES, needsRegistration } from '@/lib/contestEnrollment'
 import contestService from '@/services/contestService'
 import { useAuthStore } from '@/stores/auth'
 import { useFetch } from '@/composables/useFetch'

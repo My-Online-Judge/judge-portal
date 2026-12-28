@@ -43,6 +43,12 @@ export const API_ROUTES = {
         ENROLLMENTS: (slug: string) => `/contests/${encodeURIComponent(slug)}/enrollments`,
         ENROLLMENT: (slug: string, userId: string) =>
             `/contests/${encodeURIComponent(slug)}/enrollments/${encodeURIComponent(userId)}`,
+        UNFREEZE: (slug: string) => `/contests/${encodeURIComponent(slug)}/unfreeze`,
+        MESSAGES: (slug: string) => `/contests/${encodeURIComponent(slug)}/messages`,
+        ANNOUNCEMENTS: (slug: string) => `/contests/${encodeURIComponent(slug)}/announcements`,
+        ANNOUNCEMENT: (slug: string, id: string) => `/contests/${encodeURIComponent(slug)}/announcements/${encodeURIComponent(id)}`,
+        QUESTIONS: (slug: string) => `/contests/${encodeURIComponent(slug)}/questions`,
+        ANSWER: (slug: string, id: string) => `/contests/${encodeURIComponent(slug)}/questions/${encodeURIComponent(id)}/answer`,
     },
     LANGUAGES: {
         ROOT: '/languages',

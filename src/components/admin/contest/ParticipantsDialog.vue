@@ -6,6 +6,21 @@
                 <DialogDescription>{{ countLine }}</DialogDescription>
             </DialogHeader>
 
+            <form class="flex flex-col gap-2" @submit.prevent="invite">
+                <Label for="invite-usernames">Add by username</Label>
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-start">
+                    <Textarea id="invite-usernames" v-model="inviteText" rows="2" spellcheck="false" class="min-h-0 flex-1 font-mono"
+                        placeholder="alice bob carol" aria-describedby="invite-hint" :disabled="inviting" />
+                    <Button type="submit" variant="secondary" :disabled="inviting || inviteNames.length === 0">
+                        <Loader2 v-if="inviting" class="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                        <UserPlus v-else class="size-4" aria-hidden="true" />
+                        Add
+                    </Button>
+                </div>
+                <p id="invite-hint" class="text-xs text-muted-foreground">Separate names with spaces, commas or new lines, up to {{ MAX_INVITES }} at a time.</p>
+                <p v-if="inviteError" role="alert" class="text-sm text-destructive-ink">{{ inviteError }}</p>
+            </form>
+
             <!-- The admin page's list chrome, in a dialog: a search, the count, the rows, the footer. -->
             <div class="min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card">
                 <div class="flex flex-wrap items-center gap-3 border-b border-border bg-muted/50 px-4 py-3">
@@ -29,7 +44,7 @@
                     :filter-summary="query ? `“${query}”` : undefined"
                     :rows="4"
                     empty-title="No one has registered yet"
-                    empty-hint="Students register from the contest page until it ends."
+                    empty-hint="Students appear here once they register or you add them."
                     @retry="load"
                     @clear-filters="search = ''"
                 >
@@ -74,7 +89,7 @@
         <ConfirmDialog
             :open="removeOpen"
             :title="`Remove ${removeTarget ? handleOf(removeTarget) : ''} from the contest?`"
-            description="Their registration is deleted; they can register again while registration is open."
+            description="They lose access right away. Unless the contest is by invitation, they can register again while registration is open."
             confirm-label="Remove"
             tone="destructive"
             :busy="removing"
@@ -87,10 +102,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
-import { Download, Loader2, Search, UserMinus } from 'lucide-vue-next'
+import { Download, Loader2, Search, UserMinus, UserPlus } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import ListStateShell from '@/components/common/ListStateShell.vue'
 import PaginationFooter from '@/components/common/PaginationFooter.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
@@ -141,6 +158,32 @@ const load = async () => {
     await execute(props.slug, { page: page.value, size: size.value, ...(query.value ? { q: query.value } : {}) })
 }
 
+// --- Add: all of the names or, when one is unknown, none: the names stay in the box to be corrected ---
+const MAX_INVITES = 100
+const inviteText = ref('')
+const inviteError = ref('')
+const inviting = ref(false)
+const inviteNames = computed(() => [...new Set(inviteText.value.split(/[\s,;]+/).filter(Boolean))])
+const invite = async () => {
+    const names = inviteNames.value
+    if (!props.slug || inviting.value || names.length === 0) return
+    inviteError.value = names.length > MAX_INVITES ? `Add up to ${MAX_INVITES} users at a time; there are ${names.length} here.` : ''
+    if (inviteError.value) return
+    inviting.value = true
+    try {
+        const { added, alreadyIn } = (await contestService.invite(props.slug, names)).data.data
+        inviteText.value = ''
+        successToast(added === 1 ? '1 participant added' : `${added} participants added`, alreadyIn > 0 ? { description: `${alreadyIn} already in` } : {})
+        page.value = 0
+        emit('changed')
+        void load()
+    } catch (err) {
+        inviteError.value = getErrorMessage(err, "Couldn't add them. Try again.")
+    } finally {
+        inviting.value = false
+    }
+}
+
 // Opening starts from the first page with an empty search, whichever contest it is for.
 watch(
     () => [props.open, props.slug] as const,
@@ -149,6 +192,8 @@ watch(
         page.value = 0
         search.value = ''
         query.value = ''
+        inviteText.value = ''
+        inviteError.value = ''
         void load()
     },
     { immediate: true },

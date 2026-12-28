@@ -60,7 +60,7 @@ const contestDetail = (summary) => ({
     ...summary,
     description: 'A small read-only demo contest using sample problem data.',
     problems: summary.phase === 'UPCOMING' ? [] : contestProblems(summary.problemCount),
-    myProgress: {}, serverTime: iso(now),
+    myProgress: {}, serverTime: iso(now), membersOnly: false, freezeAt: null, frozen: false,
 })
 
 const languages = [
@@ -136,10 +136,13 @@ const server = createServer(async (req, res) => {
             if (!contest) return notFound(res)
             const labels = contestProblems(contest.problemCount).map((p) => p.label)
             return json(res, 200, response({ labels, rows: [
-                { rank: 1, user: { id: 'demo-u1', username: 'mika', name: 'Mika Sato' }, solved: Math.min(2, labels.length), penalty: 86, problems: { A: { solved: true, attempts: 1, minutes: 24 }, B: { solved: true, attempts: 2, minutes: 42 } } },
-                { rank: 2, user: { id: 'demo-u2', username: 'ren', name: 'Ren Ito' }, solved: 1, penalty: 51, problems: { A: { solved: true, attempts: 1, minutes: 51 } } },
-                { rank: 3, user: { id: 'demo-u3', username: 'yui', name: 'Yui Tanaka' }, solved: 0, penalty: 0, problems: { A: { solved: false, attempts: 2, minutes: null } } },
-            ] }))
+                { rank: 1, user: { id: 'demo-u1', username: 'mika', name: 'Mika Sato' }, solved: Math.min(2, labels.length), penalty: 86, problems: { A: { solved: true, attempts: 1, minutes: 24, pending: 0 }, B: { solved: true, attempts: 2, minutes: 42, pending: 0 } } },
+                { rank: 2, user: { id: 'demo-u2', username: 'ren', name: 'Ren Ito' }, solved: 1, penalty: 51, problems: { A: { solved: true, attempts: 1, minutes: 51, pending: 0 } } },
+                { rank: 3, user: { id: 'demo-u3', username: 'yui', name: 'Yui Tanaka' }, solved: 0, penalty: 0, problems: { A: { solved: false, attempts: 2, minutes: null, pending: 0 } } },
+            ], frozen: false }))
+        }
+        if (path.startsWith('/contests/') && path.endsWith('/messages')) {
+            return json(res, 200, response({ announcements: [{ id: 'demo-a1', body: 'Welcome to the demo contest.', createdAt: iso(now) }], questions: [], canAsk: false }))
         }
         if (path.startsWith('/contests/')) {
             const parts = path.split('/').filter(Boolean)
