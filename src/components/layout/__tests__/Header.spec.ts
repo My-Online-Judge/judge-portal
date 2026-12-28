@@ -60,7 +60,9 @@ describe('Header nav', () => {
         const items = w.findAll('[role="menuitem"]')
         expect(items[0]!.text()).toBe('Profile')
         expect(items[0]!.get('a').attributes('href')).toBe('/u/alice')
-        expect(items[1]!.text()).toBe('Change password')
+        expect(items[1]!.text()).toBe('My submissions')
+        expect(items[1]!.get('a').attributes('href')).toBe('/submissions')
+        expect(items[2]!.text()).toBe('Account settings')
         expect(items.at(-1)!.text()).toBe('Log out')
     })
 

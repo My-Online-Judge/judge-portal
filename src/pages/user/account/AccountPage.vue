@@ -1,8 +1,14 @@
 <template>
     <div class="flex flex-col gap-6">
-        <PageHeader title="Change password" description="You will be signed out and need to log in again." />
+        <PageHeader title="Account settings" description="Your display name and password." />
 
-        <form class="flex w-full max-w-md flex-col gap-5 manga-panel rounded-xl border border-border bg-card p-5 sm:p-6" @submit.prevent="handleSubmit">
+        <DisplayNameForm />
+
+        <form class="flex w-full max-w-md flex-col gap-5 manga-panel rounded-xl border border-border bg-card p-5 sm:p-6" aria-labelledby="change-password-title" @submit.prevent="handleSubmit">
+            <div>
+                <h2 id="change-password-title" class="text-base font-semibold">Change password</h2>
+                <p class="mt-1 text-sm text-muted-foreground">You will be signed out and need to log in again.</p>
+            </div>
             <div class="flex flex-col gap-2">
                 <Label for="current-password">Current password</Label>
                 <Input id="current-password" v-model="currentPassword" type="password"
@@ -34,10 +40,12 @@ import { useRouter } from 'vue-router'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
+import DisplayNameForm from '@/components/auth/DisplayNameForm.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import userService from '@/services/userService'
 import { useAuthStore } from '@/stores/auth'
 import { ROUTE_PATH } from '@/constants/routePath'
+import { useLoginPrompt } from '@/composables/useLoginPrompt'
 import { getErrorMessage } from '@/lib/errorMessage'
 
 const router = useRouter()
@@ -66,6 +74,7 @@ const handleSubmit = async () => {
     }
     // The server already cleared the cookies; just drop local state.
     await authStore.logout({ notifyServer: false })
-    await router.push({ path: ROUTE_PATH.ADMIN_LOGIN, query: { redirect: ROUTE_PATH.PROBLEM } })
+    await router.push(ROUTE_PATH.PROBLEM)
+    useLoginPrompt().request()
 }
 </script>

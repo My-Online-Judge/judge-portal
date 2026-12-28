@@ -9,7 +9,8 @@ const h = vi.hoisted(() => ({ change: vi.fn(), push: vi.fn(), logout: vi.fn() })
 vi.mock('@/services/userService', () => ({ default: { changeOwnPassword: h.change } }))
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: h.push }) }))
 
-import ChangePasswordPage from '../ChangePasswordPage.vue'
+import AccountPage from '../AccountPage.vue'
+import { useLoginPrompt } from '@/composables/useLoginPrompt'
 import { useAuthStore } from '@/stores/auth'
 import { ROUTE_PATH } from '@/constants/routePath'
 
@@ -29,10 +30,10 @@ function mountPage() {
     setActivePinia(createPinia())
     const auth = useAuthStore()
     auth.logout = h.logout as never
-    return mount(ChangePasswordPage)
+    return mount(AccountPage)
 }
 
-describe('ChangePasswordPage', () => {
+describe('AccountPage', () => {
     beforeEach(() => {
         vi.clearAllMocks()
         h.change.mockResolvedValue(undefined)
@@ -42,24 +43,25 @@ describe('ChangePasswordPage', () => {
     it('submits current and new password', async () => {
         const w = mountPage()
         await fill(w, 'oldpass1', 'newpass12', 'newpass12')
-        await w.get('form').trigger('submit')
+        await w.get('form[aria-labelledby=change-password-title]').trigger('submit')
         await flushPromises()
         expect(h.change).toHaveBeenCalledWith('oldpass1', 'newpass12')
     })
 
-    it('after success, logs out and routes to ADMIN_LOGIN', async () => {
+    it('after success, logs out and opens the login dialog on the problems page', async () => {
         const w = mountPage()
         await fill(w, 'oldpass1', 'newpass12', 'newpass12')
-        await w.get('form').trigger('submit')
+        await w.get('form[aria-labelledby=change-password-title]').trigger('submit')
         await flushPromises()
         expect(h.logout).toHaveBeenCalledWith({ notifyServer: false })
-        expect(h.push).toHaveBeenCalledWith({ path: ROUTE_PATH.ADMIN_LOGIN, query: { redirect: ROUTE_PATH.PROBLEM } })
+        expect(h.push).toHaveBeenCalledWith(ROUTE_PATH.PROBLEM)
+        expect(useLoginPrompt().open.value).toBe(true)
     })
 
     it('confirm mismatch shows an error and does not call the service', async () => {
         const w = mountPage()
         await fill(w, 'oldpass1', 'newpass12', 'different1')
-        await w.get('form').trigger('submit')
+        await w.get('form[aria-labelledby=change-password-title]').trigger('submit')
         await flushPromises()
         expect(h.change).not.toHaveBeenCalled()
         expect(w.text()).toContain('do not match')
@@ -69,7 +71,7 @@ describe('ChangePasswordPage', () => {
         h.change.mockRejectedValueOnce(apiError(401, 'Current password is incorrect'))
         const w = mountPage()
         await fill(w, 'wrong', 'newpass12', 'newpass12')
-        await w.get('form').trigger('submit')
+        await w.get('form[aria-labelledby=change-password-title]').trigger('submit')
         await flushPromises()
         expect(w.text()).toContain('Current password is incorrect')
         expect(h.logout).not.toHaveBeenCalled()

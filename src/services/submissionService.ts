@@ -48,6 +48,10 @@ class SubmissionService {
         return axiosClient.post(API_ROUTES.PROBLEMS.REJUDGE(slug), null, { params: status === undefined ? undefined : { status } })
     }
 
+    getSubmissionsByUser(signal: AbortSignal, userId: string, page = 0, size = 10): Promise<AxiosResponse<ApiResponse<Submission[]>>> {
+        return axiosClient.get(API_ROUTES.SUBMISSIONS.BY_USER(userId), { params: { page, size }, signal })
+    }
+
     getSubmissionsByUserAndProblem(
         signal: AbortSignal,
         userId: string | number,

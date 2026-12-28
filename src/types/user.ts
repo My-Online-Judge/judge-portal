@@ -42,6 +42,13 @@ export interface CreateUserPayload {
     roleIds?: string[]
 }
 
+export interface ImportUserRow {
+    username: string
+    name: string
+    email: string
+    password: string
+}
+
 export interface UpdateUserPayload {
     name?: string
     email?: string
