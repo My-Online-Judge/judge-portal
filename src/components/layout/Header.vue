@@ -44,6 +44,12 @@
                                     Profile
                                 </RouterLink>
                             </DropdownMenuItem>
+                            <DropdownMenuItem as-child>
+                                <RouterLink :to="ROUTE_PATH.MY_SUBMISSIONS">
+                                    <History class="size-4" />
+                                    My submissions
+                                </RouterLink>
+                            </DropdownMenuItem>
                             <DropdownMenuItem @click="router.push(ROUTE_PATH.ACCOUNT_PASSWORD)">
                                 <KeyRound class="size-4" />
                                 Change password
@@ -69,7 +75,7 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button'
 import { computed, onMounted } from 'vue'
-import { ListChecks, ShieldCheck, KeyRound, LogOut, Trophy, UserRound, Terminal, LogIn } from 'lucide-vue-next'
+import { History, ListChecks, ShieldCheck, KeyRound, LogOut, Trophy, UserRound, Terminal, LogIn } from 'lucide-vue-next'
 import LoginModal from '@/components/auth/LoginModal.vue'
 import { useLoginPrompt } from '@/composables/useLoginPrompt'
 import ThemeMenu from '@/components/layout/ThemeMenu.vue'

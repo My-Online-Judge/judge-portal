@@ -53,6 +53,17 @@ const router = createRouter({
       component: () => import('@/pages/user/profile/UserProfilePage.vue')
     },
     {
+      // No requiresAuth: like ContestProblem, the page asks for a sign-in itself.
+      path: ROUTE_PATH.MY_SUBMISSIONS,
+      name: 'MySubmissions',
+      component: () => import('@/pages/user/submission/MySubmissionsPage.vue')
+    },
+    {
+      path: ROUTE_PATH.HELP,
+      name: 'Help',
+      component: () => import('@/pages/user/help/HelpPage.vue')
+    },
+    {
       path: ROUTE_PATH.FORBIDDEN,
       name: 'Forbidden',
       component: () => import('@/pages/ForbiddenPage.vue')
@@ -84,7 +95,13 @@ const router = createRouter({
         { path: 'permissions', name: 'AdminPermissions', component: () => import('@/pages/admin/AdminPermissionsPage.vue'), meta: { permissions: ['permission:read'] } },
         { path: 'security', name: 'AdminSecurity', component: () => import('@/pages/admin/AdminSecurityPage.vue'), meta: { permissions: ['ban:read'] } },
         { path: 'users', name: 'AdminUsers', component: () => import('@/pages/admin/AdminUsersPage.vue'), meta: { permissions: ['user:read'] } },
+        { path: ':pathMatch(.*)*', name: 'AdminNotFound', component: () => import('@/pages/NotFoundPage.vue'), meta: { permissions: ADMIN_ANY } },
       ]
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'NotFound',
+      component: () => import('@/pages/NotFoundPage.vue')
     }
   ],
 })

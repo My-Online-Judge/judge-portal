@@ -2,7 +2,7 @@
     <div>
         <div v-if="!authStore.isAuthenticated" class="flex flex-col items-start gap-1 px-4 py-4 text-sm">
             <p class="font-medium text-foreground">Log in to see your submissions</p>
-            <p class="text-muted-foreground">Each attempt at this problem is listed here with its verdict.</p>
+            <p class="text-muted-foreground">{{ listHint }}</p>
             <Button size="sm" variant="secondary" class="mt-2" @click="isLoginOpen = true">Log in</Button>
         </div>
 
@@ -13,16 +13,21 @@
                 :has-data="!!response || displayRows.length > 0"
                 :empty="displayRows.length === 0"
                 empty-title="No submissions yet"
-                empty-hint="Each attempt at this problem is listed here with its verdict."
+                :empty-hint="listHint"
                 @retry="fetchSubmissions"
             >
+                <template v-if="!problemSlug" #empty-action>
+                    <Button as-child variant="outline">
+                        <RouterLink :to="ROUTE_PATH.PROBLEM">Go to problems</RouterLink>
+                    </Button>
+                </template>
                 <div class="overflow-x-auto">
                     <Table class="min-w-[560px]">
                         <TableHeader>
                             <TableRow class="border-border hover:bg-transparent">
                                 <TableHead v-for="head in heads" :key="head"
                                     class="h-9 text-xs font-medium text-muted-foreground first:pl-4 last:pr-4">{{ head }}</TableHead>
-                                <TableHead class="h-9 pr-4"><span class="sr-only">Actions</span></TableHead>
+                                <TableHead v-if="problemSlug" class="h-9 pr-4"><span class="sr-only">Actions</span></TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -45,6 +50,10 @@
                                         <span class="text-sm font-medium whitespace-nowrap text-[var(--vi)]">{{ verdictMeta(sub.status).name }}</span>
                                     </span>
                                 </TableCell>
+                                <TableCell v-if="!problemSlug" class="py-2">
+                                    <RouterLink :to="`${ROUTE_PATH.PROBLEM}/${sub.problemSlug}`"
+                                        class="rounded-sm font-mono text-sm whitespace-nowrap text-foreground hover:text-link hover:underline" @click.stop>{{ sub.problemSlug }}</RouterLink>
+                                </TableCell>
                                 <TableCell class="tabular py-2 text-xs">{{ testsOf(sub) }}</TableCell>
                                 <TableCell class="tabular py-2 text-xs">
                                     {{ sub.cpuTime != null ? `${sub.cpuTime} ms` : '-' }}
@@ -56,7 +65,7 @@
                                 <TableCell class="py-2 text-sm whitespace-nowrap text-muted-foreground" :title="formatDateTime(sub.createdAt)">
                                     {{ formatRelativeTime(sub.createdAt) }}
                                 </TableCell>
-                                <TableCell class="py-1.5 pr-4 text-right">
+                                <TableCell v-if="problemSlug" class="py-1.5 pr-4 text-right">
                                     <Button variant="outline" size="sm" class="h-8 px-2.5 text-xs" :disabled="loadingId === sub.id"
                                         :data-test="`load-${sub.id}`" @click.stop="loadCode(sub)">
                                         <Loader2 v-if="loadingId === sub.id" class="animate-spin motion-reduce:animate-none" />
@@ -80,6 +89,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 import { Button } from '@/components/ui/button'
 import {
     Table,
@@ -93,6 +103,7 @@ import LoginModal from '@/components/auth/LoginModal.vue'
 import PaginationFooter from '@/components/common/PaginationFooter.vue'
 import ListStateShell from '@/components/common/ListStateShell.vue'
 import SubmissionDetailDialog from './SubmissionDetailDialog.vue'
+import { ROUTE_PATH } from '@/constants/routePath'
 import { useAuthStore } from '@/stores/auth'
 import submissionService from '@/services/submissionService'
 import { useFetch } from '@/composables/useFetch'
@@ -107,7 +118,8 @@ import VerdictChip from '@/components/common/VerdictChip.vue'
 import { verdictMeta } from '@/lib/verdict'
 
 const props = defineProps<{
-    problemSlug: string
+    // Left out: the reader's submissions to every problem, with a Problem column and no "Load code".
+    problemSlug?: string
     pendingSubmission?: Submission | null
     // The submission shown in the Result tab, tinted in the list.
     highlightId?: string | null
@@ -133,16 +145,21 @@ const openDetail = (id: string) => {
 }
 const page = ref(0)
 const size = ref(10)
-const heads = ['Verdict', 'Tests', 'Time', 'Memory', 'Language', 'Submitted']
+const heads = computed(() => ['Verdict', ...(props.problemSlug ? [] : ['Problem']), 'Tests', 'Time', 'Memory', 'Language', 'Submitted'])
+const listHint = computed(() => `Each attempt${props.problemSlug ? ' at this problem' : ''} is listed here with its verdict.`)
 
 const {
     data: response,
     isLoading,
     error,
     execute,
-} = useFetch(submissionService.getSubmissionsByUserAndProblem, {
-    immediate: false,
-})
+} = useFetch(
+    (signal, userId: string, page: number, size: number) =>
+        props.problemSlug
+            ? submissionService.getSubmissionsByUserAndProblem(signal, userId, props.problemSlug, page, size)
+            : submissionService.getSubmissionsByUser(signal, userId, page, size),
+    { immediate: false },
+)
 
 const pagination = computed(() => response.value?.pagination)
 const { watch: watchVerdict, stop: stopVerdict, stopAll: stopAllVerdicts } = useSubmissionStream()
@@ -252,7 +269,7 @@ watch(
 
 const fetchSubmissions = () => {
     if (authStore.isAuthenticated && authStore.user) {
-        execute(authStore.user.id, props.problemSlug, page.value, size.value)
+        execute(authStore.user.id, page.value, size.value)
     }
 }
 

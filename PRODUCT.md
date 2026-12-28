@@ -9,7 +9,7 @@ web
 ## Users
 
 - **Owner (primary).** My OJ is a personal portfolio project. Its owner is the main user and plays every role in it: contestant, problem-setter and platform admin. Any wider audience is a small test audience at most; there is no production user base.
-- **Contestant role.** A signed-out visitor can browse problems and contests and read statements. Signing in with Google unlocks submitting code, joining contests and a profile page (solved problems, recent submissions). The job on the solve screen: read the statement, write a solution in the editor, submit, and watch the judge's answer arrive.
+- **Contestant role.** A signed-out visitor can browse problems and contests and read statements. Signing in with Google unlocks submitting code, joining contests and a profile page (solved problems, recent submissions) and their full submission history at `/submissions`. `/help` lists the languages, their compile commands and what each verdict means. The job on the solve screen: read the statement, write a solution in the editor, submit, and watch the judge's answer arrive.
 - **Problem-setter / admin role.** Signs in with a username and password at `/admin/login`. Manages content (problems, test cases, contests), infrastructure (judge servers) and access (users, roles, permissions, bans). Every admin page is gated by permission keys such as `problem:create`; only the pages the account may use are shown.
 
 ## Product Purpose

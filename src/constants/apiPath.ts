@@ -52,6 +52,7 @@ export const API_ROUTES = {
         REJUDGE: (id: string) => `/submissions/${id}/rejudge`,
         BY_USER_PROBLEM: (userId: string | number, problemSlug: string) =>
             `/submissions/user/${userId}/problem/${problemSlug}`,
+        BY_USER: (userId: string) => `/submissions/user/${userId}`,
     },
     JUDGE_SERVERS: {
         ROOT: '/judge-servers',

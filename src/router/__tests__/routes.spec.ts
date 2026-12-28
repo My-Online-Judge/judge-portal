@@ -48,4 +48,16 @@ describe('routes', () => {
     // Same lazy chunk as /problems/:slug.
     expect(String(problem?.components?.default)).toContain('ProblemDetailPage')
   })
+
+  it.each([
+    ['/nope', 'NotFound'], ['/administrator', 'NotFound'], ['/admin/nope/deeper', 'AdminNotFound'],
+    ['/admin/login', 'AdminLogin'], ['/admin/problems/new', 'AdminProblemCreate'], ['/submissions', 'MySubmissions'], ['/help', 'Help'],
+  ])('%s resolves to %s', (path, name) => {
+    expect(router.resolve(path).name).toBe(name)
+  })
+
+  it('theAdmin404IsGuardedAndMySubmissionsAsksForASignInItself', () => {
+    expect(router.resolve('/admin/nope').meta.permissions).toContain('user:read')
+    expect(router.resolve('/submissions').meta.requiresAuth).toBeUndefined()
+  })
 })

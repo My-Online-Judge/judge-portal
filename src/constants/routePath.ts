@@ -8,6 +8,8 @@ export const ROUTE_PATH = {
     CONTESTS: '/contests',
     CONTEST_DETAIL: '/contests/:slug',
     CONTEST_PROBLEM: '/contests/:contestSlug/problems/:label',
+    MY_SUBMISSIONS: '/submissions',
+    HELP: '/help',
     FORBIDDEN: '/403',
     ADMIN: '/admin',
     ADMIN_LOGIN: '/admin/login',
