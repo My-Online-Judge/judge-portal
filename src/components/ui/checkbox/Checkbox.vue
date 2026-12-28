@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useAttrs, watchPostEffect, type HTMLAttributes } from 'vue'
 import { useVModel } from '@vueuse/core'
-import type { CheckboxRootProps } from 'reka-ui'
+import { useForwardProps, type CheckboxRootProps } from 'reka-ui'
 import NativeCheckbox from './NativeCheckbox.vue'
 import { loadSakuga } from '@/lib/sakugaLoader'
 defineOptions({ inheritAttrs: false })
@@ -9,6 +9,8 @@ const props = defineProps<CheckboxRootProps & { class?: HTMLAttributes['class'] 
 const emit = defineEmits<{ 'update:modelValue': [value: boolean | 'indeterminate'] }>()
 const value = useVModel(props, 'modelValue', emit, { passive: true, defaultValue: props.defaultValue ?? false })
 const attrs = useAttrs()
+// Vue casts absent boolean props to false; forwarding `trueValue: false` would invert the native control.
+const forwarded = useForwardProps(props)
 const ready = ref(false)
 const host = ref<SakugaCheckboxElement>()
 let disposed = false
@@ -53,5 +55,5 @@ onBeforeUnmount(() => { disposed = true; fieldsetObserver?.disconnect() })
     :data-state="value === 'indeterminate' ? 'indeterminate' : value ? 'checked' : 'unchecked'"
     :data-indeterminate="value === 'indeterminate' || undefined"
     @click="activateFromLabel" @change="value = host?.checked ?? false" />
-  <NativeCheckbox v-else v-bind="{ ...props, ...$attrs }" v-model="value"><template #default="slotProps"><slot v-bind="slotProps" /></template></NativeCheckbox>
+  <NativeCheckbox v-else v-bind="{ ...forwarded, ...$attrs }" v-model="value"><template #default="slotProps"><slot v-bind="slotProps" /></template></NativeCheckbox>
 </template>
