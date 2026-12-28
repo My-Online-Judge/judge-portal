@@ -17,6 +17,8 @@ const RESOURCE_LABELS: Record<string, string> = {
     role: 'Roles',
     permission: 'Permissions',
     user: 'Users',
+    language: 'Languages',
+    audit: 'Audit log',
 }
 
 // Capitalize the first letter, the fallback label for an unknown prefix.

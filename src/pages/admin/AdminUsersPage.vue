@@ -2,6 +2,10 @@
     <div class="flex flex-col gap-6">
         <PageHeader title="Users" description="Accounts, roles and access. Disabled users can't sign in.">
             <template v-if="canCreate" #actions>
+                <Button variant="secondary" @click="importOpen = true">
+                    <Upload class="size-4" />
+                    Import users
+                </Button>
                 <Button @click="openCreate">
                     <UserPlus class="size-4" />
                     New user
@@ -134,6 +138,8 @@
                 <PaginationFooter :pagination="pagination ?? undefined" @change-page="onPageChange" @update:size="onSizeChange" />
             </div>
         </div>
+
+        <UserImportDialog v-if="canCreate" v-model:open="importOpen" @imported="reloadFirstPage" />
 
         <!-- Create user dialog -->
         <Dialog v-model:open="createOpen">
@@ -321,7 +327,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import {
     Search, X, Lock, UserPlus, UserX,
-    Pencil, Shield, KeyRound, CheckCircle2, Trash2, Loader2,
+    Pencil, Shield, KeyRound, CheckCircle2, Trash2, Loader2, Upload,
 } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -335,6 +341,7 @@ import PageHeader from '@/components/common/PageHeader.vue'
 import ListStateShell from '@/components/common/ListStateShell.vue'
 import PaginationFooter from '@/components/common/PaginationFooter.vue'
 import RowActionsMenu from '@/components/common/RowActionsMenu.vue'
+import UserImportDialog from '@/components/admin/UserImportDialog.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import type { RowAction } from '@/components/common/rowActions'
 import { isValidRange } from '@/lib/dateRange'
@@ -438,6 +445,7 @@ const initialsOf = (u: UserResponse) => {
 }
 
 // --- Create dialog ---
+const importOpen = ref(false)
 const createOpen = ref(false)
 const creating = ref(false)
 const createForm = reactive({ username: '', name: '', email: '', password: '', status: String(USER_STATUS.ACTIVE) })

@@ -64,9 +64,9 @@ const contestDetail = (summary) => ({
 })
 
 const languages = [
-    { ...base('lang-cpp'), name: 'C++ 17', identifier: 'cpp17', extension: 'cpp', compileCommand: 'g++', runCommand: './main', seccompRule: '', srcName: 'main.cpp', exeName: 'main', compileMaxMemory: 1024, maxMemory: 256, editorFormat: 'cpp', isDisabled: false },
-    { ...base('lang-python'), name: 'Python 3', identifier: 'python3', extension: 'py', compileCommand: '', runCommand: 'python3 main.py', seccompRule: '', srcName: 'main.py', exeName: '', compileMaxMemory: 512, maxMemory: 256, editorFormat: 'python', isDisabled: false },
-    { ...base('lang-java'), name: 'Java 21', identifier: 'java21', extension: 'java', compileCommand: 'javac Main.java', runCommand: 'java Main', seccompRule: '', srcName: 'Main.java', exeName: 'Main', compileMaxMemory: 1024, maxMemory: 512, editorFormat: 'java', isDisabled: false },
+    { ...base('lang-cpp'), name: 'C++ 17', identifier: 'cpp17', extension: 'cpp', compileCommand: 'g++', runCommand: './main', seccompRule: '', srcName: 'main.cpp', exeName: 'main', compileMaxMemory: 1024, maxMemory: 256, editorFormat: 'cpp', disabled: false },
+    { ...base('lang-python'), name: 'Python 3', identifier: 'python3', extension: 'py', compileCommand: '', runCommand: 'python3 main.py', seccompRule: '', srcName: 'main.py', exeName: '', compileMaxMemory: 512, maxMemory: 256, editorFormat: 'python', disabled: false },
+    { ...base('lang-java'), name: 'Java 21', identifier: 'java21', extension: 'java', compileCommand: 'javac Main.java', runCommand: 'java Main', seccompRule: '', srcName: 'Main.java', exeName: 'Main', compileMaxMemory: 1024, maxMemory: 512, editorFormat: 'java', disabled: false },
 ]
 
 const response = (data, pagination) => ({ status: 200, message: 'OK', data, ...(pagination ? { pagination } : {}), timestamp: iso(Date.now()) })

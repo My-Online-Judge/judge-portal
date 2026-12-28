@@ -1,10 +1,8 @@
+import { ADMIN_ANY, CONTEST_ANY } from '@/constants/adminPermissions'
 import { ROUTE_PATH } from '@/constants/routePath'
 import { createRouter, createWebHistory } from 'vue-router'
 import { resolveAdminAccess } from '@/router/adminGuard'
 import { useAuthStore } from '@/stores/auth'
-
-const CONTEST_ANY = ['contest:create', 'contest:update', 'contest:delete']
-const ADMIN_ANY = ['problem:create', 'problem:update', 'problem:delete', 'submission:read_any', ...CONTEST_ANY, 'judgeserver:read', 'role:read', 'user:read']
 
 // Every page is a lazy chunk; vite.config.ts groups the admin pages into one "admin" chunk.
 const router = createRouter({
@@ -69,10 +67,15 @@ const router = createRouter({
       component: () => import('@/pages/ForbiddenPage.vue')
     },
     {
-      path: ROUTE_PATH.ACCOUNT_PASSWORD,
-      name: 'ChangePassword',
-      component: () => import('@/pages/user/account/ChangePasswordPage.vue'),
+      path: ROUTE_PATH.ACCOUNT,
+      name: 'Account',
+      component: () => import('@/pages/user/account/AccountPage.vue'),
       meta: { requiresAuth: true }
+    },
+    {
+      path: ROUTE_PATH.RESET_PASSWORD,
+      name: 'ResetPassword',
+      component: () => import('@/pages/user/account/ResetPasswordPage.vue')
     },
     {
       path: ROUTE_PATH.ADMIN_LOGIN,
@@ -91,9 +94,11 @@ const router = createRouter({
         { path: 'submissions', name: 'AdminSubmissions', component: () => import('@/pages/admin/AdminSubmissionsPage.vue'), meta: { permissions: ['submission:read_any'] } },
         { path: 'submissions/:id', name: 'AdminSubmissionDetail', component: () => import('@/pages/admin/AdminSubmissionDetailPage.vue'), meta: { permissions: ['submission:read_any'] } },
         { path: 'judge-servers', name: 'AdminJudgeServers', component: () => import('@/pages/admin/AdminJudgeServersPage.vue'), meta: { permissions: ['judgeserver:read'] } },
+        { path: 'languages', name: 'AdminLanguages', component: () => import('@/pages/admin/AdminLanguagesPage.vue'), meta: { permissions: ['language:update'] } },
         { path: 'roles', name: 'AdminRoles', component: () => import('@/pages/admin/AdminRolesPage.vue'), meta: { permissions: ['role:read'] } },
         { path: 'permissions', name: 'AdminPermissions', component: () => import('@/pages/admin/AdminPermissionsPage.vue'), meta: { permissions: ['permission:read'] } },
         { path: 'security', name: 'AdminSecurity', component: () => import('@/pages/admin/AdminSecurityPage.vue'), meta: { permissions: ['ban:read'] } },
+        { path: 'audit', name: 'AdminAudit', component: () => import('@/pages/admin/AdminAuditPage.vue'), meta: { permissions: ['audit:read'] } },
         { path: 'users', name: 'AdminUsers', component: () => import('@/pages/admin/AdminUsersPage.vue'), meta: { permissions: ['user:read'] } },
         { path: ':pathMatch(.*)*', name: 'AdminNotFound', component: () => import('@/pages/NotFoundPage.vue'), meta: { permissions: ADMIN_ANY } },
       ]

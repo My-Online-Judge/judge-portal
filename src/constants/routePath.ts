@@ -13,7 +13,8 @@ export const ROUTE_PATH = {
     FORBIDDEN: '/403',
     ADMIN: '/admin',
     ADMIN_LOGIN: '/admin/login',
-    ACCOUNT_PASSWORD: '/account/password',
+    ACCOUNT: '/account',
+    RESET_PASSWORD: '/reset-password',
     ADMIN_PROBLEMS: '/admin/problems',
     ADMIN_SUBMISSIONS: '/admin/submissions',
     ADMIN_SUBMISSION_DETAIL: '/admin/submissions/:id',
@@ -23,4 +24,6 @@ export const ROUTE_PATH = {
     ADMIN_PERMISSIONS: '/admin/permissions',
     ADMIN_USERS: '/admin/users',
     ADMIN_SECURITY: '/admin/security',
+    ADMIN_LANGUAGES: '/admin/languages',
+    ADMIN_AUDIT: '/admin/audit',
 }

@@ -189,6 +189,7 @@ import { useMediaQuery } from '@vueuse/core'
 import {
     ArrowLeft,
     ChevronRight,
+    Code,
     FileCode,
     KeyRound,
     LayoutDashboard,
@@ -197,6 +198,7 @@ import {
     Menu,
     PanelLeftClose,
     PanelLeftOpen,
+    ScrollText,
     Server,
     ShieldAlert,
     ShieldCheck,
@@ -295,6 +297,7 @@ const navGroups = computed(() => {
             label: 'Infrastructure',
             items: [
                 { label: 'Judge servers', to: ROUTE_PATH.ADMIN_JUDGE_SERVERS, icon: Server, show: can('judgeserver:read') },
+                { label: 'Languages', to: ROUTE_PATH.ADMIN_LANGUAGES, icon: Code, show: can('language:update') },
             ],
         },
         {
@@ -304,6 +307,7 @@ const navGroups = computed(() => {
                 { label: 'Permissions', to: ROUTE_PATH.ADMIN_PERMISSIONS, icon: KeyRound, show: can('permission:read') },
                 { label: 'Users', to: ROUTE_PATH.ADMIN_USERS, icon: Users, show: can('user:read') },
                 { label: 'Security', to: ROUTE_PATH.ADMIN_SECURITY, icon: ShieldAlert, show: can('ban:read') },
+                { label: 'Audit log', to: ROUTE_PATH.ADMIN_AUDIT, icon: ScrollText, show: can('audit:read') },
             ],
         },
     ]
@@ -348,6 +352,10 @@ const crumbs = computed<Crumb[]>(() => {
             return [adminCrumb, { label: 'Users' }]
         case 'AdminSecurity':
             return [adminCrumb, { label: 'Security' }]
+        case 'AdminLanguages':
+            return [adminCrumb, { label: 'Languages' }]
+        case 'AdminAudit':
+            return [adminCrumb, { label: 'Audit log' }]
         default:
             return [adminCrumb]
     }

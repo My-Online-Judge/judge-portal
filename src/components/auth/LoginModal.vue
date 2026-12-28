@@ -30,6 +30,11 @@
                     New here? <b class="font-semibold text-foreground">Continue with Google</b> creates your account.
                 </p>
             </div>
+
+            <div class="flex flex-col gap-4 border-t border-border pt-5">
+                <p class="text-sm font-medium text-foreground">Or use the username and password an admin gave you</p>
+                <PasswordSignInForm variant="secondary" @signed-in="$emit('update:open', false)" @leave="$emit('update:open', false)" />
+            </div>
         </DialogContent>
     </Dialog>
 </template>
@@ -38,6 +43,7 @@
 import { ref } from 'vue'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import PasswordSignInForm from '@/components/auth/PasswordSignInForm.vue'
 import GoogleMark from '@/components/auth/GoogleMark.vue'
 import { CircleAlert, Loader2 } from 'lucide-vue-next'
 import authService from '@/services/authService'

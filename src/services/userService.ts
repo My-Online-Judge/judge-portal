@@ -1,9 +1,12 @@
 import axiosClient, { API_BASE_URL } from '@/api/axiosClient'
 import type { AxiosResponse } from 'axios'
 import type { ApiResponse } from '@/types/common'
-import type { UserResponse, UserListParams, CreateUserPayload, UpdateUserPayload } from '@/types/user'
+import type { UserResponse, UserListParams, CreateUserPayload, ImportUserRow, UpdateUserPayload } from '@/types/user'
 import type { PublicProfile } from '@/types/profile'
 import { API_ROUTES } from '@/constants/apiPath'
+
+// 100 password hashes take the server about 10 s, the client's default timeout.
+const IMPORT_TIMEOUT_MS = 60_000
 
 class UserService {
     // Paged, filtered user list. Signal is first for simple useFetch usage.
@@ -28,6 +31,16 @@ class UserService {
     // Create a local account (username + password). Returns the created user.
     create(payload: CreateUserPayload): Promise<AxiosResponse<ApiResponse<UserResponse>>> {
         return axiosClient.post<ApiResponse<UserResponse>>(API_ROUTES.USERS.ROOT, payload)
+    }
+
+    // Creates every row or none. A 400 names the wrong rows in `errors`, keyed by row number from 1.
+    importUsers(users: ImportUserRow[]): Promise<AxiosResponse<ApiResponse<number>>> {
+        return axiosClient.post<ApiResponse<number>>(API_ROUTES.USERS.IMPORT, { users }, { timeout: IMPORT_TIMEOUT_MS })
+    }
+
+    // The signed-in user's own display name.
+    updateOwnName(name: string): Promise<AxiosResponse<ApiResponse<UserResponse>>> {
+        return axiosClient.put<ApiResponse<UserResponse>>(API_ROUTES.USERS.ME, { name })
     }
 
     // Update profile (name/email/status). username is immutable.

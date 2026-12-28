@@ -62,7 +62,7 @@ describe('Header nav', () => {
         expect(items[0]!.get('a').attributes('href')).toBe('/u/alice')
         expect(items[1]!.text()).toBe('My submissions')
         expect(items[1]!.get('a').attributes('href')).toBe('/submissions')
-        expect(items[2]!.text()).toBe('Change password')
+        expect(items[2]!.text()).toBe('Account settings')
         expect(items.at(-1)!.text()).toBe('Log out')
     })
 

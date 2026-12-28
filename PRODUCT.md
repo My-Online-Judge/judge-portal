@@ -9,8 +9,8 @@ web
 ## Users
 
 - **Owner (primary).** My OJ is a personal portfolio project. Its owner is the main user and plays every role in it: contestant, problem-setter and platform admin. Any wider audience is a small test audience at most; there is no production user base.
-- **Contestant role.** A signed-out visitor can browse problems and contests and read statements. Signing in with Google unlocks submitting code, joining contests and a profile page (solved problems, recent submissions) and their full submission history at `/submissions`. `/help` lists the languages, their compile commands and what each verdict means. The job on the solve screen: read the statement, write a solution in the editor, submit, and watch the judge's answer arrive.
-- **Problem-setter / admin role.** Signs in with a username and password at `/admin/login`. Manages content (problems, test cases, contests), infrastructure (judge servers) and access (users, roles, permissions, bans). Every admin page is gated by permission keys such as `problem:create`; only the pages the account may use are shown.
+- **Contestant role.** A signed-out visitor can browse problems and contests and read statements. Signing in, with Google or with a username and password an admin gave out, unlocks submitting code, joining contests and a profile page (solved problems, recent submissions) and their full submission history at `/submissions`. `/help` lists the languages, their compile commands and what each verdict means. The job on the solve screen: read the statement, write a solution in the editor, submit, and watch the judge's answer arrive.
+- **Problem-setter / admin role.** Signs in with a username and password at `/admin/login`. Imports accounts from a CSV file, turns languages on and off, and reads the audit log. Manages content (problems, test cases, contests), infrastructure (judge servers) and access (users, roles, permissions, bans). Every admin page is gated by permission keys such as `problem:create`; only the pages the account may use are shown.
 
 ## Product Purpose
 
@@ -31,7 +31,8 @@ An online judge for competitive programming: submit code, run it against test ca
 
 ## Capabilities and Constraints
 
-- Two sign-in paths and they stay separate: Google for contestants, username and password for the admin console. There is no self-service email registration.
+- Contestants log in through the header dialog: Google first, username and password under it (accounts an admin created or imported). The admin console keeps its own page, `/admin/login`. There is no self-service email registration.
+- A forgotten password is reset by an emailed link at `/reset-password`; the page never says whether an address has an account. `/account` holds the display name and the password.
 - Admin routes are permission-gated per page; the sidebar and row actions show only what the account may do.
 - Content language is unconstrained: problem titles and statements in the data are English and Vietnamese. The interface copy is English only.
 - Terminology to keep: problem, slug, submission, verdict, contest, judge server, role, permission, ban. Admin copy names what the admin controls, never internals.

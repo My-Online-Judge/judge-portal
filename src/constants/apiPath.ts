@@ -5,11 +5,14 @@ export const API_ROUTES = {
         GOOGLE_URL: '/auth/outbound/google',
         ME: '/auth/me',
         LOGOUT: '/auth/logout',
+        PASSWORD_RESET: '/auth/password-reset',
+        PASSWORD_RESET_CONFIRM: '/auth/password-reset/confirm',
     },
     USERS: {
         ROOT: '/users',
         ME: '/users/me',
         ME_PASSWORD: '/users/me/password',
+        IMPORT: '/users/import',
         PROFILE: (id: number | string) => `/users/${id}`,
         PUBLIC: (username: string) => `/users/public/${encodeURIComponent(username)}`,
         PUBLIC_BY_IDS: '/users/public',
@@ -43,6 +46,8 @@ export const API_ROUTES = {
     },
     LANGUAGES: {
         ROOT: '/languages',
+        ALL: '/languages/all',
+        DETAIL: (id: string) => `/languages/${id}`,
     },
     SUBMISSIONS: {
         ROOT: '/submissions',
@@ -71,6 +76,9 @@ export const API_ROUTES = {
         BAN: (id: string) => `/security/bans/${id}`,
         CONTACTS: '/security/contacts',
         CONTACT_HANDLED: (id: string) => `/security/contacts/${id}/handled`,
+    },
+    AUDIT: {
+        LIST: (service: string) => `/audit/${service}`,
     },
     CONTACT: {
         ROOT: '/contact',

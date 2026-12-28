@@ -13,5 +13,14 @@ export interface Language extends BaseModel {
     compileMaxMemory: number
     maxMemory: number
     editorFormat: string
-    isDisabled: boolean
+    disabled: boolean
+}
+
+/** What an admin may change. The run command is fixed: it holds the sandbox rules. */
+export interface UpdateLanguagePayload {
+    disabled: boolean
+    /** Null for a language without a compile step. */
+    compileCommand: string | null
+    /** Bytes; -1 is no limit. Null for a language without a compile step. */
+    compileMaxMemory: number | null
 }

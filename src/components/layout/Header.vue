@@ -50,9 +50,9 @@
                                     My submissions
                                 </RouterLink>
                             </DropdownMenuItem>
-                            <DropdownMenuItem @click="router.push(ROUTE_PATH.ACCOUNT_PASSWORD)">
-                                <KeyRound class="size-4" />
-                                Change password
+                            <DropdownMenuItem @click="router.push(ROUTE_PATH.ACCOUNT)">
+                                <Settings class="size-4" />
+                                Account settings
                             </DropdownMenuItem>
                             <ThemeMenu />
                             <DropdownMenuItem @click="handleLogout">
@@ -75,13 +75,14 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button'
 import { computed, onMounted } from 'vue'
-import { History, ListChecks, ShieldCheck, KeyRound, LogOut, Trophy, UserRound, Terminal, LogIn } from 'lucide-vue-next'
+import { History, ListChecks, ShieldCheck, Settings, LogOut, Trophy, UserRound, Terminal, LogIn } from 'lucide-vue-next'
 import LoginModal from '@/components/auth/LoginModal.vue'
 import { useLoginPrompt } from '@/composables/useLoginPrompt'
 import ThemeMenu from '@/components/layout/ThemeMenu.vue'
 import MobileNav from '@/components/layout/MobileNav.vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { ADMIN_ANY } from '@/constants/adminPermissions'
 import { ROUTE_PATH } from '@/constants/routePath'
 import { profilePath } from '@/lib/publicName'
 import {
@@ -102,18 +103,6 @@ const loginPrompt = useLoginPrompt()
 const authStore = useAuthStore()
 const router = useRouter()
 
-const ADMIN_ANY = [
-    'problem:create',
-    'problem:update',
-    'problem:delete',
-    'submission:read_any',
-    'contest:create',
-    'contest:update',
-    'contest:delete',
-    'judgeserver:read',
-    'role:read',
-    'user:read',
-]
 const isAdmin = computed(() => ADMIN_ANY.some((p) => authStore.hasPermission(p)))
 
 // One array for the desktop nav and the mobile sheet.
