@@ -248,6 +248,19 @@ describe('actual upstream Sakuga controls', () => {
     expect(formValues.get(host)).toBe(null)
   })
 
+  it('puts the painted toggle back when the parent does not accept the change', async () => {
+    const asked = vi.fn()
+    wrapper = mount(defineComponent(() => () => h(Switch, { modelValue: false, 'aria-label': 'Sample', 'onUpdate:modelValue': asked })), { attachTo: document.body })
+    await flushPromises()
+    const button = document.querySelector('sakuga-toggle')!.shadowRoot!.querySelector('button')!
+    for (let i = 0; i < 2; i++) {
+      button.click()
+      await flushPromises()
+      expect(button.getAttribute('aria-checked')).toBe('false')
+    }
+    expect(asked.mock.calls).toEqual([[true], [true]])
+  })
+
   it('reports determinate progress through the real upstream progress element', async () => {
     wrapper = mount(Progress, { props: { modelValue: 25, max: 50 }, attrs: { 'aria-label': 'Importing' }, attachTo: document.body })
     await flushPromises()

@@ -1,7 +1,7 @@
 import axiosClient, { API_BASE_URL } from '@/api/axiosClient'
 import type { AxiosResponse } from 'axios'
 import type { ApiResponse } from '@/types/common'
-import type { LoginAttempt, AccessBan, AttemptListParams, CreateBanPayload } from '@/types/security'
+import type { LoginAttempt, AccessBan, AttemptListParams, ContactMessage, CreateBanPayload } from '@/types/security'
 import { API_ROUTES } from '@/constants/apiPath'
 
 class SecurityService {
@@ -23,6 +23,22 @@ class SecurityService {
 
     deleteBan(id: string): Promise<AxiosResponse<ApiResponse<void>>> {
         return axiosClient.delete<ApiResponse<void>>(API_ROUTES.SECURITY.BAN(id))
+    }
+
+    /** Write to the admins. Open to everyone, a banned visitor included. */
+    sendContact(payload: { message: string; replyTo: string }): Promise<AxiosResponse<ApiResponse<void>>> {
+        return axiosClient.post<ApiResponse<void>>(API_ROUTES.CONTACT.ROOT, payload)
+    }
+
+    listContacts(
+        signal?: AbortSignal,
+        params?: { page?: number; size?: number },
+    ): Promise<AxiosResponse<ApiResponse<ContactMessage[]>>> {
+        return axiosClient.get<ApiResponse<ContactMessage[]>>(API_ROUTES.SECURITY.CONTACTS, { params, signal })
+    }
+
+    markContactHandled(id: string): Promise<AxiosResponse<ApiResponse<void>>> {
+        return axiosClient.put<ApiResponse<void>>(API_ROUTES.SECURITY.CONTACT_HANDLED(id))
     }
 
     // Same delete for page unload: fetch with keepalive survives the tab closing (axios/XHR does not).

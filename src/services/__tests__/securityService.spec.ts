@@ -1,24 +1,35 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import securityService from '@/services/securityService'
 
-const { get, post, del } = vi.hoisted(() => ({
+const { get, post, put, del } = vi.hoisted(() => ({
     get: vi.fn(),
     post: vi.fn(),
+    put: vi.fn(),
     del: vi.fn(),
 }))
 
 vi.mock('@/api/axiosClient', () => ({
-    default: { get, post, delete: del },
+    default: { get, post, put, delete: del },
     API_BASE_URL: 'http://api.test/v1',
 }))
 
 beforeEach(() => {
     get.mockReset().mockResolvedValue({ data: {} })
     post.mockReset().mockResolvedValue({ data: {} })
+    put.mockReset().mockResolvedValue({ data: {} })
     del.mockReset().mockResolvedValue({ data: {} })
 })
 
 describe('securityService', () => {
+    it('sends, lists and settles contact messages', async () => {
+        await securityService.sendContact({ message: 'hi', replyTo: 'me@example.com' })
+        expect(post).toHaveBeenCalledWith('/contact', { message: 'hi', replyTo: 'me@example.com' })
+        await securityService.listContacts(undefined, { page: 0, size: 10 })
+        expect(get).toHaveBeenCalledWith('/security/contacts', { params: { page: 0, size: 10 }, signal: undefined })
+        await securityService.markContactHandled('c1')
+        expect(put).toHaveBeenCalledWith('/security/contacts/c1/handled')
+    })
+
     it('listAttempts passes params + signal', async () => {
         const ctrl = new AbortController()
         await securityService.listAttempts(ctrl.signal, { page: 1, ip: '1.2.3.4', success: false })

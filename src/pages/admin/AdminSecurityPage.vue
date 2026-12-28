@@ -1,6 +1,6 @@
 <template>
     <div class="flex flex-col gap-6">
-        <PageHeader title="Security" description="Sign-in attempts and the bans that block an IP address or a device.">
+        <PageHeader title="Security" description="Sign-in attempts, the bans that block an IP address or a device, and messages to the admins.">
             <template v-if="canCreate" #actions>
                 <Button @click="openBanDialog('IP', '')">
                     <Ban class="size-4" />
@@ -189,6 +189,63 @@
                     <PaginationFooter :pagination="bansPagination ?? undefined" @change-page="onBanPage" @update:size="onBanSize" />
                 </div>
             </TabsContent>
+
+            <!-- ============ Messages tab: text from anyone, so only ever interpolated, never v-html ============ -->
+            <TabsContent value="messages" class="min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card">
+                <ListStateShell
+                    :loading="contactsLoading"
+                    :error="contactsError ? 'The request failed. Check your connection and try again.' : null"
+                    :has-data="contactsData !== null"
+                    :empty="contacts.length === 0"
+                    empty-title="No messages yet"
+                    empty-hint="Messages sent with Contact an admin show up here."
+                    @retry="loadContacts"
+                >
+                    <div class="overflow-x-auto">
+                        <table class="dt min-w-[760px]">
+                            <thead>
+                                <tr>
+                                    <th class="pl-4">Sent</th>
+                                    <th>Message</th>
+                                    <th>Reply to</th>
+                                    <th>From</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="c in contacts" :key="c.id">
+                                    <td class="pl-4 font-mono text-xs whitespace-nowrap">{{ fmt(c.createdAt) }}</td>
+                                    <td class="max-w-[420px] min-w-[240px] py-2 text-sm break-words whitespace-pre-wrap">{{ c.message }}</td>
+                                    <td class="max-w-[200px] text-sm break-words">{{ c.replyTo }}</td>
+                                    <td class="font-mono text-xs">
+                                        <div v-if="c.username">{{ c.username }}</div>
+                                        <div class="text-muted-foreground">{{ c.ip ?? '-' }}</div>
+                                    </td>
+                                    <td>
+                                        <Badge v-if="c.handled" variant="success">
+                                            <Check aria-hidden="true" />
+                                            Handled
+                                        </Badge>
+                                        <Button
+                                            v-else-if="canDelete"
+                                            variant="secondary"
+                                            size="sm"
+                                            :disabled="settling === c.id"
+                                            @click="markHandled(c)"
+                                        >
+                                            Mark handled
+                                        </Button>
+                                        <Badge v-else variant="outline">Waiting</Badge>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </ListStateShell>
+                <div class="px-4">
+                    <PaginationFooter :pagination="contactsPagination ?? undefined" @change-page="onContactPage" @update:size="onContactSize" />
+                </div>
+            </TabsContent>
         </Tabs>
 
         <!-- Create-ban dialog -->
@@ -268,7 +325,7 @@ import { usePendingDeletes, isAlreadyGone } from '@/composables/usePendingDelete
 import { getErrorMessage } from '@/lib/errorMessage'
 import securityService from '@/services/securityService'
 import { useAuthStore } from '@/stores/auth'
-import type { AccessBan, BanType, CreateBanPayload, LoginAttempt } from '@/types/security'
+import type { AccessBan, BanType, ContactMessage, CreateBanPayload, LoginAttempt } from '@/types/security'
 
 const authStore = useAuthStore()
 const { triggerToast, undo, error: errorToast } = useToast()
@@ -279,8 +336,9 @@ const canDelete = computed(() => authStore.hasPermission('ban:delete'))
 const tabs = [
     { key: 'attempts', label: 'Login attempts' },
     { key: 'bans', label: 'Bans' },
+    { key: 'messages', label: 'Messages' },
 ] as const
-const tab = ref<'attempts' | 'bans'>('attempts')
+const tab = ref<'attempts' | 'bans' | 'messages'>('attempts')
 
 // --- Attempts tab ---
 const {
@@ -380,9 +438,46 @@ const banActions = (b: AccessBan): RowAction[] => [
     { label: 'Remove ban', icon: ShieldOff, onSelect: () => startUnban(b) },
 ]
 
+// --- Messages tab ---
+const {
+    data: contactsData,
+    isLoading: contactsLoading,
+    error: contactsError,
+    execute: executeContacts,
+} = useFetch(securityService.listContacts, { immediate: false })
+const contacts = computed<ContactMessage[]>(() => contactsData.value?.data ?? [])
+const contactsPagination = computed(() => contactsData.value?.pagination ?? null)
+const contactPage = ref(0)
+const contactSize = ref(10)
+const loadContacts = () => executeContacts({ page: contactPage.value, size: contactSize.value })
+const onContactPage = (p: number) => {
+    contactPage.value = p
+    loadContacts()
+}
+const onContactSize = (n: number) => {
+    contactSize.value = n
+    contactPage.value = 0
+    loadContacts()
+}
+
+const settling = ref<string | null>(null)
+async function markHandled(c: ContactMessage) {
+    if (settling.value) return
+    settling.value = c.id
+    try {
+        await securityService.markContactHandled(c.id)
+        await loadContacts()
+    } catch (err) {
+        errorToast("Couldn't mark the message as handled", { description: getErrorMessage(err, 'Try again.') })
+    } finally {
+        settling.value = null
+    }
+}
+
 onMounted(() => {
     loadAttempts()
     loadBans()
+    loadContacts()
 })
 
 // --- Ban dialog (shared by both tabs) ---
