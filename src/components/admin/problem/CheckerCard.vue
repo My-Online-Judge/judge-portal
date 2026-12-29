@@ -1,19 +1,19 @@
 <template>
-    <section class="min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card" aria-labelledby="checker-title">
+    <section class="relative min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card" aria-labelledby="checker-title">
         <div class="flex flex-wrap items-center gap-3 border-b border-border px-5 py-4">
             <h3 id="checker-title" class="text-sm font-semibold text-foreground">Checker</h3>
             <span class="text-xs text-muted-foreground" aria-live="polite">{{ status }}</span>
             <div class="ml-auto flex flex-wrap items-center gap-2">
-                <Button v-if="info?.spj" size="sm" variant="secondary" :disabled="busy" @click="openSource">
+                <Button v-if="info?.spj" type="button" size="sm" variant="secondary" :disabled="busy" @click="openSource">
                     <Eye class="size-4" />
                     View source
                 </Button>
-                <Button v-if="loaded" size="sm" variant="secondary" :disabled="busy" @click="fileInput?.click()">
+                <Button v-if="loaded" type="button" size="sm" variant="secondary" :disabled="busy" @click="fileInput?.click()">
                     <Loader2 v-if="uploading" class="size-4 animate-spin motion-reduce:animate-none" />
                     <Upload v-else class="size-4" />
                     {{ info?.spj ? 'Replace checker' : 'Upload checker' }}
                 </Button>
-                <Button v-if="info?.spj" size="sm" variant="secondary" :disabled="busy" @click="removeOpen = true">
+                <Button v-if="info?.spj" type="button" size="sm" variant="secondary" :disabled="busy" @click="removeOpen = true">
                     <Trash2 class="size-4" />
                     Remove…
                 </Button>
@@ -34,7 +34,7 @@
         </p>
         <div v-if="loadError" role="alert" class="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2.5 text-sm text-muted-foreground">
             The request failed. Check your connection and try again.
-            <Button size="sm" variant="secondary" @click="load">Retry</Button>
+            <Button type="button" size="sm" variant="secondary" @click="load">Retry</Button>
         </div>
 
         <div class="flex flex-col gap-2.5 px-4 py-3 text-sm text-muted-foreground">

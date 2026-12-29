@@ -55,28 +55,13 @@ describe('package import and export', () => {
     })
     afterEach(() => vi.doUnmock('@/api/axiosClient'))
 
-    it('importSendsFileAndOverride', async () => {
+    it('importSendsTheFile', async () => {
         const svc = await load()
         const file = zip()
-        await svc.importPackage(file, 'copy-1')
+        await svc.importPackage(file)
         const [url, body] = post.mock.calls[0] as [string, FormData, object]
         expect(url).toBe('/problems/import')
         expect(body.get('file')).toBe(file)
-        expect(body.get('slugOverride')).toBe('copy-1')
-    })
-
-    it('importPassesTheAbortSignal', async () => {
-        const svc = await load()
-        const controller = new AbortController()
-        await svc.importPackage(zip(), undefined, controller.signal)
-        expect(post.mock.calls[0]![2]).toMatchObject({ signal: controller.signal })
-    })
-
-    it('importOmitsABlankOverride', async () => {
-        const svc = await load()
-        await svc.importPackage(zip(), '  ')
-        await svc.importPackage(zip())
-        for (const call of post.mock.calls) expect((call[1] as FormData).has('slugOverride')).toBe(false)
     })
 
     it('exportIsADirectLinkToTheApi', async () => {

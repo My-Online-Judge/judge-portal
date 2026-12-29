@@ -13,11 +13,11 @@
             <h3 id="tc-title" class="text-sm font-semibold text-foreground">Test cases</h3>
             <span v-if="loaded && !loadError" class="text-xs text-muted-foreground tabular-nums">{{ summary }}</span>
             <div v-if="canManage" class="ml-auto flex flex-wrap items-center gap-2">
-                <Button size="sm" variant="secondary" :disabled="busy" @click="zipInput?.click()">
+                <Button type="button" size="sm" variant="secondary" :disabled="busy" @click="zipInput?.click()">
                     <Upload class="size-4" />
                     Upload .zip
                 </Button>
-                <Button size="sm" variant="secondary" :disabled="busy" @click="openAdd">
+                <Button type="button" size="sm" variant="secondary" :disabled="busy" @click="openAdd">
                     <Plus class="size-4" />
                     Add test case
                 </Button>

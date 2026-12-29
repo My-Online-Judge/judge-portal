@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, shallowMount, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, shallowMount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 
 const h = vi.hoisted(() => ({
@@ -21,9 +21,9 @@ vi.mock('@/api/refreshSession', async (importOriginal) => ({
     ensureFreshSession: h.ensureFreshSession,
 }))
 // The editors and cards are not under test, and their imports reach Tiptap and Monaco.
-vi.mock('@/components/admin/problem/ProblemFormFields.vue', () => ({ default: { template: '<div />' } }))
-vi.mock('@/components/admin/problem/CheckerCard.vue', () => ({ default: { template: '<div />' } }))
-vi.mock('@/components/admin/problem/TestCaseManager.vue', () => ({ default: { template: '<div />' } }))
+vi.mock('@/components/admin/problem/ProblemFormFields.vue', () => ({ default: { template: '<div><slot name="after-samples" /></div>' } }))
+vi.mock('@/components/admin/problem/CheckerCard.vue', () => ({ default: { template: '<div data-card="checker" />' } }))
+vi.mock('@/components/admin/problem/TestCaseManager.vue', () => ({ default: { props: { slug: String, canManage: Boolean }, template: '<div data-card="cases" :data-manage="canManage" />' } }))
 vi.mock('@/components/admin/editor/RichTextEditor.vue', () => ({ default: { template: '<div />' } }))
 
 import ProblemDetailPage from '@/pages/admin/problem/ProblemDetailPage.vue'
@@ -67,5 +67,15 @@ describe('admin ProblemDetailPage', () => {
         await flushPromises()
         expect(h.calls).toEqual(['fresh', 'problem'])
         expect(h.getProblemBySlug).toHaveBeenCalledWith(expect.any(AbortSignal), 'tong-tu-1-den-n')
+    })
+
+    it('keeps the test cases and the checker at hand while editing', async () => {
+        h.ensureFreshSession.mockResolvedValue(undefined)
+        wrapper = mount(ProblemDetailPage)
+        await flushPromises()
+        await wrapper.findAll('button').find((b) => b.text() === 'Edit')!.trigger('click')
+        expect(wrapper.find('form [data-card="cases"][data-manage="true"]').exists()).toBe(true)
+        expect(wrapper.find('form [data-card="checker"]').exists()).toBe(true)
+        expect(wrapper.text()).toContain("Cancel doesn't undo them")
     })
 })

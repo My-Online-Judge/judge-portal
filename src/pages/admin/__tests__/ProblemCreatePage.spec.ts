@@ -4,18 +4,18 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { AxiosError, type AxiosResponse } from 'axios'
 import JSZip from 'jszip'
 
-const h = vi.hoisted(() => ({ create: vi.fn(), bySlug: vi.fn(), push: vi.fn(), toast: vi.fn(), sent: [] as { dto: unknown; file: File }[] }))
+const h = vi.hoisted(() => ({ create: vi.fn(), importPackage: vi.fn(), bySlug: vi.fn(), push: vi.fn(), toast: vi.fn(), sent: [] as { dto: unknown; file: File }[] }))
 
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: h.push }), onBeforeRouteLeave: vi.fn() }))
-vi.mock('@/composables/useToast', () => ({ useToast: () => ({ triggerToast: h.toast }) }))
+vi.mock('@/composables/useToast', () => ({ useToast: () => ({ triggerToast: h.toast, success: h.toast }) }))
 vi.mock('@/services/problemService', () => ({
-    default: { create: h.create, getProblemBySlug: h.bySlug, getTags: () => Promise.resolve({ data: { data: [] } }) },
+    default: { create: h.create, getProblemBySlug: h.bySlug, importPackage: h.importPackage, getTags: () => Promise.resolve({ data: { data: [] } }) },
     buildProblemFormData: (dto: unknown, file: File) => {
         h.sent.push({ dto, file })
         return new FormData()
     },
 }))
-vi.mock('@/components/admin/problem/ImportPackageDialog.vue', () => ({ default: { template: '<div />' } }))
+vi.mock('@/api/refreshSession', () => ({ ensureFreshSession: vi.fn() }))
 // Tiptap needs a real layout: a plain box with the same contract stands in.
 vi.mock('@/components/admin/editor/RichTextEditor.vue', () => ({
     default: {
@@ -53,17 +53,40 @@ const pickZip = async (names: string[]) => {
     const zip = new JSZip()
     names.forEach((n) => zip.file(n, 'x'))
     const file = new File([await zip.generateAsync({ type: 'arraybuffer' })], 'cases.zip')
-    const input = w.get('input[type="file"]')
+    const input = w.get('input[aria-label="Choose a test-case .zip"]')
     Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
     await input.trigger('change')
     await vi.waitFor(() => expect(w.find('[data-testid="zip-summary"]').exists() || w.find('[role="alert"]').exists()).toBe(true))
     return file
 }
-const refused = (message: string) =>
-    new AxiosError('x', '400', undefined, undefined, { status: 400, data: { message } } as AxiosResponse)
+const failWith = (status?: number, message = '') =>
+    new AxiosError('x', 'E', undefined, undefined, status ? ({ status, data: { message } } as AxiosResponse) : undefined)
+
+const problemJson = {
+    title: 'Pairs', problemSlug: 'count-pairs', subject: 'Count', description: '<p>d</p>', timeLimit: 2000, memoryLimit: 128,
+    hardnessLevel: 2, inputDescription: '<p>i</p>', outputDescription: '<p>o</p>', sampleInput: '1', sampleOutput: '2',
+    hint: '<p>h</p>', status: 'INACTIVE', tags: ['hashing'],
+}
+const pickPackage = async (problem: object = problemJson, checker?: string) => {
+    const zip = new JSZip()
+    zip.file('problem.json', JSON.stringify({ schemaVersion: 1, problem, samples: ['1'] }))
+    if (checker) zip.file('spj.cpp', checker)
+    for (const n of ['1.in', '1.out', '2.in', '2.out']) zip.file(`testcases/${n}`, n)
+    const file = new File([await zip.generateAsync({ type: 'arraybuffer' })], 'pairs.zip')
+    const input = w.get('input[aria-label="Choose a problem package"]')
+    Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
+    await input.trigger('change')
+}
+const loaded = () => vi.waitFor(() => expect(h.toast).toHaveBeenCalledWith('Package loaded', expect.anything()))
+const sentPackage = async () => {
+    const zip = await JSZip.loadAsync(await (h.importPackage.mock.calls[0]![0] as File).arrayBuffer())
+    return { zip, json: JSON.parse(await zip.file('problem.json')!.async('string')) }
+}
 
 beforeEach(() => {
     h.create.mockReset().mockResolvedValue({})
+    h.importPackage.mockReset().mockResolvedValue({})
+    h.bySlug.mockReset().mockRejectedValue(failWith(404))
     h.sent.length = 0
     w = mount(ProblemCreatePage, { attachTo: document.body })
 })
@@ -131,7 +154,7 @@ describe('ProblemCreatePage', () => {
         await submitAndSend()
         expect(h.sent[0]!.file).toBe(file)
 
-        await button('Remove')!.trigger('click')
+        await w.get('[aria-label="Remove .zip"]').trigger('click')
         expect(value('#tc-in-0')).toBe('typed')
     })
 
@@ -141,21 +164,20 @@ describe('ProblemCreatePage', () => {
         expect(w.find('#tc-in-0').exists()).toBe(true)
     })
 
-    it('puts a taken slug on its field and keeps the form', async () => {
-        h.create.mockRejectedValue(refused('Problem slug already exists: tong-hai-so'))
+    it('puts a taken slug on its field before sending anything, and keeps the form', async () => {
         h.bySlug.mockResolvedValue({})
         await fillFields()
         await button('Copy from sample')!.trigger('click')
-        await submitAndSend()
+        await submit()
+        await vi.waitFor(() => expect(w.find('#pf-problemSlug-error').exists()).toBe(true))
         expect(w.get('#pf-problemSlug-error').text()).toContain('already exists')
         expect(document.activeElement?.id).toBe('pf-slug')
         expect(value('#pf-title')).toBe('Tổng hai số')
-        expect(h.push).not.toHaveBeenCalled()
+        expect(h.create).not.toHaveBeenCalled()
     })
 
     it('shows what the server said when it refuses something else', async () => {
-        h.create.mockRejectedValue(refused('Title must be at most 255 characters'))
-        h.bySlug.mockRejectedValue(new Error('404'))
+        h.create.mockRejectedValue(failWith(400, 'Title must be at most 255 characters'))
         await fillFields()
         await button('Copy from sample')!.trigger('click')
         await submitAndSend()
@@ -163,18 +185,106 @@ describe('ProblemCreatePage', () => {
         expect(w.find('#pf-problemSlug-error').exists()).toBe(false)
     })
 
-    it('keeps the form after a failed request, and sends one request for two clicks', async () => {
-        let fail!: (e: Error) => void
-        h.create.mockReturnValue(new Promise((_, reject) => { fail = reject }))
+    it('sends nothing when the server cannot be reached', async () => {
+        h.bySlug.mockRejectedValue(failWith())
+        await fillFields()
+        await button('Copy from sample')!.trigger('click')
+        await submit()
+        expect(h.toast).toHaveBeenCalledWith('Could not create the problem. Check your connection and try again.', 'error')
+        expect(h.create).not.toHaveBeenCalled()
+        expect(value('#pf-title')).toBe('Tổng hai số')
+    })
+
+    it.each([
+        ['did create the problem', () => Promise.resolve({}), 'Problem created'],
+        ['did not create it', () => Promise.reject(failWith(404)), 'Could not create the problem.'],
+        ['cannot be asked', () => Promise.reject(failWith()), 'The problem may have been created. Check the problems list before trying again.'],
+    ])('after a lost answer, tells when the server %s', async (_name, lookup, message) => {
+        h.bySlug.mockRejectedValueOnce(failWith(404)).mockImplementationOnce(lookup)
+        h.create.mockRejectedValue(failWith())
+        await fillFields()
+        await button('Copy from sample')!.trigger('click')
+        await submitAndSend()
+        expect(h.toast).toHaveBeenLastCalledWith(message, expect.any(String))
+    })
+
+    it('sends one request for two clicks', async () => {
+        h.create.mockReturnValue(new Promise(() => {}))
         await fillFields()
         await button('Copy from sample')!.trigger('click')
         await submit()
         await submitAndSend()
         expect(h.create).toHaveBeenCalledTimes(1)
-        fail(new Error('network'))
+    })
+
+    it('fills the form from a package and creates nothing', async () => {
+        await pickPackage()
+        await loaded()
+        expect(value('#pf-title')).toBe('Pairs')
+        expect(value('#pf-slug')).toBe('count-pairs')
+        expect(value('#pf-time')).toBe('2000')
+        expect(w.get('[data-testid="zip-summary"]').text()).toContain('2 test cases, 1 shown to solvers')
+        expect(w.get('details').attributes('open')).toBeDefined()
+        expect(h.importPackage).not.toHaveBeenCalled()
+        expect(h.create).not.toHaveBeenCalled()
+    })
+
+    it('creates the problem as edited, with the samples and checker of the package', async () => {
+        await pickPackage(problemJson, 'int main(){}')
+        await loaded()
+        await set('#pf-title', 'Pairs, renamed')
+        await submit()
+        await vi.waitFor(() => expect(h.importPackage).toHaveBeenCalled())
+        const { zip, json } = await sentPackage()
+        expect(json).toMatchObject({ schemaVersion: 1, samples: ['1'], problem: { title: 'Pairs, renamed', problemSlug: 'count-pairs', status: 0 } })
+        expect(await zip.file('spj.cpp')!.async('string')).toBe('int main(){}')
+        expect(await zip.file('testcases/2.out')!.async('string')).toBe('2.out')
+        expect(h.create).not.toHaveBeenCalled()
+    })
+
+    it('puts a slug the import refuses on its field', async () => {
+        h.importPackage.mockRejectedValue(failWith(409, 'taken'))
+        await pickPackage()
+        await loaded()
+        await submit()
+        await vi.waitFor(() => expect(w.find('#pf-problemSlug-error').exists()).toBe(true))
+    })
+
+    it('keeps the checker for other test cases, until it is removed', async () => {
+        await pickPackage(problemJson, 'int main(){}')
+        await loaded()
+        await w.get('[aria-label="Remove .zip"]').trigger('click')
+        await button('Copy from sample')!.trigger('click')
+        await submit()
+        await vi.waitFor(() => expect(h.importPackage).toHaveBeenCalled())
+        const { zip, json } = await sentPackage()
+        expect(json.samples).toEqual([])
+        expect(await zip.file('testcases/1.in')!.async('string')).toBe('1')
+        expect(zip.file('spj.cpp')).not.toBeNull()
+
+        await w.get('[aria-label="Remove checker"]').trigger('click')
+        await submitAndSend()
+        expect(h.importPackage).toHaveBeenCalledTimes(1)
+    })
+
+    it('asks before a package replaces what was typed', async () => {
+        await set('#pf-title', 'Mine')
+        await pickPackage()
+        await vi.waitFor(() => expect(document.body.textContent).toContain("Replace what you've entered?"))
+        expect(value('#pf-title')).toBe('Mine')
+        const replace = [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Replace')!
+        replace.click()
         await flushPromises()
-        expect(h.toast).toHaveBeenCalledWith('Could not create the problem.', 'error')
-        expect(value('#pf-title')).toBe('Tổng hai số')
+        expect(value('#pf-title')).toBe('Pairs')
+    })
+
+    it('discards an imported package whole', async () => {
+        await pickPackage(problemJson, 'int main(){}')
+        await loaded()
+        await button('Discard')!.trigger('click')
+        expect(value('#pf-title')).toBe('')
+        expect(w.find('[data-testid="zip-summary"]').exists()).toBe(false)
+        expect(w.find('[data-testid="checker-summary"]').exists()).toBe(false)
     })
 
     it('shows one Create button at a time', async () => {

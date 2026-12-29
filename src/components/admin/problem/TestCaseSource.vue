@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ClipboardCopy, FileArchive, Loader2, Upload, X } from 'lucide-vue-next'
+import { ClipboardCopy, FileArchive, FileCode, Loader2, Upload, X } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import FileDropHint from '@/components/admin/problem/FileDropHint.vue'
 import TestCaseEditor, { type TestCasePair } from '@/components/admin/problem/TestCaseEditor.vue'
@@ -19,6 +19,8 @@ const props = defineProps<{
 }>()
 const pairs = defineModel<TestCasePair[]>('pairs', { required: true })
 const zip = defineModel<TestCaseZip | null>('zip', { required: true })
+// The checker an imported package brings; it judges whichever test cases are sent.
+const checker = defineModel<Uint8Array | null>('checker', { default: null })
 
 const SHOWN_IGNORED = 5
 
@@ -116,20 +118,34 @@ const copySample = () => {
         <FileDropHint v-if="dragging" />
 
         <div class="flex flex-col gap-3 p-5 sm:p-6">
+            <div v-if="checker" class="flex items-start gap-3 border-b border-border pb-3" data-testid="checker-summary">
+                <FileCode class="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm font-medium text-foreground">Checker from the package</p>
+                    <p class="mt-0.5 text-xs text-muted-foreground">
+                        spj.cpp, {{ formatSize(checker.length) }}. Without it, outputs are compared exactly.
+                    </p>
+                </div>
+                <Button type="button" size="sm" variant="ghost" :disabled="disabled" aria-label="Remove checker" @click="checker = null">
+                    <X class="size-4" />
+                    Remove
+                </Button>
+            </div>
+
             <p v-if="zipError" role="alert" class="text-sm text-destructive-ink">{{ zipError }}</p>
 
             <div v-if="zip" class="flex items-start gap-3" data-testid="zip-summary">
                 <FileArchive class="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <div class="min-w-0 flex-1">
                     <p class="text-sm font-medium text-foreground" role="status">
-                        {{ zip.cases.length }} {{ zip.cases.length === 1 ? 'test case' : 'test cases' }}
+                        {{ zip.cases.length }} {{ zip.cases.length === 1 ? 'test case' : 'test cases' }}<template v-if="zip.samples?.length">, {{ zip.samples.length }} shown to solvers</template>
                     </p>
                     <p class="mt-0.5 text-xs break-all text-muted-foreground">{{ zip.file.name }}, {{ formatSize(zip.file.size) }}</p>
                     <p v-if="zip.ignored.length" class="mt-2 text-xs break-words text-warning-ink">
                         Not used, no matching .in or .out: {{ ignored }}
                     </p>
                 </div>
-                <Button type="button" size="sm" variant="ghost" :disabled="disabled" @click="zip = null">
+                <Button type="button" size="sm" variant="ghost" :disabled="disabled" aria-label="Remove .zip" @click="zip = null">
                     <X class="size-4" />
                     Remove
                 </Button>

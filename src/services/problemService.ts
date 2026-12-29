@@ -72,16 +72,13 @@ class ProblemService {
         return axiosClient.delete<ApiResponse<void>>(API_ROUTES.PROBLEMS.CHECKER(slug))
     }
 
-    // Create a problem from an exported package (zip). A blank override is not sent; the package's slug is used.
-    // Aborting `signal` cancels the upload.
-    importPackage(file: File, slugOverride?: string, signal?: AbortSignal): Promise<AxiosResponse<ApiResponse<Problem>>> {
+    // Create a problem from a package (zip), which carries its sample flags and checker too; a taken slug is a 409
+    importPackage(file: File): Promise<AxiosResponse<ApiResponse<Problem>>> {
         const fd = new FormData()
         fd.append('file', file)
-        if (slugOverride?.trim()) fd.append('slugOverride', slugOverride.trim())
         return axiosClient.post<ApiResponse<Problem>>(API_ROUTES.PROBLEMS.IMPORT, fd, {
             headers: { 'Content-Type': 'multipart/form-data' },
             timeout: UPLOAD_TIMEOUT_MS,
-            signal,
         })
     }
 

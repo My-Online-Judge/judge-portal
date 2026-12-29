@@ -7,13 +7,15 @@ export interface TestCaseZip {
     cases: string[]
     /** Files the judge does not use: no partner, or another extension. */
     ignored: string[]
+    /** The cases shown to solvers, when the zip is a problem package that names them. */
+    samples?: string[]
 }
 
 // The server's limits (problem-service FileUtil and its multipart limit).
 const MAX_ZIP_BYTES = 50 * 1024 * 1024
 const MAX_ENTRIES = 1000
 
-const baseName = (path: string) => path.split(/[\\/]/).pop() ?? ''
+export const baseName = (path: string) => path.split(/[\\/]/).pop() ?? ''
 
 // macOS adds a "._1.in" beside "1.in" in a __MACOSX folder. The server would pair them into cases of their own.
 const isMacMetadata = (path: string) => /(^|[\\/])__MACOSX[\\/]/.test(path) || /^\._|^\.DS_Store$/.test(baseName(path))
