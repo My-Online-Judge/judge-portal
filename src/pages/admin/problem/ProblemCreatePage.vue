@@ -3,44 +3,31 @@
         <PageHeader
             title="Create problem"
             description="Add a problem to the catalog. Fields marked * are required."
-        />
+        >
+            <template #actions>
+                <Button type="button" variant="secondary" :disabled="submitting" @click="importOpen = true">
+                    <Upload class="size-4" />
+                    Import from package
+                </Button>
+            </template>
+        </PageHeader>
 
         <!-- Form -->
-        <form class="flex min-w-0 flex-col gap-6" novalidate @submit.prevent="onSubmit">
-            <ProblemFormFields
-                v-model="payload"
-                mode="create"
-                :errors="errors"
-            />
+        <form ref="form" class="flex min-w-0 flex-col gap-6" novalidate @submit.prevent="onSubmit">
+            <ProblemFormFields v-model="payload" v-model:errors="errors" mode="create">
+                <template #after-samples>
+                    <TestCaseSource
+                        v-model:pairs="testCases"
+                        v-model:zip="zip"
+                        :sample="{ input: payload.sampleInput, output: payload.sampleOutput }"
+                        :error="errors.testCases"
+                        :disabled="submitting"
+                    />
+                </template>
+            </ProblemFormFields>
 
-            <!-- Test cases -->
-            <section class="min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card" aria-labelledby="create-tc">
-                <div class="border-b border-border px-4 py-3">
-                    <h3 id="create-tc" class="text-sm font-semibold text-foreground">Test cases <span class="text-destructive-ink">*</span></h3>
-                    <p class="mt-0.5 text-xs text-muted-foreground">Add at least one input and output pair. These become the judge's test data.</p>
-                </div>
-                <div class="flex flex-col gap-3 p-4">
-                    <TestCaseEditor v-model="testCases" />
-                    <p v-if="errors.testCases" class="text-xs text-destructive-ink">{{ errors.testCases }}</p>
-                </div>
-            </section>
-
-            <!-- Import problem -->
-            <section class="min-w-0 overflow-hidden manga-panel rounded-xl border border-border bg-card" aria-labelledby="create-import">
-                <div class="border-b border-border px-4 py-3">
-                    <h3 id="create-import" class="text-sm font-semibold text-foreground">Import problem</h3>
-                    <p class="mt-0.5 text-xs text-muted-foreground">Create a problem from an exported package instead of filling the form.</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-3 p-4">
-                    <Button type="button" variant="secondary" :disabled="submitting" @click="importOpen = true">
-                        <Upload class="size-4" />
-                        Import from package
-                    </Button>
-                </div>
-            </section>
-
-            <!-- Footer actions -->
-            <div class="flex items-center justify-end gap-2 border-t border-border pt-4">
+            <!-- Once something is typed, the bar below takes over: one Create button at a time. -->
+            <div v-if="!dirty" class="flex items-center justify-end gap-2 border-t border-border pt-4">
                 <Button type="button" variant="secondary" :disabled="submitting" @click="cancel">
                     Cancel
                 </Button>
@@ -57,6 +44,7 @@
             :dirty="dirty"
             :summary="dirtySummary"
             :saving="submitting"
+            save-label="Create problem"
             @save="onSubmit"
             @discard="discard"
         />
@@ -75,9 +63,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Loader2, Upload } from 'lucide-vue-next'
+import axios from 'axios'
 import JSZip from 'jszip'
 import { Button } from '@/components/ui/button'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
@@ -86,9 +75,12 @@ import UnsavedChangesBar from '@/components/common/UnsavedChangesBar.vue'
 import { useDiscardGuard } from '@/composables/useDiscardGuard'
 import ProblemFormFields, { type ProblemFormValue } from '@/components/admin/problem/ProblemFormFields.vue'
 import ImportPackageDialog from '@/components/admin/problem/ImportPackageDialog.vue'
-import TestCaseEditor, { type TestCasePair } from '@/components/admin/problem/TestCaseEditor.vue'
+import type { TestCasePair } from '@/components/admin/problem/TestCaseEditor.vue'
+import TestCaseSource from '@/components/admin/problem/TestCaseSource.vue'
 import { useToast } from '@/composables/useToast'
 import { getErrorMessage } from '@/lib/errorMessage'
+import { PROBLEM_SLUG_TAKEN, fieldsToFix, focusFirstInvalid, validateProblemForm } from '@/lib/problemForm'
+import type { TestCaseZip } from '@/lib/testCaseZip'
 import problemService, { buildProblemFormData } from '@/services/problemService'
 import type { CreateProblemPayload, Problem } from '@/types/problem'
 
@@ -114,6 +106,9 @@ const emptyPayload = (): ProblemFormValue => ({
 
 const payload = ref<ProblemFormValue>(emptyPayload())
 const testCases = ref<TestCasePair[]>([{ input: '', output: '' }])
+// Set: the cases come from this file and the typed pairs wait.
+const zip = ref<TestCaseZip | null>(null)
+const form = ref<HTMLFormElement | null>(null)
 const errors = ref<Record<string, string>>({})
 const submitting = ref(false)
 const created = ref(false)
@@ -122,7 +117,7 @@ const initialTestCases = (): TestCasePair[] => [{ input: '', output: '' }]
 const initialPayloadJson = JSON.stringify(payload.value)
 const initialCasesJson = JSON.stringify(testCases.value)
 const formDirty = computed(() => JSON.stringify(payload.value) !== initialPayloadJson)
-const casesDirty = computed(() => JSON.stringify(testCases.value) !== initialCasesJson)
+const casesDirty = computed(() => !!zip.value || JSON.stringify(testCases.value) !== initialCasesJson)
 const dirty = computed(() => !created.value && (formDirty.value || casesDirty.value))
 const dirtySummary = computed(() => {
     if (formDirty.value && casesDirty.value) return 'in the problem and its test cases'
@@ -134,37 +129,60 @@ const { confirmOpen, confirmLeave, cancelLeave } = useDiscardGuard(() => dirty.v
 const discard = () => {
     payload.value = emptyPayload()
     testCases.value = initialTestCases()
+    zip.value = null
     errors.value = {}
 }
 
-// Rich-text fields carry HTML; an "empty" editor still emits <p></p>, so strip
-// tags before checking. Plain fields have no tags, so this is a no-op for them.
-const isBlank = (value: string): boolean =>
-    !value.replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').trim()
+// What is wrong with the cases, or nothing. A half-typed pair is named: dropping it would lose a case unnoticed.
+const testCasesError = (): string | undefined => {
+    if (zip.value) return undefined
+    const half = testCases.value.findIndex((tc) => !tc.input.trim() !== !tc.output.trim())
+    if (half >= 0) return `Test case ${half + 1} needs both an input and an output.`
+    if (testCases.value.every((tc) => !tc.input.trim())) return 'Add at least one test case, or upload a .zip.'
+    return undefined
+}
 
-const validate = (): boolean => {
-    const e: Record<string, string> = {}
-    const p = payload.value
-    if (isBlank(p.title)) e.title = 'Title is required.'
-    if (!p.problemSlug.trim()) e.problemSlug = 'Slug is required.'
-    else if (!/^[a-zA-Z0-9-]+$/.test(p.problemSlug)) e.problemSlug = 'Use letters, numbers and hyphens only.'
-    if (isBlank(p.subject)) e.subject = 'Subject is required.'
-    if (!(Number(p.timeLimit) >= 1)) e.timeLimit = 'Must be at least 1 ms.'
-    if (!(Number(p.memoryLimit) >= 1)) e.memoryLimit = 'Must be at least 1 MB.'
-    if (!(Number(p.hardnessLevel) >= 1)) e.hardnessLevel = 'Choose a difficulty.'
-    if (isBlank(p.description)) e.description = 'Description is required.'
-    if (isBlank(p.inputDescription)) e.inputDescription = 'Input description is required.'
-    if (isBlank(p.outputDescription)) e.outputDescription = 'Output description is required.'
-    if (isBlank(p.sampleInput)) e.sampleInput = 'Sample input is required.'
-    if (isBlank(p.sampleOutput)) e.sampleOutput = 'Sample output is required.'
-    const completeCases = testCases.value.filter(
-        (tc) => tc.input.trim() !== '' && tc.output.trim() !== '',
-    )
-    if (completeCases.length === 0) {
-        e.testCases = 'Add at least one complete test case (input and output).'
-    }
+const validate = (): Record<string, string> => {
+    const e = validateProblemForm(payload.value, 'create')
+    const cases = testCasesError()
+    if (cases) e.testCases = cases
+    return e
+}
+
+const showErrors = async (e: Record<string, string>) => {
     errors.value = e
-    return Object.keys(e).length === 0
+    await nextTick()
+    focusFirstInvalid(form.value)
+}
+
+// Like the other fields: the message goes away once the cases are edited.
+watch([testCases, zip], () => {
+    if (!errors.value.testCases) return
+    const { testCases: _fixed, ...rest } = errors.value
+    errors.value = rest
+})
+
+// The typed pairs as 1.in/1.out, 2.in/2.out and so on: the server pairs files by base name.
+const zipTypedCases = async (slug: string): Promise<File> => {
+    const archive = new JSZip()
+    testCases.value
+        .filter((tc) => tc.input.trim() !== '')
+        .forEach((tc, i) => {
+            archive.file(`${i + 1}.in`, tc.input)
+            archive.file(`${i + 1}.out`, tc.output)
+        })
+    return new File([await archive.generateAsync({ type: 'blob' })], `${slug}.zip`, { type: 'application/zip' })
+}
+
+// A taken slug is a plain 400 here, the same as any other refused field, so the slug is looked up to tell them apart.
+const isSlugTaken = async (err: unknown, slug: string): Promise<boolean> => {
+    if (!axios.isAxiosError(err) || err.response?.status !== 400) return false
+    try {
+        await problemService.getProblemBySlug(new AbortController().signal, slug)
+        return true
+    } catch {
+        return false // not found, or no answer: the toast then shows what the server said
+    }
 }
 
 const importOpen = ref(false)
@@ -180,12 +198,16 @@ const cancel = () => router.push({ name: 'AdminProblems' })
 
 const onSubmit = async () => {
     if (submitting.value) return
-    if (!validate()) {
-        triggerToast('Fix the highlighted fields', 'error')
+    const invalid = validate()
+    if (Object.keys(invalid).length > 0) {
+        triggerToast(fieldsToFix(invalid), 'error')
+        await showErrors(invalid)
         return
     }
+    errors.value = {}
 
     submitting.value = true
+    let slugTaken = false
     try {
         const p = payload.value
         const dto: CreateProblemPayload = {
@@ -205,27 +227,18 @@ const onSubmit = async () => {
             tags: p.tags,
         }
 
-        // Zip the input/output pairs client-side as 1.in/1.out, 2.in/2.out, …
-        // (1-based): the format the create endpoint's extractor pairs by base name.
-        const zip = new JSZip()
-        testCases.value
-            .filter((tc) => tc.input.trim() !== '' && tc.output.trim() !== '')
-            .forEach((tc, i) => {
-                const n = i + 1
-                zip.file(`${n}.in`, tc.input)
-                zip.file(`${n}.out`, tc.output)
-            })
-        const blob = await zip.generateAsync({ type: 'blob' })
-        const file = new File([blob], `${dto.problemSlug || 'testcases'}.zip`, { type: 'application/zip' })
-
+        const file = zip.value?.file ?? (await zipTypedCases(dto.problemSlug))
         await problemService.create(buildProblemFormData(dto, file))
         created.value = true
         triggerToast('Problem created', 'success')
         router.push({ name: 'AdminProblemDetail', params: { slug: dto.problemSlug } })
     } catch (err) {
-        triggerToast(getErrorMessage(err, 'Could not create the problem.'), 'error')
+        slugTaken = await isSlugTaken(err, payload.value.problemSlug.trim())
+        triggerToast(slugTaken ? 'This slug is taken' : getErrorMessage(err, 'Could not create the problem.'), 'error')
     } finally {
         submitting.value = false
     }
+    // After the form is enabled again, so that the field can take the keyboard.
+    if (slugTaken) await showErrors({ problemSlug: PROBLEM_SLUG_TAKEN })
 }
 </script>

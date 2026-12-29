@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import NativeInput from '@/components/ui/input/NativeInput.vue'
 import { computed, ref } from 'vue'
 import { X } from 'lucide-vue-next'
 import { Badge } from '@/components/ui/badge'
@@ -52,8 +52,8 @@ const onKeydown = (e: KeyboardEvent) => {
     }
 }
 
-const onInput = (e: Event) => {
-    draft.value = (e.target as HTMLInputElement).value
+const onInput = (value: string | number) => {
+    draft.value = String(value)
     error.value = ''
 }
 </script>
@@ -61,7 +61,7 @@ const onInput = (e: Event) => {
 <template>
     <div class="relative flex flex-col gap-1.5">
         <div
-            class="flex flex-wrap items-center gap-1.5 rounded-md border border-input bg-card p-1.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/25"
+            class="flex flex-wrap items-center gap-1.5 min-h-10 rounded-md border-[1.5px] border-input bg-card px-1.5 py-1 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/25"
             :class="error && 'border-destructive'"
         >
             <Badge v-for="tag in modelValue" :key="tag" variant="mono" class="gap-1 pr-1">
@@ -75,14 +75,15 @@ const onInput = (e: Event) => {
                     <X class="size-3" aria-hidden="true" />
                 </Button>
             </Badge>
-            <Input
-                :value="draft"
+            <!-- The box around the tags is the field: the input inside it draws no border of its own. -->
+            <NativeInput
+                :model-value="draft"
                 :disabled="full"
                 :placeholder="full ? `Maximum ${MAX_TAGS} tags` : 'Add a tag…'"
                 :aria-invalid="error ? true : undefined"
                 aria-label="Add tag"
-                class="h-6 min-w-[8rem] flex-1 bg-transparent font-mono text-sm text-foreground outline-none placeholder:font-sans placeholder:text-muted-foreground disabled:cursor-not-allowed"
-                @input="onInput"
+                class="h-7 w-auto min-w-[8rem] flex-1 border-0 bg-transparent px-1.5 py-0 font-mono text-foreground placeholder:font-sans focus-visible:outline-none"
+                @update:model-value="onInput"
                 @keydown="onKeydown"
                 @focus="focused = true"
                 @blur="focused = false" />

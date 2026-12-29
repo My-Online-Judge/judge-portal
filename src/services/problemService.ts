@@ -3,6 +3,7 @@ import type { AxiosResponse } from 'axios'
 import type { ApiResponse } from '@/types/common'
 import type { Problem, ProblemSearchParams, TagCount, CheckerInfo, CreateProblemPayload, UpdateProblemPayload } from '@/types/problem'
 import { API_ROUTES } from '@/constants/apiPath'
+import { UPLOAD_TIMEOUT_MS } from '@/constants/upload'
 
 // Builds the multipart body for problem creation:
 // part "data" = JSON dto, part "file" = test-case archive
@@ -12,9 +13,6 @@ export function buildProblemFormData(dto: CreateProblemPayload, file: File): For
     fd.append('file', file)
     return fd
 }
-
-// Packages go up to 50 MB: the client's default 10 s is too short for the upload.
-const PACKAGE_TIMEOUT_MS = 120_000
 
 class ProblemService {
 
@@ -41,6 +39,7 @@ class ProblemService {
     create(body: FormData): Promise<AxiosResponse<ApiResponse<Problem>>> {
         return axiosClient.post<ApiResponse<Problem>>(API_ROUTES.PROBLEMS.ROOT, body, {
             headers: { 'Content-Type': 'multipart/form-data' },
+            timeout: UPLOAD_TIMEOUT_MS,
         })
     }
 
@@ -81,7 +80,7 @@ class ProblemService {
         if (slugOverride?.trim()) fd.append('slugOverride', slugOverride.trim())
         return axiosClient.post<ApiResponse<Problem>>(API_ROUTES.PROBLEMS.IMPORT, fd, {
             headers: { 'Content-Type': 'multipart/form-data' },
-            timeout: PACKAGE_TIMEOUT_MS,
+            timeout: UPLOAD_TIMEOUT_MS,
             signal,
         })
     }

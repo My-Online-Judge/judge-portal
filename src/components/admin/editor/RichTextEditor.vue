@@ -2,7 +2,10 @@
     <div
         class="rte"
         :class="editable
-            ? 'rte--editable rounded-md border border-input bg-background transition-[color,box-shadow] focus-within:ring-[3px] focus-within:ring-ring/50 focus-within:border-ring'
+            ? [
+                'rte--editable rounded-md border bg-background transition-[color,box-shadow] focus-within:ring-[3px] focus-within:ring-ring/50 focus-within:border-ring',
+                invalid ? 'border-destructive' : 'border-input',
+            ]
             : ''"
     >
         <!-- Toolbar (editable only) -->
@@ -102,10 +105,16 @@ const props = withDefaults(
         modelValue: string
         editable?: boolean
         placeholder?: string
+        labelledby?: string
+        describedby?: string
+        invalid?: boolean
     }>(),
     {
         editable: true,
         placeholder: '',
+        labelledby: undefined,
+        describedby: undefined,
+        invalid: false,
     },
 )
 
@@ -113,7 +122,20 @@ const emit = defineEmits<{
     (e: 'update:modelValue', value: string): void
 }>()
 
+// Put on the text area itself, which is what a screen reader and the keyboard land on.
+const fieldAttributes = () => {
+    const attributes: Record<string, string> = {}
+    if (!props.editable) return attributes
+    attributes.role = 'textbox'
+    attributes['aria-multiline'] = 'true'
+    if (props.labelledby) attributes['aria-labelledby'] = props.labelledby
+    if (props.describedby) attributes['aria-describedby'] = props.describedby
+    if (props.invalid) attributes['aria-invalid'] = 'true'
+    return attributes
+}
+
 const editor = useEditor({
+    editorProps: { attributes: fieldAttributes() },
     content: props.modelValue,
     editable: props.editable,
     extensions: richTextExtensions(props.placeholder),
@@ -136,6 +158,8 @@ watch(
     () => props.editable,
     (value) => editor.value?.setEditable(value),
 )
+
+watch(fieldAttributes, (attributes) => editor.value?.setOptions({ editorProps: { attributes } }))
 
 const setLink = () => {
     const instance = editor.value

@@ -70,8 +70,8 @@
             </div>
 
             <!-- Edit mode -->
-            <form v-if="isEditing" class="flex flex-col gap-4" novalidate @submit.prevent="save">
-                <ProblemFormFields v-model="editPayload" mode="edit" :errors="errors" />
+            <form v-if="isEditing" ref="form" class="flex flex-col gap-4" novalidate @submit.prevent="save">
+                <ProblemFormFields v-model="editPayload" v-model:errors="errors" mode="edit" />
 
                 <div class="flex items-center justify-end gap-2 border-t border-border pt-4">
                     <Button type="button" variant="secondary" :disabled="submitting" @click="requestCancelEdit">
@@ -184,7 +184,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, nextTick, onMounted, watch } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import axios from 'axios'
 import { CloudOff, ExternalLink, EyeOff, Loader2, Pencil, RotateCw, Trash2 } from 'lucide-vue-next'
@@ -201,6 +201,7 @@ import TestCaseManager from '@/components/admin/problem/TestCaseManager.vue'
 import RichTextEditor from '@/components/admin/editor/RichTextEditor.vue'
 import { useToast } from '@/composables/useToast'
 import { getErrorMessage } from '@/lib/errorMessage'
+import { fieldsToFix, focusFirstInvalid, isBlankText, validateProblemForm } from '@/lib/problemForm'
 import problemService from '@/services/problemService'
 import { ensureFreshSession } from '@/api/refreshSession'
 import { useAuthStore } from '@/stores/auth'
@@ -245,16 +246,14 @@ const fromProblem = (p: Problem): ProblemFormValue => ({
 
 const editPayload = ref<ProblemFormValue>(fromProblem({} as Problem))
 const errors = ref<Record<string, string>>({})
+const form = ref<HTMLFormElement | null>(null)
 const submitting = ref(false)
 
 const deleteOpen = ref(false)
 const deleting = ref(false)
 
-// Rich-text presence check: an "empty" editor still holds <p></p>.
-const hasHtml = (value?: string): boolean =>
-    !!value && !!value.replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').trim()
+const hasHtml = (value?: string): boolean => !isBlankText(value)
 const hasText = (value?: string): boolean => !!value && !!value.trim()
-const isBlank = (value: string): boolean => !hasHtml(value)
 
 const fetchProblem = async () => {
     const slug = String(route.params.slug || '')
@@ -325,27 +324,13 @@ const cancelEdit = () => {
     isEditing.value = false
 }
 
-const validate = (): boolean => {
-    const e: Record<string, string> = {}
-    const p = editPayload.value
-    if (isBlank(p.title)) e.title = 'Title is required.'
-    if (isBlank(p.subject)) e.subject = 'Subject is required.'
-    if (!(Number(p.timeLimit) >= 1)) e.timeLimit = 'Must be at least 1 ms.'
-    if (!(Number(p.memoryLimit) >= 1)) e.memoryLimit = 'Must be at least 1 MB.'
-    if (!(Number(p.hardnessLevel) >= 1)) e.hardnessLevel = 'Choose a difficulty.'
-    if (isBlank(p.description)) e.description = 'Description is required.'
-    if (isBlank(p.inputDescription)) e.inputDescription = 'Input description is required.'
-    if (isBlank(p.outputDescription)) e.outputDescription = 'Output description is required.'
-    if (isBlank(p.sampleInput)) e.sampleInput = 'Sample input is required.'
-    if (isBlank(p.sampleOutput)) e.sampleOutput = 'Sample output is required.'
-    errors.value = e
-    return Object.keys(e).length === 0
-}
-
 const save = async () => {
     if (submitting.value) return
-    if (!validate()) {
-        triggerToast('Fix the highlighted fields', 'error')
+    errors.value = validateProblemForm(editPayload.value, 'edit')
+    if (Object.keys(errors.value).length > 0) {
+        triggerToast(fieldsToFix(errors.value), 'error')
+        await nextTick()
+        focusFirstInvalid(form.value)
         return
     }
     submitting.value = true

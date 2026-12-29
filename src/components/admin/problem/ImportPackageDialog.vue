@@ -64,6 +64,7 @@ import FilePicker from '@/components/admin/problem/TestCaseFilePicker.vue'
 import problemService from '@/services/problemService'
 import { ensureFreshSession } from '@/api/refreshSession'
 import { getErrorMessage } from '@/lib/errorMessage'
+import { PROBLEM_SLUG_RE, PROBLEM_SLUG_RULE, PROBLEM_SLUG_TAKEN } from '@/lib/problemForm'
 import type { Problem } from '@/types/problem'
 
 const props = defineProps<{ open: boolean }>()
@@ -74,7 +75,6 @@ const emit = defineEmits<{
 
 // The server's multipart limit for one file.
 const MAX_PACKAGE_BYTES = 50 * 1024 * 1024
-const SLUG_TAKEN = 'A problem with this slug already exists. Set a different slug.'
 
 const file = ref<File | null>(null)
 const slugOverride = ref('')
@@ -85,7 +85,7 @@ let controller: AbortController | null = null
 
 // Same rule as the create form's slug, but empty is allowed (the package's own slug is used).
 const slugError = computed(() =>
-    /^[a-zA-Z0-9-]*$/.test(slugOverride.value) ? null : 'Use letters, numbers and hyphens only.',
+    !slugOverride.value || PROBLEM_SLUG_RE.test(slugOverride.value) ? null : PROBLEM_SLUG_RULE,
 )
 const sizeError = computed(() =>
     file.value && file.value.size > MAX_PACKAGE_BYTES ? 'This file is larger than 50 MB.' : null,
@@ -168,7 +168,7 @@ async function onSubmit() {
         const before = slug ? await findProblem(slug, ctl.signal) : undefined
         if (ctl.signal.aborted) return
         if (before) {
-            serverError.value = SLUG_TAKEN
+            serverError.value = PROBLEM_SLUG_TAKEN
             return
         }
         try {
@@ -197,7 +197,7 @@ async function onSubmit() {
             }
             serverError.value =
                 axios.isAxiosError(err) && err.response?.status === 409
-                    ? SLUG_TAKEN
+                    ? PROBLEM_SLUG_TAKEN
                     : getErrorMessage(err, 'Could not import the package.')
         }
     } finally {
