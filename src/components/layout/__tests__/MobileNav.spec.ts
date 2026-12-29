@@ -93,7 +93,7 @@ describe('MobileNav', () => {
         })
         const w = await mountWithRouter(Header)
         const desktop = w.findAll('nav[aria-label="Main"] a').map((a) => a.text())
-        expect(desktop).toEqual(['Problems', 'Contests', 'Admin'])
+        expect(desktop).toEqual(['Problems', 'Contests', 'Leaderboard', 'Admin'])
 
         await w.get('button[aria-label="Open menu"]').trigger('click')
         await flushPromises()

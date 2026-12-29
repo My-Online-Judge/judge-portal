@@ -57,7 +57,7 @@ const contests = [
 ]
 const contestProblems = (count) => problems.slice(0, count).map((p, i) => ({ label: String.fromCharCode(65 + i), problemSlug: p.problemSlug, title: p.title }))
 const contestDetail = (summary) => ({
-    ...summary,
+    ...summary, id: `demo-${summary.slug}`, virtualRun: null,
     description: 'A small read-only demo contest using sample problem data.',
     problems: summary.phase === 'UPCOMING' ? [] : contestProblems(summary.problemCount),
     myProgress: {}, serverTime: iso(now), membersOnly: false, freezeAt: null, frozen: false,
@@ -122,6 +122,13 @@ const server = createServer(async (req, res) => {
             const problem = problems.find((p) => p.problemSlug === slug)
             return problem ? json(res, 200, response(problem)) : notFound(res)
         }
+        if (path === '/leaderboard') {
+            return json(res, 200, response([
+                { rank: 1, user: { id: 'demo-u1', username: 'mika', name: 'Mika Sato' }, solved: 5 },
+                { rank: 2, user: { id: 'demo-u2', username: 'ren', name: 'Ren Ito' }, solved: 3 },
+                { rank: 2, user: { id: 'demo-u3', username: 'yui', name: 'Yui Tanaka' }, solved: 3 },
+            ], pagination(0, 20, 3)))
+        }
         if (path === '/contests') {
             return json(res, 200, response({
                 running: contests.filter((c) => c.phase === 'RUNNING'),
@@ -136,9 +143,9 @@ const server = createServer(async (req, res) => {
             if (!contest) return notFound(res)
             const labels = contestProblems(contest.problemCount).map((p) => p.label)
             return json(res, 200, response({ labels, rows: [
-                { rank: 1, user: { id: 'demo-u1', username: 'mika', name: 'Mika Sato' }, solved: Math.min(2, labels.length), penalty: 86, problems: { A: { solved: true, attempts: 1, minutes: 24, pending: 0 }, B: { solved: true, attempts: 2, minutes: 42, pending: 0 } } },
-                { rank: 2, user: { id: 'demo-u2', username: 'ren', name: 'Ren Ito' }, solved: 1, penalty: 51, problems: { A: { solved: true, attempts: 1, minutes: 51, pending: 0 } } },
-                { rank: 3, user: { id: 'demo-u3', username: 'yui', name: 'Yui Tanaka' }, solved: 0, penalty: 0, problems: { A: { solved: false, attempts: 2, minutes: null, pending: 0 } } },
+                { rank: 1, virtual: false, user: { id: 'demo-u1', username: 'mika', name: 'Mika Sato' }, solved: Math.min(2, labels.length), penalty: 86, problems: { A: { solved: true, attempts: 1, minutes: 24, pending: 0 }, B: { solved: true, attempts: 2, minutes: 42, pending: 0 } } },
+                { rank: 2, virtual: false, user: { id: 'demo-u2', username: 'ren', name: 'Ren Ito' }, solved: 1, penalty: 51, problems: { A: { solved: true, attempts: 1, minutes: 51, pending: 0 } } },
+                { rank: 3, virtual: false, user: { id: 'demo-u3', username: 'yui', name: 'Yui Tanaka' }, solved: 0, penalty: 0, problems: { A: { solved: false, attempts: 2, minutes: null, pending: 0 } } },
             ], frozen: false }))
         }
         if (path.startsWith('/contests/') && path.endsWith('/messages')) {

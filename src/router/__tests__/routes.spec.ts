@@ -25,6 +25,11 @@ describe('routes', () => {
     expect(dashboard?.meta.permissions).toContain('submission:read_any')
   })
 
+  it('comparingSolutionsNeedsReadAny', () => {
+    const route = router.getRoutes().find((r) => r.name === 'AdminContestSimilarity')
+    expect(route?.meta.permissions).toEqual(['submission:read_any'])
+  })
+
   it('adminContestsNeedsAContestPermission', () => {
     const route = router.getRoutes().find((r) => r.name === 'AdminContests')
     expect(route?.path).toBe('/admin/contests')
@@ -53,6 +58,7 @@ describe('routes', () => {
     ['/nope', 'NotFound'], ['/administrator', 'NotFound'], ['/admin/nope/deeper', 'AdminNotFound'],
     ['/admin/login', 'AdminLogin'], ['/admin/problems/new', 'AdminProblemCreate'], ['/submissions', 'MySubmissions'], ['/help', 'Help'],
     ['/reset-password', 'ResetPassword'], ['/account', 'Account'], ['/admin/audit', 'AdminAudit'], ['/admin/languages', 'AdminLanguages'],
+    ['/leaderboard', 'Leaderboard'], ['/admin/contests/cup/similarity', 'AdminContestSimilarity'],
   ])('%s resolves to %s', (path, name) => {
     expect(router.resolve(path).name).toBe(name)
   })

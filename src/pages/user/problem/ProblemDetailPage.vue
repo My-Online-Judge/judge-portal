@@ -198,10 +198,12 @@ import { ROUTE_PATH } from '@/constants/routePath'
 import { useFetch } from '@/composables/useFetch'
 import problemService from '@/services/problemService'
 import { useContestMessages } from '@/composables/useContestMessages'
+import { useVirtualRun } from '@/composables/useVirtualRun'
 import contestService from '@/services/contestService'
 import { useAuthStore } from '@/stores/auth'
 import { ensureFreshSession } from '@/api/refreshSession'
 import { useLoginPrompt } from '@/composables/useLoginPrompt'
+import { formatContestDate, serverOffsetMs } from '@/lib/contestTime'
 import type { ContestDetail } from '@/types/contest'
 
 const route = useRoute()
@@ -343,7 +345,9 @@ onBeforeUnmount(() => loadSeq++)
 watch(
     () => authStore.user?.id,
     (id) => {
-        if (id && needsLogin.value) void loadProblem()
+        if (!id || !needsLogin.value) return
+        void loadProblem()
+        void loadContest() // what it says of the reader (registered, a virtual contest) is known only now
     },
 )
 
@@ -354,6 +358,9 @@ const slug = computed(() => workspace.value?.slug ?? '')
 const contest = shallowRef<ContestDetail | null>(null)
 const contestLoading = ref(false)
 const contestError = ref<unknown>(null)
+const contestOffsetMs = ref(0)
+/** The reader takes this finished contest as a virtual one right now: the judge takes the submissions for it. */
+const virtualRunning = useVirtualRun(() => contest.value?.virtualRun, contestOffsetMs)
 let contestSeq = 0
 let contestRead: AbortController | null = null
 
@@ -373,8 +380,14 @@ const loadContest = async (): Promise<boolean> => {
     const ctl = new AbortController()
     contestRead = ctl
     try {
+        // The read is public and answers a lapsed session as anonymous, which has no virtual contest.
+        await authStore.ensureLoaded()
+        if (mine !== contestSeq) return false
+        if (authStore.user) await ensureFreshSession()
+        if (mine !== contestSeq) return false
         const res = await contestService.get(ctl.signal, contestSlug.value)
         if (mine !== contestSeq) return false
+        contestOffsetMs.value = serverOffsetMs(res.data.data.serverTime, Date.now())
         contest.value = res.data.data
         contestError.value = null
         return true
@@ -400,7 +413,7 @@ const contestStopped = ref(false)
 const onContestNotRunning = async () => {
     contestStopped.value = true
     const landed = await loadContest()
-    if (landed && contest.value?.status === 'PUBLISHED' && contest.value.phase === 'RUNNING') contestStopped.value = false
+    if (landed && takesSubmissions.value) contestStopped.value = false
 }
 
 // Try again reads whatever failed: the problem, the contest, or both.
@@ -413,14 +426,17 @@ const isNotFound = (err: unknown) => (err as { response?: { status?: number } } 
 const unavailable = computed(() => !!contestSlug.value && (isNotFound(error.value) || isNotFound(contestError.value)))
 
 const INACTIVE = 0
-// Only a published contest that is running takes the submission; after the end, before the start or in a draft (both
+const takesSubmissions = computed(() =>
+    contest.value?.status === 'PUBLISHED' && (contest.value.phase === 'RUNNING' || virtualRunning.value))
+// Only a published contest that is running (or taken as a virtual one) takes the submission; after the end, before the start or in a draft (both
 // seen by editors only) it is practice, so a draft never loops on the judge's "not running" refusal.
 const submitContestSlug = computed(() =>
-    !contestStopped.value && contest.value?.status === 'PUBLISHED' && contest.value.phase === 'RUNNING'
-        ? contestSlug.value
-        : undefined,
+    !contestStopped.value && takesSubmissions.value ? contestSlug.value : undefined,
 )
 const contestNote = computed(() => {
+    if (submitContestSlug.value && virtualRunning.value) {
+        return `Virtual contest until ${formatContestDate(contest.value!.virtualRun!.endsAt)}: submissions score in your own standings.`
+    }
     if (contest.value?.phase === 'ENDED') return 'Practice: this contest has ended, so submissions do not count.'
     if (contest.value?.status === 'DRAFT') return 'Preview: this contest is a draft, so submissions do not count.'
     if (contest.value?.phase === 'UPCOMING') return 'Preview: this contest has not started, so submissions do not count.'
@@ -439,6 +455,7 @@ useContestMessages({
 // A contest may hold an unpublished problem: once the contest is over, only problem editors may still submit to it.
 const disabledReason = computed(() =>
     (contest.value?.phase === 'ENDED' || contestStopped.value) &&
+    !submitContestSlug.value &&
     problem.value?.status === INACTIVE &&
     !authStore.hasPermission('problem:update')
         ? 'This problem opens for practice when an admin makes it public.'

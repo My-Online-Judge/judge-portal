@@ -338,6 +338,29 @@ describe('ProblemDetailPage', () => {
             expect(w.findComponent(SolvePane).props('disabledReason')).toBeUndefined()
         })
 
+        it('aVirtualContestSubmitsWithTheSlugUntilItEndsThenItIsPractice', async () => {
+            vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], now: Date.parse('2026-10-24T10:00:00Z') })
+            try {
+                h.getContest.mockResolvedValue({ data: { data: {
+                    ...contest('ENDED'), serverTime: '2026-10-24T10:00:00Z',
+                    virtualRun: { startedAt: '2026-10-24T09:00:00Z', endsAt: '2026-10-24T11:00:00Z' },
+                } } })
+                h.getContestProblem.mockResolvedValue({ data: { data: { ...problem, status: 0 } } })
+                const w = await mountContestPage()
+                const pane = w.findComponent(SolvePane)
+                expect(pane.props('contestSlug')).toBe('spring-cup')
+                expect(pane.props('disabledReason')).toBeUndefined()
+                expect(w.text()).toContain('submissions score in your own standings')
+
+                await vi.advanceTimersByTimeAsync(3_600_000)
+                expect(pane.props('contestSlug')).toBeUndefined()
+                expect(pane.props('disabledReason')).toBeDefined()
+                expect(w.text()).toContain(PRACTICE)
+            } finally {
+                vi.useRealTimers()
+            }
+        })
+
         it('anInactiveProblemCannotBePractisedAfterTheEnd', async () => {
             h.getContest.mockResolvedValue({ data: { data: contest('ENDED') } })
             h.getContestProblem.mockResolvedValue({ data: { data: { ...problem, status: 0 } } })

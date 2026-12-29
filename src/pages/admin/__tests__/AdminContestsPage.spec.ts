@@ -5,6 +5,7 @@ import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 
 const h = vi.hoisted(() => ({
+    push: vi.fn(),
     listAll: vi.fn(),
     remove: vi.fn(),
     ensureFreshSession: vi.fn(),
@@ -15,7 +16,7 @@ const h = vi.hoisted(() => ({
 vi.mock('vue-router', async () => {
     const { defineComponent: define, h: r } = await import('vue')
     const RouterLink = define({ props: ['to'], setup: (p, { slots }) => () => r('a', { href: p.to }, slots.default?.()) })
-    return { RouterLink }
+    return { RouterLink, useRouter: () => ({ push: h.push }) }
 })
 vi.mock('@/services/contestService', () => ({ default: { listAll: h.listAll, remove: h.remove } }))
 vi.mock('@/api/refreshSession', async (importOriginal) => ({
@@ -318,6 +319,23 @@ describe('AdminContestsPage', () => {
         expect(h.remove).toHaveBeenCalledWith('autumn-cup')
         expect(h.success).toHaveBeenCalledWith('Contest deleted', { description: '“Autumn cup”' })
         expect(h.listAll).toHaveBeenCalledTimes(2)
+    })
+
+    it('comparingSolutionsIsForReadersOfEverySubmissionOnceAContestIsOver', async () => {
+        await mountPage()
+        await openMenu('Spring cup')
+        expect(menuItems()).not.toContain('Compare solutions')
+        wrapper!.unmount()
+
+        h.listAll.mockResolvedValue({ data: { data: [contest('over', 'Over', 'PUBLISHED', 'ENDED'), contest('live', 'Live', 'PUBLISHED', 'RUNNING')] } })
+        await mountPage(['contest:update', 'submission:read_any'])
+        await openMenu('Live')
+        expect(menuItems()).not.toContain('Compare solutions')
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+        await flushPromises()
+        await openMenu('Over')
+        menuItem('Compare solutions').click()
+        expect(h.push).toHaveBeenCalledWith({ name: 'AdminContestSimilarity', params: { slug: 'over' } })
     })
 
     it('deleteOfAStartedPublishedContestIsDisabledWithGuidance', async () => {

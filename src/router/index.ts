@@ -51,6 +51,11 @@ const router = createRouter({
       component: () => import('@/pages/user/profile/UserProfilePage.vue')
     },
     {
+      path: ROUTE_PATH.LEADERBOARD,
+      name: 'Leaderboard',
+      component: () => import('@/pages/user/leaderboard/LeaderboardPage.vue')
+    },
+    {
       // No requiresAuth: like ContestProblem, the page asks for a sign-in itself.
       path: ROUTE_PATH.MY_SUBMISSIONS,
       name: 'MySubmissions',
@@ -91,6 +96,7 @@ const router = createRouter({
         { path: 'problems/new', name: 'AdminProblemCreate', component: () => import('@/pages/admin/problem/ProblemCreatePage.vue'), meta: { permissions: ['problem:create'] } },
         { path: 'problems/:slug', name: 'AdminProblemDetail', component: () => import('@/pages/admin/problem/ProblemDetailPage.vue'), meta: { permissions: ['problem:create', 'problem:update', 'problem:delete'] } },
         { path: 'contests', name: 'AdminContests', component: () => import('@/pages/admin/AdminContestsPage.vue'), meta: { permissions: CONTEST_ANY } },
+        { path: 'contests/:slug/similarity', name: 'AdminContestSimilarity', component: () => import('@/pages/admin/AdminSimilarityPage.vue'), meta: { permissions: ['submission:read_any'] } },
         { path: 'submissions', name: 'AdminSubmissions', component: () => import('@/pages/admin/AdminSubmissionsPage.vue'), meta: { permissions: ['submission:read_any'] } },
         { path: 'submissions/:id', name: 'AdminSubmissionDetail', component: () => import('@/pages/admin/AdminSubmissionDetailPage.vue'), meta: { permissions: ['submission:read_any'] } },
         { path: 'judge-servers', name: 'AdminJudgeServers', component: () => import('@/pages/admin/AdminJudgeServersPage.vue'), meta: { permissions: ['judgeserver:read'] } },

@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { defineComponent, h as render } from 'vue'
 
-const h = vi.hoisted(() => ({ scoreboard: vi.fn(), unfreeze: vi.fn(), ensureFreshSession: vi.fn(), downloadCsv: vi.fn(), success: vi.fn(), error: vi.fn() }))
-vi.mock('@/services/contestService', () => ({ default: { scoreboard: h.scoreboard, unfreeze: h.unfreeze } }))
+const h = vi.hoisted(() => ({ scoreboard: vi.fn(), virtualScoreboard: vi.fn(), unfreeze: vi.fn(), ensureFreshSession: vi.fn(), downloadCsv: vi.fn(), success: vi.fn(), error: vi.fn() }))
+vi.mock('@/services/contestService', () => ({ default: { scoreboard: h.scoreboard, virtualScoreboard: h.virtualScoreboard, unfreeze: h.unfreeze } }))
 vi.mock('@/api/refreshSession', () => ({ ensureFreshSession: h.ensureFreshSession }))
 vi.mock('@/composables/useToast', () => ({ useToast: () => ({ success: h.success, error: h.error }) }))
 vi.mock('@/lib/csv', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/lib/csv')>()), downloadCsv: h.downloadCsv }))
@@ -437,5 +437,26 @@ describe('ContestScoreboard', () => {
         await flushPromises()
         expect(h.downloadCsv).not.toHaveBeenCalled()
         expect(h.error).toHaveBeenCalledWith('Your session expired. Log in again to export the real scores.')
+    })
+
+    it('aVirtualBoardMarksTheOwnRunAndCountsOnlyTheOfficialRows', async () => {
+        const me = board.rows[0]!.user
+        const own = { rank: 1, user: me, solved: 1, penalty: 3, virtual: true, problems: { A: { solved: true, attempts: 1, minutes: 3, pending: 0 } } }
+        h.virtualScoreboard.mockResolvedValue({ data: { data: { ...board, rows: [own, ...board.rows] } } })
+        await mountBoard('RUNNING', { virtual: true, viewerId: me.id })
+        expect(h.scoreboard).not.toHaveBeenCalled()
+        const rows = wrapper!.findAll('tbody tr')
+        expect(rows.map((r) => r.attributes('aria-current'))).toEqual(['true', undefined, undefined]) // not the official row too
+        expect(rows.map((r) => r.text().includes('Virtual'))).toEqual([true, false, false])
+        expect(rows[0]!.find('[data-col="rank"] svg').exists()).toBe(false) // no medal
+        expect(cell(0, 'A').attributes('data-first')).toBeUndefined()
+        expect(cell(1, 'A').attributes('data-first')).toBe('true')
+        expect(wrapper!.get('[data-test="board-summary"]').text()).toContain('2 contestants')
+        expect(wrapper!.get('[data-test="board-status"]').text()).toContain('at this minute of the contest')
+
+        await wrapper!.setProps({ phase: 'ENDED' })
+        await flushPromises()
+        expect(h.virtualScoreboard).toHaveBeenCalledTimes(2)
+        expect(wrapper!.get('[data-test="board-status"]').text()).toContain('with your virtual contest')
     })
 })

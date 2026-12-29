@@ -53,7 +53,7 @@
                 </div>
             </template>
 
-            <p v-if="allRows.length > 0" class="text-sm text-ink-2" data-test="board-summary">{{ summary }}</p>
+            <p v-if="officialRows.length > 0" class="text-sm text-ink-2" data-test="board-summary">{{ summary }}</p>
 
             <!-- The rows sit 12 px outside the column so their text lines up with the page head. -->
             <div class="-mx-3">
@@ -88,19 +88,19 @@
                         </TableRow>
                         <!-- h-16 on the pinned and problem cells fits a solved cell's two lines, so every row keeps one height and a
                              first accept does not push the rows below it down. A table cell's height is its minimum. -->
-                        <TableRow v-for="row in rows" :key="row.user.id" :ref="(el) => rememberRow(row.user.id, el)"
-                            :data-user="row.user.id" :aria-current="row.user.id === viewerId ? 'true' : undefined"
-                            class="group" :class="row.user.id === viewerId ? 'bg-primary-soft hover:bg-primary-soft' : ''">
+                        <TableRow v-for="row in rows" :key="rowKey(row)" :ref="(el) => rememberRow(rowKey(row), el)"
+                            :data-user="rowKey(row)" :aria-current="isMine(row) ? 'true' : undefined"
+                            class="group" :class="isMine(row) ? 'bg-primary-soft hover:bg-primary-soft' : ''">
                             <TableCell class="sticky left-0 z-[1] h-16 text-sm tabular-nums transition-colors motion-reduce:transition-none"
-                                :class="row.user.id === viewerId ? 'bg-primary-soft' : 'bg-card group-hover:bg-muted'" data-col="rank">
+                                :class="isMine(row) ? 'bg-primary-soft' : 'bg-card group-hover:bg-muted'" data-col="rank">
                                 <span class="inline-flex items-center gap-1">
-                                    <Medal v-if="isZero(row) ? false : row.rank <= 3" class="size-4" :class="MEDAL_INK[row.rank]" aria-hidden="true" />
+                                    <Medal v-if="!isZero(row) && !row.virtual && row.rank <= 3" class="size-4" :class="MEDAL_INK[row.rank]" aria-hidden="true" />
                                     <span v-if="isZero(row)" :title="'Registered, nothing counted yet'">-</span>
                                     <span v-else>{{ row.rank }}</span>
                                 </span>
                             </TableCell>
                             <TableCell class="sticky left-16 z-[1] h-16 whitespace-normal break-words transition-colors motion-reduce:transition-none"
-                                :class="row.user.id === viewerId ? 'bg-primary-soft' : 'bg-card group-hover:bg-muted'" data-col="user">
+                                :class="isMine(row) ? 'bg-primary-soft' : 'bg-card group-hover:bg-muted'" data-col="user">
                                 <!-- The username, else the name (a Google account's username is its email address, which
                                      identity never shows), linked to the profile. -->
                                 <RouterLink v-if="publicHandle(row.user.username) || row.user.name" :to="profilePath(row.user)"
@@ -108,21 +108,22 @@
                                 <!-- Identity did not know this user (or was down): the id's start tells rows apart. -->
                                 <span v-else class="text-muted-foreground" :title="row.user.id">{{ publicName(row.user) }}</span>
                                 <span v-if="publicHandle(row.user.username) && row.user.name" class="block text-xs text-muted-foreground">{{ row.user.name }}</span>
+                                <Badge v-if="row.virtual" variant="neutral" class="mt-0.5">Virtual</Badge>
                             </TableCell>
                             <TableCell class="text-right text-sm tabular-nums" data-col="solved">{{ row.solved }}</TableCell>
                             <TableCell class="text-right text-sm tabular-nums" data-col="penalty">{{ row.penalty }}</TableCell>
                             <TableCell v-for="label in labels" :key="label" :data-label="label"
-                                :data-first="firstByLabel[label] === row.user.id ? 'true' : undefined"
-                                class="h-16 text-center text-sm tabular-nums" :class="cellClass(row.problems[label], firstByLabel[label] === row.user.id)">
+                                :data-first="firstByLabel[label] === rowKey(row) ? 'true' : undefined"
+                                class="h-16 text-center text-sm tabular-nums" :class="cellClass(row.problems[label], firstByLabel[label] === rowKey(row))">
                                 <template v-if="row.problems[label]?.solved">
                                     <span aria-hidden="true" class="flex flex-col items-center leading-tight">
                                         <span class="inline-flex items-center gap-0.5 text-sm font-semibold">
-                                            <Star v-if="firstByLabel[label] === row.user.id" class="size-3 fill-current" aria-hidden="true" />{{ solvedMark(row.problems[label]!) }}
+                                            <Star v-if="firstByLabel[label] === rowKey(row)" class="size-3 fill-current" aria-hidden="true" />{{ solvedMark(row.problems[label]!) }}
                                         </span>
                                         <span class="text-xs">{{ row.problems[label]!.minutes }}</span>
                                     </span>
                                     <span class="sr-only">{{ solvedText(row.problems[label]!) }}</span>
-                                    <span v-if="firstByLabel[label] === row.user.id" class="sr-only">, first to solve</span>
+                                    <span v-if="firstByLabel[label] === rowKey(row)" class="sr-only">, first to solve</span>
                                 </template>
                                 <template v-else-if="row.problems[label]?.pending">
                                     <span aria-hidden="true" class="text-sm font-semibold">? {{ row.problems[label]!.pending }}</span>
@@ -153,6 +154,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, type ComponentPublicInstance } from 'vue'
 import axios from 'axios'
 import { CalendarClock, Download, Flag, LocateFixed, Medal, RefreshCw, Search, Snowflake, Star } from 'lucide-vue-next'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -179,7 +181,9 @@ const props = withDefaults(defineProps<{
     canOpenProblems?: boolean
     /** contest:update: real scores during a freeze, the export and the reveal. */
     canManage?: boolean
-}>(), { endsAt: undefined, offsetMs: 0, viewerId: null, canOpenProblems: false, canManage: false })
+    /** The viewer's virtual contest: its row among the official ones. `phase` and `endsAt` are then the virtual ones. */
+    virtual?: boolean
+}>(), { endsAt: undefined, offsetMs: 0, viewerId: null, canOpenProblems: false, canManage: false, virtual: false })
 
 const board = shallowRef<Scoreboard | null>(null)
 const loading = ref(false)
@@ -197,33 +201,37 @@ const rows = computed(() => {
     return allRows.value.filter((r) =>
         [r.user.username, r.user.name, publicName(r.user)].some((s) => s?.toLowerCase().includes(needle)))
 })
+/** A contestant who takes the contest again virtually has two rows; the official numbers count the official one only. */
+const officialRows = computed(() => allRows.value.filter((r) => !r.virtual))
+const rowKey = (row: ScoreboardRow) => (row.virtual ? `virtual:${row.user.id}` : row.user.id)
+const isMine = (row: ScoreboardRow) => row.user.id === props.viewerId && !!row.virtual === props.virtual
 const isZero = (row: ScoreboardRow) => row.solved === 0 && Object.keys(row.problems).length === 0
 const MEDAL_INK: Record<number, string> = { 1: 'text-warning-ink', 2: 'text-muted-foreground', 3: 'text-ink-2' }
 
 /** Per label: who solved it first (the lowest accept minute; ties go to the higher-ranked row, listed first). */
 const firstByLabel = computed<Record<string, string>>(() => {
     const first: Record<string, { id: string; minutes: number }> = {}
-    for (const row of allRows.value) {
+    for (const row of officialRows.value) {
         for (const [label, cell] of Object.entries(row.problems)) {
             if (!cell.solved || cell.minutes === null) continue
             const best = first[label]
-            if (!best || cell.minutes < best.minutes) first[label] = { id: row.user.id, minutes: cell.minutes }
+            if (!best || cell.minutes < best.minutes) first[label] = { id: rowKey(row), minutes: cell.minutes }
         }
     }
     return Object.fromEntries(Object.entries(first).map(([label, f]) => [label, f.id]))
 })
 const solvedCounts = computed<Record<string, number>>(() => {
     const counts: Record<string, number> = {}
-    for (const row of allRows.value) {
+    for (const row of officialRows.value) {
         for (const [label, cell] of Object.entries(row.problems)) if (cell.solved) counts[label] = (counts[label] ?? 0) + 1
     }
     return counts
 })
 const summary = computed(() => {
-    const n = allRows.value.length
-    const solvers = allRows.value.filter((r) => r.solved > 0).length
+    const n = officialRows.value.length
+    const solvers = officialRows.value.filter((r) => r.solved > 0).length
     let earliest: { label: string; row: ScoreboardRow; minutes: number } | null = null
-    for (const row of allRows.value) {
+    for (const row of officialRows.value) {
         for (const [label, cell] of Object.entries(row.problems)) {
             if (cell.solved && cell.minutes !== null && (!earliest || cell.minutes < earliest.minutes)) earliest = { label, row, minutes: cell.minutes }
         }
@@ -236,6 +244,10 @@ const summary = computed(() => {
 const ageSeconds = computed(() => (updatedAt.value === null ? 0 : Math.max(0, Math.floor((now.value - updatedAt.value) / 1000))))
 const statusText = computed(() => {
     if (props.phase === 'UPCOMING') return 'Opens at the start'
+    if (props.virtual) {
+        return props.phase === 'ENDED' ? 'Final standings, with your virtual contest'
+            : `The standings at this minute of the contest, updated ${ageSeconds.value}s ago`
+    }
     if (props.phase === 'ENDED') return board.value?.frozen ? 'The contest has ended' : 'Final standings'
     return `Live, updated ${ageSeconds.value}s ago`
 })
@@ -313,10 +325,11 @@ const rememberRow = (id: string, el: Element | ComponentPublicInstance | null) =
     if (element) rowEls.set(id, element)
     else rowEls.delete(id)
 }
-const hasMyRow = computed(() => !!props.viewerId && allRows.value.some((r) => r.user.id === props.viewerId))
+const myRow = computed(() => allRows.value.find(isMine))
+const hasMyRow = computed(() => !!myRow.value)
 const scrollToMine = () => {
-    if (!props.viewerId) return
-    rowEls.get(props.viewerId)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    if (!myRow.value) return
+    rowEls.get(rowKey(myRow.value))?.scrollIntoView({ block: 'center', behavior: 'smooth' })
 }
 
 // --- Reading and polling (unchanged from before the redesign): 15 s while running, paused while hidden, a grace
@@ -344,7 +357,9 @@ const load = async () => {
         // contestant, and a frozen one hide the real scores from its admin.
         if (props.viewerId) await ensureFreshSession()
         if (inFlight !== ctl) return
-        const res = await contestService.scoreboard(ctl.signal, props.slug)
+        const res = await (props.virtual
+            ? contestService.virtualScoreboard(ctl.signal, props.slug)
+            : contestService.scoreboard(ctl.signal, props.slug))
         if (inFlight !== ctl) return
         board.value = res.data.data
         updatedAt.value = Date.now()
@@ -392,8 +407,8 @@ watch(
     },
 )
 watch(
-    () => props.phase,
-    (phase, before) => {
+    [() => props.phase, () => props.virtual],
+    ([phase], [before]) => {
         graceLeft = before === 'RUNNING' && phase === 'ENDED' ? GRACE_POLLS : 0
         void load()
     },

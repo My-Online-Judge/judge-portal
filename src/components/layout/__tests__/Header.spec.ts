@@ -36,7 +36,7 @@ describe('Header nav', () => {
     it('has Problems and Contests but no Home', async () => {
         const w = await mountHeader([])
         const links = w.findAll('nav a')
-        expect(links.map((a) => a.text())).toEqual(['Problems', 'Contests'])
+        expect(links.map((a) => a.text())).toEqual(['Problems', 'Contests', 'Leaderboard'])
         expect(links[1]!.attributes('href')).toBe('/contests')
     })
 
