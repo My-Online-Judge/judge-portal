@@ -61,3 +61,27 @@ export async function readTestCaseZip(file: File): Promise<TestCaseZip | { error
     const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' })
     return { file: new File([blob], file.name, { type: 'application/zip' }), cases, ignored }
 }
+
+export interface FilePreview {
+    /** The start of the file, at most PREVIEW_BYTES of it. */
+    text: string
+    size: number
+}
+export interface TestCasePreview {
+    name: string
+    input: FilePreview
+    output: FilePreview
+}
+
+export const PREVIEW_BYTES = 2000
+
+/** The cases of a zip one by one, so that a large zip shows its first cases at once and never sits in memory whole. */
+export async function* previewTestCases({ file, cases }: TestCaseZip): AsyncGenerator<TestCasePreview> {
+    const zip = await JSZip.loadAsync(file)
+    const byName = new Map(Object.values(zip.files).filter((f) => !f.dir).map((f) => [baseName(f.name), f]))
+    const preview = async (name: string): Promise<FilePreview> => {
+        const bytes = (await byName.get(name)?.async('uint8array')) ?? new Uint8Array()
+        return { text: new TextDecoder().decode(bytes.subarray(0, PREVIEW_BYTES)), size: bytes.length }
+    }
+    for (const name of cases) yield { name, input: await preview(`${name}.in`), output: await preview(`${name}.out`) }
+}

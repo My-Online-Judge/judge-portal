@@ -158,6 +158,16 @@ describe('ProblemCreatePage', () => {
         expect(value('#tc-in-0')).toBe('typed')
     })
 
+    it('lists the test cases of a package with their content', async () => {
+        await pickPackage()
+        await loaded()
+        const cases = () => w.findAll('[aria-label="Test cases in the .zip"] li')
+        await vi.waitFor(() => expect(cases()).toHaveLength(2))
+        expect(cases()[0]!.text()).toContain('Shown to solvers')
+        expect(cases()[1]!.text()).not.toContain('Shown to solvers')
+        expect(cases()[1]!.findAll('pre').map((pre) => pre.text())).toEqual(['2.in', '2.out'])
+    })
+
     it('says why a zip is refused and keeps the typed pairs', async () => {
         await pickZip(['1.in'])
         expect(w.get('[role="alert"]').text()).toContain('no pair such as 1.in with 1.out')
@@ -224,7 +234,7 @@ describe('ProblemCreatePage', () => {
         expect(value('#pf-slug')).toBe('count-pairs')
         expect(value('#pf-time')).toBe('2000')
         expect(w.get('[data-testid="zip-summary"]').text()).toContain('2 test cases, 1 shown to solvers')
-        expect(w.get('details').attributes('open')).toBeDefined()
+        expect(w.findAll('details').find((d) => d.text().startsWith('Hint'))!.attributes('open')).toBeDefined()
         expect(h.importPackage).not.toHaveBeenCalled()
         expect(h.create).not.toHaveBeenCalled()
     })

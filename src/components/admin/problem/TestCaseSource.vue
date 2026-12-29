@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { ClipboardCopy, FileArchive, FileCode, Loader2, Upload, X } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import FileDropHint from '@/components/admin/problem/FileDropHint.vue'
+import TestCaseZipPreview from '@/components/admin/problem/TestCaseZipPreview.vue'
 import TestCaseEditor, { type TestCasePair } from '@/components/admin/problem/TestCaseEditor.vue'
 import { useFileDrop } from '@/composables/useFileDrop'
 import { formatSize } from '@/lib/fileSize'
@@ -150,6 +151,7 @@ const copySample = () => {
                     Remove
                 </Button>
             </div>
+            <TestCaseZipPreview v-if="zip" :zip="zip" />
             <template v-else>
                 <TestCaseEditor v-model="pairs" :error-id="error ? 'create-tc-error' : undefined" />
                 <p v-if="error" id="create-tc-error" class="text-xs text-destructive-ink">{{ error }}</p>
