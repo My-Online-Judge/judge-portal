@@ -19,6 +19,8 @@ import { Button } from '@/components/ui/button'
 
 const props = defineProps<{
     modelValue: TestCasePair[]
+    /** The element that says what is wrong; set while the cases are refused. */
+    errorId?: string
 }>()
 
 const emit = defineEmits<{
@@ -38,6 +40,14 @@ const setField = (index: number, key: keyof TestCasePair, value: string) => {
         'update:modelValue',
         props.modelValue.map((pair, i) => (i === index ? { ...pair, [key]: value } : pair)),
     )
+}
+
+// The box to fix: one half of a pair is typed, or nothing at all is.
+const isMissing = (pair: TestCasePair, index: number, key: keyof TestCasePair) => {
+    if (!props.errorId || pair[key].trim()) return undefined
+    const other = key === 'input' ? pair.output : pair.input
+    const allEmpty = props.modelValue.every((p) => !p.input.trim() && !p.output.trim())
+    return !!other.trim() || (allEmpty && index === 0) || undefined
 }
 
 const addPair = () => {
@@ -78,6 +88,8 @@ const removePair = (index: number) => {
                         class="font-mono"
                         placeholder="Input fed to the submission"
                         :model-value="pair.input"
+                        :aria-invalid="isMissing(pair, i, 'input')"
+                        :aria-describedby="isMissing(pair, i, 'input') && errorId"
                         @update:model-value="(v) => setField(i, 'input', String(v))"
                     />
                 </div>
@@ -89,6 +101,8 @@ const removePair = (index: number) => {
                         class="font-mono"
                         placeholder="Expected output"
                         :model-value="pair.output"
+                        :aria-invalid="isMissing(pair, i, 'output')"
+                        :aria-describedby="isMissing(pair, i, 'output') && errorId"
                         @update:model-value="(v) => setField(i, 'output', String(v))"
                     />
                 </div>

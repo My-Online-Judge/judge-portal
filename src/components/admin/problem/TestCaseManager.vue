@@ -33,16 +33,7 @@
             </div>
         </div>
 
-        <!-- Shown while files are dragged over the card -->
-        <div
-            v-if="dragging"
-            class="pointer-events-none m-2.5 flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-primary bg-primary-soft p-5 text-center text-info-ink"
-            aria-hidden="true"
-        >
-            <FileUp class="size-[22px]" />
-            <b class="text-sm font-semibold">Drop to import</b>
-            <span class="text-xs text-muted-foreground">A .zip with 1.in / 1.out pairs</span>
-        </div>
+        <FileDropHint v-if="dragging" />
 
         <ListStateShell
             :loading="loading"
@@ -163,17 +154,20 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, reactive } from 'vue'
 import axios from 'axios'
-import { Download, Eye, FileUp, Loader2, Lock, Pencil, Plus, Trash2, Upload } from 'lucide-vue-next'
+import { Download, Eye, Loader2, Lock, Pencil, Plus, Trash2, Upload } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import ListStateShell from '@/components/common/ListStateShell.vue'
 import RowActionsMenu from '@/components/common/RowActionsMenu.vue'
 import type { RowAction } from '@/components/common/rowActions'
+import FileDropHint from '@/components/admin/problem/FileDropHint.vue'
 import TestCaseDialog from '@/components/admin/problem/TestCaseDialog.vue'
+import { useFileDrop } from '@/composables/useFileDrop'
 import { useToast } from '@/composables/useToast'
 import { getErrorMessage } from '@/lib/errorMessage'
 import { downloadText } from '@/lib/download'
+import { formatSize } from '@/lib/fileSize'
 import testCaseService from '@/services/testCaseService'
 import type { TestCaseSummary } from '@/types/testCase'
 
@@ -221,12 +215,6 @@ const summary = computed(() => {
 })
 
 const firstLine = (s: string) => s.split('\n')[0]
-
-const formatSize = (bytes: number) => {
-    if (bytes < 1024) return `${bytes} B`
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-    return `${(bytes / 1024 / 1024).toFixed(1)} MB`
-}
 
 let controller: AbortController | null = null
 
@@ -380,34 +368,14 @@ const pickZip = (file: File | null) => {
 
 const onZipPick = (e: Event) => pickZip((e.target as HTMLInputElement).files?.[0] ?? null)
 
-// Drop zone: the whole card takes a dragged .zip, through the same confirm as the picker.
-const dragging = ref(false)
-const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files')
-
-const onDragOver = (e: DragEvent) => {
-    if (!props.canManage || busy.value || !hasFiles(e)) return
-    e.preventDefault()
-    dragging.value = true
-}
-
-const onDragLeave = (e: DragEvent) => {
-    const card = e.currentTarget as HTMLElement | null
-    if (card && e.relatedTarget instanceof Node && card.contains(e.relatedTarget)) return
-    dragging.value = false
-}
-
-const onDrop = (e: DragEvent) => {
-    if (!dragging.value) return
-    e.preventDefault()
-    dragging.value = false
-    const file = e.dataTransfer?.files?.[0]
-    if (!file) return
-    if (!file.name.toLowerCase().endsWith('.zip')) {
-        errorToast('Only .zip files can be imported', { description: `${file.name} isn't a .zip.` })
-        return
-    }
-    pickZip(file)
-}
+// The whole card takes a dragged .zip, through the same confirm as the picker.
+const { dragging, onDragOver, onDragLeave, onDrop } = useFileDrop(
+    () => props.canManage && !busy.value,
+    (file) => {
+        if (file.name.toLowerCase().endsWith('.zip')) pickZip(file)
+        else errorToast('Only .zip files can be imported', { description: `${file.name} isn't a .zip.` })
+    },
+)
 
 const clearZip = () => {
     zipFile.value = null

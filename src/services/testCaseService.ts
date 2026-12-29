@@ -3,6 +3,7 @@ import type { AxiosResponse } from 'axios'
 import type { ApiResponse } from '@/types/common'
 import type { TestCase, TestCaseSummary } from '@/types/testCase'
 import { API_ROUTES } from '@/constants/apiPath'
+import { UPLOAD_TIMEOUT_MS } from '@/constants/upload'
 
 const MULTIPART = { headers: { 'Content-Type': 'multipart/form-data' } }
 
@@ -47,7 +48,8 @@ class TestCaseService {
     importTestCases(slug: string, zip: File): Promise<AxiosResponse<ApiResponse<TestCaseSummary[]>>> {
         const fd = new FormData()
         fd.append('file', zip)
-        return axiosClient.post<ApiResponse<TestCaseSummary[]>>(API_ROUTES.PROBLEMS.TEST_CASES_IMPORT(slug), fd, MULTIPART)
+        return axiosClient.post<ApiResponse<TestCaseSummary[]>>(
+            API_ROUTES.PROBLEMS.TEST_CASES_IMPORT(slug), fd, { ...MULTIPART, timeout: UPLOAD_TIMEOUT_MS })
     }
 
     // Delete a single test case by id.

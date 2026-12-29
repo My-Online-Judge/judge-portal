@@ -8,8 +8,9 @@ const props = withDefaults(
         dirty: boolean
         summary?: string
         saving?: boolean
+        saveLabel?: string
     }>(),
-    { summary: undefined, saving: false },
+    { summary: undefined, saving: false, saveLabel: 'Save changes' },
 )
 
 const emit = defineEmits<{ save: []; discard: [] }>()
@@ -49,7 +50,7 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
             @click="emit('save')"
         >
             <Loader2 v-if="saving" class="size-4 animate-spin" aria-hidden="true" />
-            Save changes
+            {{ saveLabel }}
             <kbd aria-hidden="true" class="rounded-sm bg-[color-mix(in_oklch,currentColor_14%,transparent)] px-1.5 py-px font-mono text-xs opacity-75">{{ shortcut }}</kbd>
         </Button>
     </div>
