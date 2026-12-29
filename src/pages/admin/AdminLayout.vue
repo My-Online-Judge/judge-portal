@@ -173,7 +173,8 @@
 
                 <!-- Routed content: pages own their max-width; sticky bars pin to this scroller -->
                 <main class="flex-1 overflow-x-hidden overflow-y-auto bg-background">
-                    <div class="mx-auto w-full max-w-[84rem] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                    <!-- Clipped here too: a hidden overflow still scrolls when focus moves, and painted buttons reach past the edge. -->
+                    <div class="mx-auto w-full max-w-[84rem] overflow-x-clip px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
                         <RouterView />
                     </div>
                 </main>

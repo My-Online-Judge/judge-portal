@@ -34,7 +34,7 @@ defineProps<{
         <h1 class="font-display text-2xl text-foreground">{{ title }}</h1>
         <p v-if="description" class="mt-2 max-w-[64ch] text-sm leading-relaxed text-muted-foreground">{{ description }}</p>
       </div>
-      <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center gap-2">
+      <div v-if="$slots.actions" class="flex flex-wrap items-center gap-2">
         <slot name="actions" />
       </div>
     </div>

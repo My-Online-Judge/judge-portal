@@ -7,13 +7,15 @@ export interface TestCaseZip {
     cases: string[]
     /** Files the judge does not use: no partner, or another extension. */
     ignored: string[]
+    /** The cases shown to solvers, when the zip is a problem package that names them. */
+    samples?: string[]
 }
 
 // The server's limits (problem-service FileUtil and its multipart limit).
 const MAX_ZIP_BYTES = 50 * 1024 * 1024
 const MAX_ENTRIES = 1000
 
-const baseName = (path: string) => path.split(/[\\/]/).pop() ?? ''
+export const baseName = (path: string) => path.split(/[\\/]/).pop() ?? ''
 
 // macOS adds a "._1.in" beside "1.in" in a __MACOSX folder. The server would pair them into cases of their own.
 const isMacMetadata = (path: string) => /(^|[\\/])__MACOSX[\\/]/.test(path) || /^\._|^\.DS_Store$/.test(baseName(path))
@@ -58,4 +60,28 @@ export async function readTestCaseZip(file: File): Promise<TestCaseZip | { error
     metadata.forEach((f) => zip.remove(f.name))
     const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' })
     return { file: new File([blob], file.name, { type: 'application/zip' }), cases, ignored }
+}
+
+export interface FilePreview {
+    /** The start of the file, at most PREVIEW_BYTES of it. */
+    text: string
+    size: number
+}
+export interface TestCasePreview {
+    name: string
+    input: FilePreview
+    output: FilePreview
+}
+
+export const PREVIEW_BYTES = 2000
+
+/** The cases of a zip one by one, so that a large zip shows its first cases at once and never sits in memory whole. */
+export async function* previewTestCases({ file, cases }: TestCaseZip): AsyncGenerator<TestCasePreview> {
+    const zip = await JSZip.loadAsync(file)
+    const byName = new Map(Object.values(zip.files).filter((f) => !f.dir).map((f) => [baseName(f.name), f]))
+    const preview = async (name: string): Promise<FilePreview> => {
+        const bytes = (await byName.get(name)?.async('uint8array')) ?? new Uint8Array()
+        return { text: new TextDecoder().decode(bytes.subarray(0, PREVIEW_BYTES)), size: bytes.length }
+    }
+    for (const name of cases) yield { name, input: await preview(`${name}.in`), output: await preview(`${name}.out`) }
 }

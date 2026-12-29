@@ -30,7 +30,7 @@ An online judge for competitive programming: submit code, run it against test ca
 - A finished contest can be taken as a virtual contest: the same length, against the reader's own clock. Submissions count as practice, and only that reader sees their row among the official standings of the same minute. Starting again replaces the last one.
 - The Leaderboard ranks everyone by public problems solved, practice and contests alike. It has no rating.
 - Once a contest is over, an admin who may read every submission can compare its accepted solutions and read two alike ones side by side. The page calls a high score a reason to read both, never proof of copying.
-- Problem statements and sample tests are authored in the admin console with a rich-text editor; test cases are typed or uploaded as a zip, when the problem is created or later. Submissions have a cooldown between attempts.
+- Problem statements and sample tests are authored in the admin console with a rich-text editor; test cases are typed or uploaded as a zip, when the problem is created or later. Importing a problem package fills the create form, and the problem exists only once the admin creates it. In the edit form, changes to test cases and the checker are saved right away, apart from the rest. Submissions have a cooldown between attempts.
 - Judge servers report heartbeats; the admin console shows which are online, stale or offline.
 - The portal is a static Vue 3 build served behind an HTTPS edge, calling the API at `/api/v1/**`. Local stack: `judge-deployment` (Docker Compose); portal dev server: `npm run dev` in `judge-portal`.
 

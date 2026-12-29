@@ -24,7 +24,7 @@ const destructive = computed(() => props.items.filter((i) => i.destructive))
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button variant="ghost" size="icon-sm" :aria-label="`Actions for ${label}`">
+      <Button type="button" variant="ghost" size="icon-sm" :aria-label="`Actions for ${label}`">
         <Ellipsis />
       </Button>
     </DropdownMenuTrigger>

@@ -71,7 +71,16 @@
 
             <!-- Edit mode -->
             <form v-if="isEditing" ref="form" class="flex flex-col gap-4" novalidate @submit.prevent="save">
-                <ProblemFormFields v-model="editPayload" v-model:errors="errors" mode="edit" />
+                <ProblemFormFields v-model="editPayload" v-model:errors="errors" mode="edit">
+                    <!-- The edit form already asks for problem:update, as these two cards do. -->
+                    <template #after-samples>
+                        <p class="text-sm text-muted-foreground">
+                            Changes to test cases and the checker are saved right away. Cancel doesn't undo them.
+                        </p>
+                        <TestCaseManager :slug="problem.problemSlug" can-manage />
+                        <CheckerCard :slug="problem.problemSlug" />
+                    </template>
+                </ProblemFormFields>
 
                 <div class="flex items-center justify-end gap-2 border-t border-border pt-4">
                     <Button type="button" variant="secondary" :disabled="submitting" @click="requestCancelEdit">

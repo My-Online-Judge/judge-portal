@@ -14,7 +14,7 @@
             <div class="flex min-h-60 flex-col items-center justify-center gap-3 px-5 py-10 text-center">
                 <h4 class="text-base font-semibold text-foreground">Couldn't load this list</h4>
                 <p class="max-w-prose text-base text-ink-2">{{ error }}</p>
-                <Button variant="outline" @click="retry">
+                <Button type="button" variant="outline" @click="retry">
                     <RotateCw class="size-4" />
                     Retry
                 </Button>
@@ -31,7 +31,7 @@
                         <template v-else>No results match your filters</template>
                     </h4>
                     <p class="max-w-prose text-base text-ink-2">Try a different word, or remove a filter.</p>
-                    <Button variant="outline" @click="emit('clear-filters')">Clear filters</Button>
+                    <Button type="button" variant="outline" @click="emit('clear-filters')">Clear filters</Button>
                 </template>
                 <template v-else>
                     <h4 class="text-base font-semibold text-foreground">{{ emptyTitle ?? 'Nothing here yet' }}</h4>
@@ -52,7 +52,7 @@
                 <TriangleAlert class="size-4" />
                 Couldn't refresh. Showing the last results.
             </span>
-            <Button variant="outline" size="sm" @click="retry">
+            <Button type="button" variant="outline" size="sm" @click="retry">
                 <RotateCw class="size-4" />
                 Retry
             </Button>

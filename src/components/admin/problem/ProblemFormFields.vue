@@ -52,7 +52,7 @@ const emit = defineEmits<{
     (e: 'update:errors', value: Record<string, string>): void
 }>()
 
-// The create page puts its test cases here, next to the samples they are often copied from.
+// The page puts the test cases here, next to the samples they are often copied from.
 defineSlots<{ 'after-samples'?: () => unknown }>()
 
 // Emit a shallow-merged copy so the parent's v-model stays the source of truth.

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { readTestCaseZip, type TestCaseZip } from '@/lib/testCaseZip'
+import { PREVIEW_BYTES, previewTestCases, readTestCaseZip, type TestCaseZip } from '@/lib/testCaseZip'
 
 const zipOf = async (names: string[], file = 'cases.zip') => {
     const zip = new JSZip()
@@ -50,5 +50,19 @@ describe('readTestCaseZip', () => {
         const big = new File(['x'], 'big.zip')
         Object.defineProperty(big, 'size', { value: 51 * 1024 * 1024 })
         expect(await readTestCaseZip(big)).toEqual({ error: 'big.zip is larger than 50 MB.' })
+    })
+})
+
+describe('previewTestCases', () => {
+    it('gives the start and the full size of each file, in the order of the cases', async () => {
+        const zip = new JSZip()
+        zip.file('tests/2.in', 'a'.repeat(PREVIEW_BYTES + 5)).file('tests/2.out', '').file('1.in', '5 5').file('1.out', '3')
+        const read = (await readTestCaseZip(new File([await zip.generateAsync({ type: 'arraybuffer' })], 'a.zip'))) as TestCaseZip
+        const rows = []
+        for await (const row of previewTestCases(read)) rows.push(row)
+        expect(rows).toEqual([
+            { name: '1', input: { text: '5 5', size: 3 }, output: { text: '3', size: 1 } },
+            { name: '2', input: { text: 'a'.repeat(PREVIEW_BYTES), size: PREVIEW_BYTES + 5 }, output: { text: '', size: 0 } },
+        ])
     })
 })

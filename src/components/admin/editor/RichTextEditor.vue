@@ -73,12 +73,16 @@
         </div>
 
         <EditorContent :editor="editor" />
+
+        <p v-if="unsupported" class="border-t border-border px-3 py-2 text-xs text-warning-ink">
+            This text has {{ unsupported }}, which the editor can't show. They are kept as long as you don't edit this field.
+        </p>
     </div>
 </template>
 
 <script setup lang="ts">
 import { Button } from '@/components/ui/button'
-import { watch, onBeforeUnmount } from 'vue'
+import { computed, watch, onBeforeUnmount } from 'vue'
 import { useEditor, EditorContent } from '@tiptap/vue-3'
 import { richTextExtensions } from './extensions'
 import {
@@ -173,6 +177,13 @@ const setLink = () => {
     }
     instance.chain().focus().extendMarkRange('link').toggleLink({ href: url }).run()
 }
+
+// Statements written elsewhere can hold these. The editor's schema drops them, but only once the text is edited here.
+const unsupported = computed(() => {
+    if (!props.editable) return ''
+    const found = [/<table\b/i.test(props.modelValue) && 'tables', /<img\b/i.test(props.modelValue) && 'images']
+    return found.filter(Boolean).join(' and ')
+})
 
 const btnClass = (active?: boolean) =>
     cn(
