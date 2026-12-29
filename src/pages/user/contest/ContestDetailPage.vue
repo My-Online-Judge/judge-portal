@@ -66,6 +66,7 @@
                 </dl>
                 <div class="contest-hero-details flex flex-wrap items-center gap-3">
                     <EnrollmentAction :contest="contest" primary @changed="onChanged" />
+                    <VirtualContestAction :contest="contest" :running="virtualRunning" :offset-ms="offsetMs" @started="onChanged" />
                     <!-- Registration stays open while a required contest runs: the clock does not wait for late joiners. -->
                     <span v-if="mustRegister && contest.enrollment !== 'INVITE'"
                         class="text-sm text-ink-2">Registration is still open; the clock started at the start time.</span>
@@ -147,9 +148,10 @@
                 </TabsContent>
 
                 <TabsContent value="standings" class="mt-5">
-                    <!-- Mounted only while shown: it polls every 15 s while the contest runs. -->
-                    <ContestScoreboard v-if="tab === 'standings'" :slug="contest.slug" :phase="contest.phase"
-                        :ends-at="contest.endsAt" :offset-ms="offsetMs" :viewer-id="authStore.user?.id ?? null"
+                    <!-- Mounted only while shown: it polls every 15 s while the contest (or the viewer's virtual one) runs. -->
+                    <ContestScoreboard v-if="tab === 'standings'" :slug="contest.slug" :phase="virtualRunning ? 'RUNNING' : contest.phase"
+                        :virtual="contest.virtualRun !== null"
+                        :ends-at="contest.virtualRun?.endsAt ?? contest.endsAt" :offset-ms="offsetMs" :viewer-id="authStore.user?.id ?? null"
                         :can-open-problems="contest.problems.length > 0 && contest.phase !== 'UPCOMING'" :can-manage="canManage" />
                 </TabsContent>
 
@@ -179,10 +181,12 @@ import ContestStatus from '@/components/contest/ContestStatus.vue'
 import ContestMessages from '@/components/contest/ContestMessages.vue'
 import ContestScoreboard from '@/components/contest/ContestScoreboard.vue'
 import EnrollmentAction from '@/components/contest/EnrollmentAction.vue'
+import VirtualContestAction from '@/components/contest/VirtualContestAction.vue'
 import contestService from '@/services/contestService'
 import { ensureFreshSession } from '@/api/refreshSession'
 import { useAuthStore } from '@/stores/auth'
 import { useContestMessages } from '@/composables/useContestMessages'
+import { useVirtualRun } from '@/composables/useVirtualRun'
 import { ENROLLMENT_NAMES, isPrivate, needsRegistration } from '@/lib/contestEnrollment'
 import { formatContestDate, formatDuration, serverOffsetMs } from '@/lib/contestTime'
 import { ROUTE_PATH } from '@/constants/routePath'
@@ -203,6 +207,7 @@ const initialTab = (): Tab => {
 const state = ref<'loading' | 'ready' | 'notFound' | 'error'>('loading')
 const contest = shallowRef<ContestDetail | null>(null)
 const offsetMs = ref(0)
+const virtualRunning = useVirtualRun(() => contest.value?.virtualRun, offsetMs)
 const tab = ref<Tab>(initialTab())
 
 const tries = (n: number) => (n === 1 ? '1 try' : `${n} tries`)
@@ -271,8 +276,8 @@ const load = async ({ quiet = false } = {}): Promise<boolean> => {
         if (mine !== seq) return false
         const res = await contestService.get(ctl.signal, slug.value)
         if (mine !== seq) return false
-        contest.value = res.data.data
         offsetMs.value = serverOffsetMs(res.data.data.serverTime, Date.now())
+        contest.value = res.data.data
         state.value = 'ready'
         return true
     } catch (err) {
@@ -297,7 +302,7 @@ const { messages, error: messagesError, refresh: refreshMessages } = useContestM
     action: () => ({ label: 'Open', onClick: () => (tab.value = 'messages') }),
 })
 
-/** A register or withdraw landed: read the contest again (its count, the viewer's flag, the problems it now shows). */
+/** A register, a withdraw or a virtual start landed: read the contest again for all that changed with it. */
 const onChanged = () => void load({ quiet: true })
 
 // A countdown reached its end: read the contest again for its new phase. A read that fails (a network blip), or a

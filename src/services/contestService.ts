@@ -4,7 +4,7 @@ import type { ApiResponse } from '@/types/common'
 import type { Problem } from '@/types/problem'
 import type {
     ContestDetail, ContestList, ContestMessages, ContestPayload, ContestSummary, EnrollmentRow, EnrollmentState, InviteResult,
-    Scoreboard,
+    Scoreboard, VirtualRun,
 } from '@/types/contest'
 import { API_ROUTES } from '@/constants/apiPath'
 
@@ -36,6 +36,16 @@ class ContestService {
     // Public: labels and rows by rank; before the start the labels come with no rows.
     scoreboard(signal: AbortSignal, slug: string): Promise<AxiosResponse<ApiResponse<Scoreboard>>> {
         return axiosClient.get(API_ROUTES.CONTESTS.SCOREBOARD(slug), { signal })
+    }
+
+    // Signed in: starts a virtual contest of a finished contest, or answers the one still going.
+    startVirtual(slug: string): Promise<AxiosResponse<ApiResponse<VirtualRun>>> {
+        return axiosClient.post(API_ROUTES.CONTESTS.VIRTUAL(slug))
+    }
+
+    // Signed in: the board as it stood this far into the contest, with the caller's virtual contest on it.
+    virtualScoreboard(signal: AbortSignal, slug: string): Promise<AxiosResponse<ApiResponse<Scoreboard>>> {
+        return axiosClient.get(API_ROUTES.CONTESTS.VIRTUAL_SCOREBOARD(slug), { signal })
     }
 
     // contest:update: shows contestants the real scores, for good. A contest that has not ended is a 409.

@@ -47,7 +47,14 @@ export interface ProblemProgress {
     attempts: number
 }
 
+/** The viewer's latest virtual contest: the finished contest taken against their own clock. */
+export interface VirtualRun {
+    startedAt: string
+    endsAt: string
+}
+
 export interface ContestDetail {
+    id: string
     slug: string
     title: string
     description: string | null
@@ -71,6 +78,8 @@ export interface ContestDetail {
     freezeAt: string | null
     /** Whether contestants see a frozen scoreboard now. */
     frozen: boolean
+    /** Going on or finished; null when the viewer has none, or the contest is not over. */
+    virtualRun: VirtualRun | null
 }
 
 /** The answer to a register or withdraw. */
@@ -117,6 +126,8 @@ export interface ScoreboardRow {
     penalty: number
     /** A cell per label the contestant has something counted on. */
     problems: Record<string, ScoreboardCell>
+    /** The viewer's virtual contest, on their own virtual standings only. */
+    virtual: boolean
 }
 
 export interface Scoreboard {

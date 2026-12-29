@@ -39,6 +39,8 @@ export const API_ROUTES = {
         DETAIL: (slug: string) => `/contests/${encodeURIComponent(slug)}`,
         PROBLEM: (slug: string, label: string) => `/contests/${encodeURIComponent(slug)}/problems/${encodeURIComponent(label)}`,
         SCOREBOARD: (slug: string) => `/contests/${encodeURIComponent(slug)}/scoreboard`,
+        VIRTUAL: (slug: string) => `/contests/${encodeURIComponent(slug)}/virtual`,
+        VIRTUAL_SCOREBOARD: (slug: string) => `/contests/${encodeURIComponent(slug)}/virtual/scoreboard`,
         ENROLL: (slug: string) => `/contests/${encodeURIComponent(slug)}/enroll`,
         ENROLLMENTS: (slug: string) => `/contests/${encodeURIComponent(slug)}/enrollments`,
         ENROLLMENT: (slug: string, userId: string) =>
@@ -50,6 +52,9 @@ export const API_ROUTES = {
         QUESTIONS: (slug: string) => `/contests/${encodeURIComponent(slug)}/questions`,
         ANSWER: (slug: string, id: string) => `/contests/${encodeURIComponent(slug)}/questions/${encodeURIComponent(id)}/answer`,
     },
+    LEADERBOARD: {
+        ROOT: '/leaderboard',
+    },
     LANGUAGES: {
         ROOT: '/languages',
         ALL: '/languages/all',
@@ -58,6 +63,7 @@ export const API_ROUTES = {
     SUBMISSIONS: {
         ROOT: '/submissions',
         RUN: '/submissions/run',
+        SIMILARITY: '/submissions/similarity',
         DETAIL: (id: string) => `/submissions/${id}`,
         STREAM: (id: string) => `/submissions/${id}/stream`,
         REJUDGE: (id: string) => `/submissions/${id}/rejudge`,

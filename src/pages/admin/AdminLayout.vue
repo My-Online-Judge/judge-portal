@@ -340,6 +340,8 @@ const crumbs = computed<Crumb[]>(() => {
             return [adminCrumb, problemsCrumb, { label: String(route.params.slug ?? ''), mono: true }]
         case 'AdminContests':
             return [adminCrumb, { label: 'Contests' }]
+        case 'AdminContestSimilarity':
+            return [adminCrumb, { label: 'Contests', to: { name: 'AdminContests' } }, { label: String(route.params.slug ?? ''), mono: true }]
         case 'AdminSubmissions':
             return [adminCrumb, { label: 'Submissions' }]
         case 'AdminJudgeServers':

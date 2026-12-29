@@ -116,10 +116,10 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { isAxiosError } from 'axios'
 import { watchDebounced } from '@vueuse/core'
-import { Pencil, Plus, Search, Trash2, Users } from 'lucide-vue-next'
+import { GitCompare, Pencil, Plus, Search, Trash2, Users } from 'lucide-vue-next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -143,6 +143,7 @@ import { ROUTE_PATH } from '@/constants/routePath'
 import type { ContestPhase, ContestSummary } from '@/types/contest'
 
 const authStore = useAuthStore()
+const router = useRouter()
 const { success: successToast, error: errorToast } = useToast()
 
 const canCreate = computed(() => authStore.hasPermission('contest:create'))
@@ -230,6 +231,13 @@ const rowActions = (c: ContestSummary): RowAction[] => {
     if (canUpdate.value) items.push({ label: 'Edit', icon: Pencil, onSelect: () => openEdit(c) })
     if (canUpdate.value && needsRegistration(c.enrollment)) {
         items.push({ label: 'Participants', icon: Users, onSelect: () => openParticipants(c) })
+    }
+    if (authStore.hasPermission('submission:read_any') && c.status === 'PUBLISHED' && c.phase === 'ENDED') {
+        items.push({
+            label: 'Compare solutions',
+            icon: GitCompare,
+            onSelect: () => void router.push({ name: 'AdminContestSimilarity', params: { slug: c.slug } }),
+        })
     }
     if (canDelete.value) {
         // The server refuses to delete a published contest that has started, so the item says what to do instead.

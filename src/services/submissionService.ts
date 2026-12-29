@@ -6,6 +6,7 @@ import type { UserStats } from '@/types/profile'
 import type {
     RunRequest,
     RunResponse,
+    SimilarityReport,
     Submission,
     SubmissionListItem,
     SubmissionRequest,
@@ -14,6 +15,8 @@ import type {
 
 // A run waits for the sandboxes: above the server's 45 s wait, well above the client's 10 s default.
 const RUN_TIMEOUT_MS = 60_000
+// Up to 1,000 sources compared with each other in one request.
+const SIMILARITY_TIMEOUT_MS = 60_000
 
 class SubmissionService {
     submit(req: SubmissionRequest): Promise<AxiosResponse<ApiResponse<Submission>>> {
@@ -29,6 +32,15 @@ class SubmissionService {
     // Every submission, newest first (submission:read_any). Undefined filters are left out.
     search(signal: AbortSignal, params: SubmissionSearchParams): Promise<AxiosResponse<ApiResponse<SubmissionListItem[]>>> {
         return axiosClient.get(API_ROUTES.SUBMISSIONS.ROOT, { params, signal })
+    }
+
+    // Compares the accepted solutions of a contest's problem with each other (submission:read_any). Nothing is stored.
+    similarity(signal: AbortSignal, contestId: string, problemSlug: string): Promise<AxiosResponse<ApiResponse<SimilarityReport>>> {
+        return axiosClient.get(API_ROUTES.SUBMISSIONS.SIMILARITY, {
+            params: { contestId, problemSlug },
+            signal,
+            timeout: SIMILARITY_TIMEOUT_MS,
+        })
     }
 
     // Public per-user statistics; the server hides non-visible problem slugs from non-owners.

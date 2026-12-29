@@ -129,3 +129,29 @@ export const getSubmissionStatus = (status: number): string => {
 
 export const isTerminalStatus = (status: number): boolean =>
     status !== SubmissionResult.PENDING && status !== SubmissionResult.JUDGING
+
+/** One of two alike solutions. Its code is read by submission id. */
+export interface SimilaritySide {
+    submissionId: string
+    userId: string
+    /** Null when identity does not know the user or is down. */
+    username: string | null
+    language: string
+}
+
+export interface SimilarityPair {
+    percent: number
+    left: SimilaritySide
+    right: SimilaritySide
+}
+
+export interface SimilarityReport {
+    /** Contestants compared, by their last accepted solution. */
+    compared: number
+    /** Solutions left out: too short to tell anything. */
+    tooShort: number
+    /** Whether there were more solutions than one report compares. */
+    truncated: boolean
+    /** The most alike first. */
+    pairs: SimilarityPair[]
+}

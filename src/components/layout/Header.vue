@@ -6,7 +6,7 @@
 
             <RouterLink to="/problems" class="flex min-h-11 items-center gap-2.5 rounded-sm" aria-label="My Online Judge, problems">
                 <span class="brand-terminal" aria-hidden="true"><Terminal class="size-5" /></span>
-                <span class="flex flex-col"><span class="font-display text-lg text-foreground">MOJ<span class="text-[var(--sakura)]">.</span></span><span class="hidden text-xs text-muted-foreground sm:block">Online judge</span></span>
+                <span class="flex flex-col"><span class="font-display text-lg text-foreground">MOJ<span class="text-[var(--sakura)]">.</span></span><span class="hidden text-xs whitespace-nowrap text-muted-foreground sm:block md:hidden lg:block">Online judge</span></span>
             </RouterLink>
 
             <nav aria-label="Main" class="hidden items-center md:flex md:gap-2">
@@ -75,7 +75,7 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button'
 import { computed, onMounted } from 'vue'
-import { History, ListChecks, ShieldCheck, Settings, LogOut, Trophy, UserRound, Terminal, LogIn } from 'lucide-vue-next'
+import { History, ListChecks, Medal, ShieldCheck, Settings, LogOut, Trophy, UserRound, Terminal, LogIn } from 'lucide-vue-next'
 import LoginModal from '@/components/auth/LoginModal.vue'
 import { useLoginPrompt } from '@/composables/useLoginPrompt'
 import ThemeMenu from '@/components/layout/ThemeMenu.vue'
@@ -109,6 +109,7 @@ const isAdmin = computed(() => ADMIN_ANY.some((p) => authStore.hasPermission(p))
 const navItems = computed(() => [
     { to: ROUTE_PATH.PROBLEM as string, label: 'Problems', icon: ListChecks },
     { to: ROUTE_PATH.CONTESTS as string, label: 'Contests', icon: Trophy },
+    { to: ROUTE_PATH.LEADERBOARD as string, label: 'Leaderboard', icon: Medal },
     ...(isAdmin.value ? [{ to: ROUTE_PATH.ADMIN as string, label: 'Admin', icon: ShieldCheck }] : []),
 ])
 
