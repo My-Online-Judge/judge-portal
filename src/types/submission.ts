@@ -50,6 +50,9 @@ export interface TestCaseResult {
     realTime: number | null
     memory: number | null
     sample: boolean
+    /** Only on a problem with points. */
+    points?: number | null
+    subtask?: number | null
     // Present only for sample (open) rows; hidden rows never carry them.
     input?: string | null
     expectedOutput?: string | null
@@ -64,6 +67,9 @@ export interface Submission extends BaseModel {
     errorMessage: string
     cpuTime: number
     memory: number
+    /** Points earned of maxScore; both null when the problem has no points. */
+    score?: number | null
+    maxScore?: number | null
     details: TestCaseResult[] | null
     language: Language
     problemSlug: string
@@ -83,6 +89,8 @@ export interface SubmissionListItem {
     status: number
     cpuTime: number | null
     memory: number | null
+    score?: number | null
+    maxScore?: number | null
 }
 
 /** The admin search's filters; `result` is a status code, `from` and `to` are inclusive ISO dates (yyyy-mm-dd). */

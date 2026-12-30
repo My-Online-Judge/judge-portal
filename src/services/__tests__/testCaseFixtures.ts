@@ -9,6 +9,8 @@ export const summaryFixture = (over: Partial<TestCaseSummary> = {}): TestCaseSum
     outputSize: 2,
     inputPreview: '1 2\n',
     outputPreview: '3\n',
+    points: 0,
+    subtask: null,
     ...over,
 })
 

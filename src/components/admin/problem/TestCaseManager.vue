@@ -21,6 +21,10 @@
                     <Plus class="size-4" />
                     Add test case
                 </Button>
+                <Button type="button" size="sm" variant="secondary" :disabled="busy || !testCases.length" @click="pointsOpen = true">
+                    <Scale class="size-4" />
+                    Points
+                </Button>
                 <input
                     ref="zipInput"
                     type="file"
@@ -52,6 +56,7 @@
                             <th class="w-12 pl-3.5">#</th>
                             <th>Input</th>
                             <th>Expected output</th>
+                            <th v-if="totalPoints" class="w-28">Points</th>
                             <th class="w-[150px]">Visibility</th>
                             <th v-if="canManage" class="w-11"><span class="sr-only">Actions</span></th>
                         </tr>
@@ -66,6 +71,10 @@
                             <td class="h-[52px] max-w-[16rem]">
                                 <span class="block truncate font-mono text-xs text-foreground">{{ firstLine(tc.outputPreview) }}</span>
                                 <span class="text-xs text-muted-foreground tabular-nums">{{ formatSize(tc.outputSize) }}</span>
+                            </td>
+                            <td v-if="totalPoints" class="h-[52px]">
+                                <span class="block text-sm text-foreground tabular-nums">{{ tc.points }}</span>
+                                <span v-if="tc.subtask != null" class="text-xs text-muted-foreground tabular-nums">Subtask {{ tc.subtask }}</span>
                             </td>
                             <td class="h-[52px]">
                                 <span class="flex items-center gap-2 text-sm">
@@ -115,6 +124,8 @@
             @save="onSave"
         />
 
+        <TestCasePointsDialog v-model:open="pointsOpen" :test-cases="testCases" :busy="saving" @save="onSavePoints" />
+
         <!-- Hidden to sample -->
         <ConfirmDialog
             :open="openOpen"
@@ -154,7 +165,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, reactive } from 'vue'
 import axios from 'axios'
-import { Download, Eye, Loader2, Lock, Pencil, Plus, Trash2, Upload } from 'lucide-vue-next'
+import { Download, Eye, Loader2, Lock, Pencil, Plus, Scale, Trash2, Upload } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
@@ -163,13 +174,14 @@ import RowActionsMenu from '@/components/common/RowActionsMenu.vue'
 import type { RowAction } from '@/components/common/rowActions'
 import FileDropHint from '@/components/admin/problem/FileDropHint.vue'
 import TestCaseDialog from '@/components/admin/problem/TestCaseDialog.vue'
+import TestCasePointsDialog from '@/components/admin/problem/TestCasePointsDialog.vue'
 import { useFileDrop } from '@/composables/useFileDrop'
 import { useToast } from '@/composables/useToast'
 import { getErrorMessage } from '@/lib/errorMessage'
 import { downloadText } from '@/lib/download'
 import { formatSize } from '@/lib/fileSize'
 import testCaseService from '@/services/testCaseService'
-import type { TestCaseSummary } from '@/types/testCase'
+import type { TestCasePoints, TestCaseSummary } from '@/types/testCase'
 
 // Files over 1 MiB are replaced through file pickers instead of edited inline.
 const EDIT_LIMIT_BYTES = 1048576
@@ -197,6 +209,7 @@ const dialogMode = ref<'add' | 'edit'>('add')
 const dialogInitial = ref<{ input: string; output: string } | null>(null)
 const dialogOversized = ref(false)
 const editing = ref<TestCaseSummary | null>(null)
+const pointsOpen = ref(false)
 
 // Targets stay set after their dialog closes so the title survives the close animation.
 const openTarget = ref<TestCaseSummary | null>(null)
@@ -208,10 +221,12 @@ const zipName = ref('')
 const zipInput = ref<HTMLInputElement | null>(null)
 const zipFile = ref<File | null>(null)
 
+const totalPoints = computed(() => testCases.value.reduce((sum, t) => sum + t.points, 0))
 const summary = computed(() => {
     const n = testCases.value.length
     const m = testCases.value.filter((t) => t.sample).length
-    return `${n} ${n === 1 ? 'test' : 'tests'}: ${m} sample, ${n - m} hidden`
+    const points = totalPoints.value ? `, ${totalPoints.value} points` : ''
+    return `${n} ${n === 1 ? 'test' : 'tests'}: ${m} sample, ${n - m} hidden${points}`
 })
 
 const firstLine = (s: string) => s.split('\n')[0]
@@ -319,6 +334,20 @@ const onSave = async ({ input, output }: { input: Blob; output: Blob }) => {
         await load()
     } catch (e) {
         triggerToast(getErrorMessage(e, 'Could not save the test case.'), 'error')
+    } finally {
+        saving.value = false
+    }
+}
+
+const onSavePoints = async (points: Record<string, TestCasePoints>) => {
+    saving.value = true
+    try {
+        await testCaseService.setPoints(props.slug, points)
+        triggerToast('Points saved', 'success')
+        pointsOpen.value = false
+        await load()
+    } catch (e) {
+        triggerToast(getErrorMessage(e, 'Could not save the points.'), 'error')
     } finally {
         saving.value = false
     }

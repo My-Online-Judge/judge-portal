@@ -68,12 +68,14 @@ export async function readProblemPackage(file: File): Promise<ProblemPackage | {
     if (pkg.schemaVersion !== SCHEMA_VERSION) return { error: `${file.name} uses a package version this judge doesn't support.` }
 
     const samples = strings(pkg.samples)
+    const points = isRecord(pkg.points) ? pkg.points : {}
     return {
         problem: toForm(pkg.problem),
         zip: {
             ...cases,
             ignored: cases.ignored.filter((name) => name !== PROBLEM_JSON && name !== CHECKER_FILE),
             samples: cases.cases.filter((name) => samples.includes(name)),
+            points: Object.fromEntries(cases.cases.filter((name) => Object.hasOwn(points, name)).map((name) => [name, points[name]])),
         },
         checker: (await fileIn(zip, CHECKER_FILE)?.async('uint8array')) ?? null,
     }
@@ -94,7 +96,8 @@ export async function buildProblemPackage(
 
     const pkg = new JSZip()
     const samples = (cases.samples ?? []).map(nameOf)
-    pkg.file(PROBLEM_JSON, JSON.stringify({ schemaVersion: SCHEMA_VERSION, problem, samples }))
+    const points = Object.fromEntries(Object.entries(cases.points ?? {}).map(([name, value]) => [nameOf(name), value]))
+    pkg.file(PROBLEM_JSON, JSON.stringify({ schemaVersion: SCHEMA_VERSION, problem, samples, points }))
     if (checker) pkg.file(CHECKER_FILE, checker)
     for (const name of cases.cases) {
         for (const extension of ['.in', '.out']) {

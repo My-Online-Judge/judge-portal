@@ -5,6 +5,7 @@
             <span class="font-semibold text-foreground">Test {{ row.name }}</span>
             <span class="text-xs text-muted-foreground">{{ row.sample ? 'Sample' : 'Hidden' }}</span>
             <span :class="['vpill', `v-${meta.tone}`]">{{ meta.name }}</span>
+            <span v-if="row.points" class="tabular text-xs text-muted-foreground">{{ row.points }} {{ row.points === 1 ? 'point' : 'points' }}</span>
             <span class="meta-strip tabular ml-auto text-xs text-muted-foreground">
                 <span>{{ formatMs(row.cpuTime) }}</span>
                 <span>{{ formatMem(row.memory) }}</span>

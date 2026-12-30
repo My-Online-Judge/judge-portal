@@ -7,6 +7,10 @@
                     <component :is="meta.icon" v-if="meta.icon" class="size-4 shrink-0" aria-hidden="true" />
                     <span>{{ meta.name }}</span>
                 </h3>
+                <span v-if="score" class="text-sm text-muted-foreground">
+                    <b class="tabular font-semibold text-foreground" data-test="summary-score">{{ score }}</b>
+                    points
+                </span>
                 <span v-if="rows.length" class="text-sm text-muted-foreground">
                     <b class="tabular font-semibold text-foreground" data-test="summary-count">{{ passed }} / {{ rows.length }}</b>
                     tests passed
@@ -66,9 +70,9 @@ import { Button } from '@/components/ui/button'
 import { computed, ref, watch } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import TestCaseDetailPane from './TestCaseDetailPane.vue'
-import { firstFailingOrSample, passedCount, sortTests } from '@/lib/verdictTiles'
+import { firstFailingOrSample, groupTests, passedCount, sortTests } from '@/lib/verdictTiles'
 import { verdictMeta } from '@/lib/verdict'
-import { formatMem, formatMs } from '@/lib/verdictFormat'
+import { formatMem, formatMs, formatScore } from '@/lib/verdictFormat'
 import { formatRelativeTime } from '@/utils/dateTimeUtils'
 import { SubmissionResult, type Submission, type TestCaseResult } from '@/types/submission'
 
@@ -81,14 +85,10 @@ const tone = computed(() => meta.value.tone)
 const rows = computed(() => sortTests(props.submission.details ?? []))
 const passed = computed(() => passedCount(rows.value))
 
-// Samples first, where the data is open; the hidden tests under their own label.
-const groups = computed(() =>
-    [
-        { key: 'sample', title: 'Samples', rows: rows.value.filter((r) => r.sample) },
-        { key: 'hidden', title: 'Hidden tests', rows: rows.value.filter((r) => !r.sample) },
-    ].filter((g) => g.rows.length),
-)
-// Reveal order follows the reading order across both groups.
+const score = computed(() => formatScore(props.submission))
+
+const groups = computed(() => groupTests(rows.value))
+// Reveal order follows the reading order across the groups.
 const revealOrder = computed(() => new Map(groups.value.flatMap((g) => g.rows).map((r, i) => [r.name, i])))
 
 // The first failed test opens on its own: that is the one to look at.

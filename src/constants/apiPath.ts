@@ -27,6 +27,7 @@ export const API_ROUTES = {
         DETAIL: (slug: string) => `/problems/${slug}`,
         TEST_CASES: (slug: string) => `/problems/${slug}/test-cases`,
         TEST_CASES_IMPORT: (slug: string) => `/problems/${slug}/test-cases/import`,
+        TEST_CASES_POINTS: (slug: string) => `/problems/${slug}/test-cases/points`,
         TEST_CASE: (slug: string, id: string) => `/problems/${slug}/test-cases/${id}`,
         REJUDGE: (slug: string) => `/problems/${slug}/rejudge`,
         CHECKER: (slug: string) => `/problems/${slug}/checker`,

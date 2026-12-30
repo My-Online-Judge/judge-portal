@@ -67,9 +67,9 @@ const problemJson = {
     hardnessLevel: 2, inputDescription: '<p>i</p>', outputDescription: '<p>o</p>', sampleInput: '1', sampleOutput: '2',
     hint: '<p>h</p>', status: 'INACTIVE', tags: ['hashing'],
 }
-const pickPackage = async (problem: object = problemJson, checker?: string) => {
+const pickPackage = async (problem: object = problemJson, checker?: string, extra: object = {}) => {
     const zip = new JSZip()
-    zip.file('problem.json', JSON.stringify({ schemaVersion: 1, problem, samples: ['1'] }))
+    zip.file('problem.json', JSON.stringify({ schemaVersion: 1, problem, samples: ['1'], ...extra }))
     if (checker) zip.file('spj.cpp', checker)
     for (const n of ['1.in', '1.out', '2.in', '2.out']) zip.file(`testcases/${n}`, n)
     const file = new File([await zip.generateAsync({ type: 'arraybuffer' })], 'pairs.zip')
@@ -249,6 +249,15 @@ describe('ProblemCreatePage', () => {
         expect(json).toMatchObject({ schemaVersion: 1, samples: ['1'], problem: { title: 'Pairs, renamed', problemSlug: 'count-pairs', status: 0 } })
         expect(await zip.file('spj.cpp')!.async('string')).toBe('int main(){}')
         expect(await zip.file('testcases/2.out')!.async('string')).toBe('2.out')
+        expect(h.create).not.toHaveBeenCalled()
+    })
+
+    it('sends points as a package even without a sample or a checker', async () => {
+        await pickPackage(problemJson, undefined, { samples: [], points: { 2: { points: 100, subtask: null } } })
+        await loaded()
+        await submit()
+        await vi.waitFor(() => expect(h.importPackage).toHaveBeenCalled())
+        expect((await sentPackage()).json.points).toEqual({ 2: { points: 100, subtask: null } })
         expect(h.create).not.toHaveBeenCalled()
     })
 

@@ -286,6 +286,14 @@ describe('AdminSubmissionsPage', () => {
             expect(menuItem('Rejudge…')!.hasAttribute('data-disabled')).toBe(false)
         })
 
+        it('showsTheScoreOfAVerdictWithPoints', async () => {
+            await mountPage()
+            expect(document.body.textContent).not.toContain(' / 100')
+            h.watched.get(row.id)!.onVerdict({ status: 8, cpuTime: 30, memory: 4194304, score: 40, maxScore: 100 })
+            await flushPromises()
+            expect(document.body.textContent).toContain('40 / 100')
+        })
+
         it('aGivenUpWatchRefreshesTheListQuietly', async () => {
             await mountPage()
             h.search.mockResolvedValue({ data: { data: [{ ...judging, status: -1 }], pagination } })

@@ -48,6 +48,17 @@ describe('readProblemPackage', () => {
 })
 
 describe('buildProblemPackage', () => {
+    it('keeps the points of each test case, under its new name when the cases are numbered', async () => {
+        const json = JSON.stringify({
+            schemaVersion: 1, problem: {}, points: { 'case b': { points: 60, subtask: 1 }, a: { points: 40 }, gone: { points: 9 } },
+        })
+        const pkg = await read(json, ['a.in', 'a.out', 'case b.in', 'case b.out'])
+        const file = await buildProblemPackage({ problemSlug: 's' } as CreateProblemPayload, pkg.zip, null)
+        const sent = await JSZip.loadAsync(await file.arrayBuffer())
+        expect(JSON.parse(await sent.file('problem.json')!.async('string')).points)
+            .toEqual({ 1: { points: 40 }, 2: { points: 60, subtask: 1 } })
+    })
+
     it('numbers the cases when the import would skip a name, and moves the sample flag along', async () => {
         const pkg = await read(valid({}, ['case b']), ['a.in', 'a.out', 'case b.in', 'case b.out'])
         const file = await buildProblemPackage({ problemSlug: 's' } as CreateProblemPayload, pkg.zip, null)
