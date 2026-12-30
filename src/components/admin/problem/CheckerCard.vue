@@ -40,7 +40,12 @@
         <div class="flex flex-col gap-2.5 px-4 py-3 text-sm text-muted-foreground">
             <p>
                 The checker runs as <code class="font-mono text-foreground">{{ COMMAND }}</code> and exits 0 for Accepted,
-                1 for Wrong Answer, anything else for System Error. The expected output is not passed.
+                1 for Wrong Answer, anything else for System Error. The answer file holds the expected output, and is
+                empty when a Run uses a custom input.
+            </p>
+            <p>
+                A checker can include <code class="font-mono text-foreground">testlib.h</code> without uploading it. Its
+                exit code 2 (wrong output format) is then Wrong Answer too. Partial points are not supported.
             </p>
             <pre class="overflow-x-auto rounded-lg border border-border bg-code-bg p-3 font-mono text-xs text-foreground">{{ EXAMPLE }}</pre>
             <p>A checker that does not compile makes every submission a System Error until it is fixed.</p>
@@ -105,7 +110,7 @@ const CodeEditor = defineAsyncComponent({
 
 const MAX_BYTES = 65_536
 const VERSION_CHARS = 12
-const COMMAND = 'spj <input_file> <user_output_file>'
+const COMMAND = 'spj <input_file> <user_output_file> <answer_file>'
 const EXAMPLE = `#include <bits/stdc++.h>
 int main(int argc, char** argv) {
     std::ifstream in(argv[1]), out(argv[2]);

@@ -121,9 +121,10 @@ describe('CheckerCard', () => {
     it('contractAndExampleAreShown', async () => {
         await mountCard(none)
         const text = document.body.textContent ?? ''
-        expect(text).toContain('spj <input_file> <user_output_file>')
+        expect(text).toContain('spj <input_file> <user_output_file> <answer_file>')
         expect(text).toContain('return a == b ? 0 : 1')
-        expect(text).toContain('The expected output is not passed.')
+        expect(text).toContain('testlib.h')
+        expect(text).not.toContain('The expected output is not passed.')
         expect(text).toContain('A checker that does not compile makes every submission a System Error until it is fixed.')
     })
 })
