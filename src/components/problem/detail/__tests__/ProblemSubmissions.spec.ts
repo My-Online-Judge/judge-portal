@@ -71,6 +71,21 @@ describe('ProblemSubmissions', () => {
         expect(w.text()).toContain('12 ms')
     })
 
+    it('shows the score of a scored submission, a streamed one too, and none for the others', async () => {
+        page([
+            row('r1', SubmissionResult.JUDGING), row('r2', SubmissionResult.SUCCESS),
+            row('r3', SubmissionResult.WRONG_ANSWER, { score: 0, maxScore: 100 }),
+        ])
+        const w = await mountList()
+        expect(w.text()).toContain('0 / 100')
+
+        onVerdictFor('r1')(row('r1', SubmissionResult.PARTIALLY_ACCEPTED, { score: 40, maxScore: 100 }))
+        await flushPromises()
+
+        expect(w.text()).toContain('40 / 100')
+        expect(w.text().match(/ \/ 100/g)).toHaveLength(2)
+    })
+
     it('a new submission shows its streamed verdict', async () => {
         page([])
         const fresh = row('p1', SubmissionResult.PENDING)

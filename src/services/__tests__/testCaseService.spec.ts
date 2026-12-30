@@ -31,6 +31,13 @@ describe('testCaseService', () => {
         expect(patch).toHaveBeenCalledWith('/problems/sum/test-cases/tc1', { sample: true })
     })
 
+    it('setPointsSendsEveryTestInOnePut', async () => {
+        await testCaseService.setPoints('sum', { tc1: { points: 40, subtask: null }, tc2: { points: 60, subtask: 1 } })
+        expect(put).toHaveBeenCalledWith('/problems/sum/test-cases/points', {
+            testCases: { tc1: { points: 40, subtask: null }, tc2: { points: 60, subtask: 1 } },
+        })
+    })
+
     it('addImportAndSetSampleResolveToTestCaseSummaryBodies', async () => {
         const row = summaryFixture()
         post.mockResolvedValueOnce({ data: { data: row } }).mockResolvedValueOnce({ data: { data: [row] } })

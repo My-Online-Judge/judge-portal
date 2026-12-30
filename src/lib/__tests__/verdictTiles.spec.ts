@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clipForDisplay, firstDiffLine, firstFailingOrSample, passedCount, sortTests, tileLabel } from '../verdictTiles'
+import { clipForDisplay, firstDiffLine, firstFailingOrSample, groupTests, passedCount, sortTests, tileLabel } from '../verdictTiles'
 import type { TestCaseResult } from '@/types/submission'
 
 const row = (name: string, result = 0, sample = false): TestCaseResult => ({
@@ -31,6 +31,26 @@ describe('verdictTiles', () => {
     it('firstFailingOrSampleWithoutSamplesTakesTheFirstTest', () => {
         expect(firstFailingOrSample([row('2', 0, false), row('1', 0, false)])).toBe('1')
         expect(firstFailingOrSample([])).toBeNull()
+    })
+    const scored = (name: string, points: number, subtask: number | null, result = 0, sample = false): TestCaseResult => ({
+        ...row(name, result, sample), points, subtask,
+    })
+    const titles = (rows: TestCaseResult[]) => groupTests(rows).map((g) => [g.title, g.rows.map((r) => r.name)])
+    it('groupsSamplesThenHiddenTestsWithoutPoints', () => {
+        expect(titles([row('1', 0, true), row('2', -1)])).toEqual([['Samples', ['1']], ['Hidden tests', ['2']]])
+        expect(titles([row('2')])).toEqual([['Hidden tests', ['2']]])
+        expect(groupTests([])).toEqual([])
+    })
+    it('aSubtaskEarnsItsPointsOnlyWhenEveryTestInItPassed', () => {
+        expect(titles([
+            scored('1', 0, null, 0, true), scored('2', 10, null), scored('3', 20, null, -1),
+            scored('4', 30, 10), scored('5', 5, 2), scored('6', 5, 2, 1), scored('7', 0, 10, 0, true),
+        ])).toEqual([
+            ['Samples', ['1']],
+            ['Hidden tests · 10 / 30 points', ['2', '3']],
+            ['Subtask 2 · 0 / 10 points', ['5', '6']],
+            ['Subtask 10 · 30 / 30 points', ['4', '7']],
+        ])
     })
     it('clipsAt16384', () => {
         const r = clipForDisplay('a'.repeat(20000))

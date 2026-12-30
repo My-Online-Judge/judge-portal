@@ -258,9 +258,9 @@ const slugExists = async (slug: string): Promise<boolean | undefined> => {
 const isAmbiguous = (err: unknown) =>
     axios.isAxiosError(err) && (!err.response || [408, 502, 503, 504].includes(err.response.status))
 
-// The plain create knows neither sample flags nor a checker, so a problem that has them goes as a package.
+// The plain create knows no sample flags, points or checker, so a problem that has them goes as a package.
 const send = async (dto: CreateProblemPayload) => {
-    if (!checker.value && !zip.value?.samples?.length) {
+    if (!checker.value && !zip.value?.samples?.length && !Object.keys(zip.value?.points ?? {}).length) {
         const file = zip.value?.file ?? (await zipTypedCases(dto.problemSlug))
         return problemService.create(buildProblemFormData(dto, file))
     }

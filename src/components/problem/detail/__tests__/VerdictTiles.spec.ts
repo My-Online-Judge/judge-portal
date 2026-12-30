@@ -56,6 +56,26 @@ describe('VerdictTiles', () => {
         expect(w.get('[data-test="summary-count"]').text()).toBe('2 / 3')
         expect(w.get('[data-test="tile-2"]').attributes('aria-label')).toBe('Test 2: Wrong answer, hidden, show details')
     })
+    it('aScoredSubmissionShowsItsScoreAndItsSubtasks', () => {
+        const w = mountIt(sub({
+            status: 8, result: -1, score: 40, maxScore: 100,
+            details: [tc('1', { points: 40, subtask: 1 }), tc('2', { points: 60, subtask: 2, result: -1 })],
+        }))
+        expect(w.get('[data-test="verdict-title"]').text()).toBe('Partially accepted')
+        expect(w.get('[data-test="summary-score"]').text()).toBe('40 / 100')
+        expect(w.text()).toContain('Subtask 1 · 40 / 40 points')
+        expect(w.text()).toContain('Subtask 2 · 0 / 60 points')
+        expect(w.get('[data-test="detail-pane"]').text()).toContain('60 points')
+    })
+    it('aScoreOfZeroIsShown', () => {
+        const w = mountIt(sub({ status: -1, result: -1, score: 0, maxScore: 100, details: [tc('1', { points: 100, result: -1 })] }))
+        expect(w.get('[data-test="summary-score"]').text()).toBe('0 / 100')
+    })
+    it('aSubmissionWithoutPointsShowsNoScore', () => {
+        const w = mountIt(sub({ score: null, maxScore: null, details: [tc('1')] }))
+        expect(w.find('[data-test="summary-score"]').exists()).toBe(false)
+        expect(w.text()).not.toContain('points')
+    })
     it('hiddenTileOpensItsVerdictButNoData', async () => {
         const w = mountIt(sub({ status: -1, result: -1, details: [tc('1', { sample: true, input: 'i', expectedOutput: 'e', actualOutput: 'e' }), tc('2', { result: -1 })] }))
         const tile = w.get('button[data-test="tile-2"]')

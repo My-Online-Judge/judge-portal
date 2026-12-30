@@ -13,13 +13,14 @@ const svc = vi.hoisted(() => ({
     addTestCase: vi.fn(),
     updateTestCase: vi.fn(),
     setSample: vi.fn(),
+    setPoints: vi.fn(),
     importTestCases: vi.fn(),
     remove: vi.fn(),
 }))
 vi.mock('@/services/testCaseService', () => ({ default: svc }))
 
 const tc = (id: string, sample = false): TestCaseSummary => ({
-    id, name: id, sample, inputSize: 3, outputSize: 1, inputPreview: '1 2', outputPreview: '3',
+    id, name: id, sample, inputSize: 3, outputSize: 1, inputPreview: '1 2', outputPreview: '3', points: 0, subtask: null,
 })
 
 let wrapper: VueWrapper | undefined
@@ -136,6 +137,42 @@ describe('TestCaseManager', () => {
         await flushPromises()
         expect(document.body.textContent).toContain('Import test cases from tests.zip?')
         expect(svc.importTestCases).not.toHaveBeenCalled()
+    })
+
+    const pointsField = (name: string) => document.body.querySelector(`[aria-label="Points for test ${name}"]`) as HTMLInputElement
+    const typePoints = async (name: string, value: string) => {
+        button('Points').click()
+        await flushPromises()
+        pointsField(name).value = value
+        pointsField(name).dispatchEvent(new Event('input', { bubbles: true }))
+        await nextTick()
+        button('Save').click()
+        await flushPromises()
+    }
+
+    it('savingPointsReloadsTheListAndShowsThem', async () => {
+        await mountManager([tc('01'), tc('02')])
+        expect(document.body.textContent).not.toContain('points')
+        svc.setPoints.mockResolvedValue({ data: {} })
+        svc.getTestCases.mockResolvedValue({ data: { data: [{ ...tc('01'), points: 40, subtask: 2 }, tc('02')] } })
+
+        await typePoints('01', '40')
+
+        expect(svc.setPoints).toHaveBeenCalledWith('sum', { '01': { points: 40, subtask: null } })
+        expect(document.body.textContent).toContain('2 tests: 0 sample, 2 hidden, 40 points')
+        expect(document.body.textContent).toContain('Subtask 2')
+        expect(pointsField('01')).toBeNull()
+    })
+
+    it('aFailedSaveKeepsTheDialogAndWhatWasTyped', async () => {
+        await mountManager([tc('01')])
+        svc.setPoints.mockRejectedValue(new Error('boom'))
+
+        await typePoints('01', '40')
+
+        expect(pointsField('01').value).toBe('40')
+        expect(useToast().toasts.value.some((t) => t.type === 'error')).toBe(true)
+        expect(svc.getTestCases).toHaveBeenCalledTimes(1)
     })
 
     it('switchRevertsOnError', async () => {

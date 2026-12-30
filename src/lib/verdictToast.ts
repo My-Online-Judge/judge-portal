@@ -1,6 +1,7 @@
 import type { ToastOptions } from '@/composables/useToast'
 import { TOAST_DURATIONS } from '@/composables/useToast'
 import { verdictTitle } from '@/lib/verdict'
+import { formatScore } from '@/lib/verdictFormat'
 import { passedCount, sortTests } from '@/lib/verdictTiles'
 import { SubmissionResult, type Submission } from '@/types/submission'
 
@@ -14,6 +15,8 @@ export function verdictToastPatch(sub: Submission): Partial<ToastOptions> {
     } else if (rows.length > 0) {
         description = `${passedCount(rows)} of ${rows.length} tests passed`
         if (sub.status === SubmissionResult.SUCCESS) description += ` in ${sub.cpuTime} ms`
+        const score = formatScore(sub)
+        if (score) description = `${score} points, ${description}`
     }
     return {
         type: 'verdict',

@@ -1,7 +1,7 @@
 import axiosClient from '@/api/axiosClient'
 import type { AxiosResponse } from 'axios'
 import type { ApiResponse } from '@/types/common'
-import type { TestCase, TestCaseSummary } from '@/types/testCase'
+import type { TestCase, TestCasePoints, TestCaseSummary } from '@/types/testCase'
 import { API_ROUTES } from '@/constants/apiPath'
 import { UPLOAD_TIMEOUT_MS } from '@/constants/upload'
 
@@ -42,6 +42,11 @@ class TestCaseService {
     // Flip a test case between open (sample) and hidden.
     setSample(slug: string, id: string, sample: boolean): Promise<AxiosResponse<ApiResponse<TestCaseSummary>>> {
         return axiosClient.patch<ApiResponse<TestCaseSummary>>(API_ROUTES.PROBLEMS.TEST_CASE(slug, id), { sample })
+    }
+
+    // Set points and subtasks by test case id, all in one save: the server packs the problem again after each.
+    setPoints(slug: string, testCases: Record<string, TestCasePoints>): Promise<AxiosResponse<ApiResponse<void>>> {
+        return axiosClient.put<ApiResponse<void>>(API_ROUTES.PROBLEMS.TEST_CASES_POINTS(slug), { testCases })
     }
 
     // Bulk import from a zip: multipart part "file" → returns the added cases.

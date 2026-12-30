@@ -27,6 +27,35 @@ export function firstFailingOrSample(rows: TestCaseResult[]): string | null {
 
 export const passedCount = (rows: TestCaseResult[]): number => rows.filter((r) => r.result === 0).length
 
+export interface TestGroup {
+    key: string
+    title: string
+    rows: TestCaseResult[]
+}
+
+/** " · 40 / 100 points" for a group that has points. A subtask earns its points only when every test in it passed. */
+const pointsOf = (rows: TestCaseResult[], together: boolean): string => {
+    const sum = (part: TestCaseResult[]) => part.reduce((total, r) => total + (r.points ?? 0), 0)
+    const passed = rows.filter((r) => r.result === 0)
+    const earned = together && passed.length < rows.length ? 0 : sum(passed)
+    return sum(rows) > 0 ? ` · ${earned} / ${sum(rows)} points` : ''
+}
+
+/** Samples first, where the data is open; then the hidden tests; then one group per subtask, whose tests count together. */
+export function groupTests(rows: TestCaseResult[]): TestGroup[] {
+    const alone = rows.filter((r) => r.subtask == null)
+    const subtasks = [...new Set(rows.flatMap((r) => r.subtask ?? []))].sort((a, b) => a - b)
+    return [
+        { key: 'sample', title: 'Samples', together: false, rows: alone.filter((r) => r.sample) },
+        { key: 'hidden', title: 'Hidden tests', together: false, rows: alone.filter((r) => !r.sample) },
+        ...subtasks.map((n) => ({
+            key: `subtask-${n}`, title: `Subtask ${n}`, together: true, rows: rows.filter((r) => r.subtask === n),
+        })),
+    ]
+        .filter((g) => g.rows.length)
+        .map(({ key, title, together, rows: own }) => ({ key, title: title + pointsOf(own, together), rows: own }))
+}
+
 export function clipForDisplay(text: string): { shown: string; clipped: boolean; totalChars: number } {
     const totalChars = text.length
     let shown = text.length > DISPLAY_MAX_CHARS ? text.slice(0, DISPLAY_MAX_CHARS) : text

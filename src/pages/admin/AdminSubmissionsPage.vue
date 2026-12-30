@@ -91,7 +91,10 @@
                                     >{{ s.problemSlug }}</RouterLink>
                                 </td>
                                 <td class="text-sm whitespace-nowrap">{{ s.language }}</td>
-                                <td><VerdictChip :status="s.status" size="sm" /></td>
+                                <td class="whitespace-nowrap">
+                                    <VerdictChip :status="s.status" size="sm" />
+                                    <span v-if="formatScore(s)" class="tabular ml-2 text-xs text-muted-foreground">{{ formatScore(s) }}</span>
+                                </td>
                                 <td class="num">{{ formatMs(s.cpuTime) }}</td>
                                 <td class="num">{{ formatMem(s.memory) }}</td>
                                 <td class="act" @click.stop>
@@ -178,7 +181,7 @@ import { parseRetryAfter } from '@/lib/retryAfter'
 import { busyFallbackMessage } from '@/lib/submitErrors'
 import { isValidRange } from '@/lib/dateRange'
 import { verdictMeta } from '@/lib/verdict'
-import { formatMem, formatMs } from '@/lib/verdictFormat'
+import { formatMem, formatMs, formatScore } from '@/lib/verdictFormat'
 import { formatDateTime } from '@/utils/dateTimeUtils'
 import { profilePath, publicHandle, publicName } from '@/lib/publicName'
 import submissionService from '@/services/submissionService'
@@ -296,7 +299,12 @@ const patchRow = (id: string, verdict: Submission) => {
     data.value = {
         ...current,
         data: current.data.map((r) =>
-            r.id === id ? { ...r, status: verdict.status, cpuTime: verdict.cpuTime ?? r.cpuTime, memory: verdict.memory ?? r.memory } : r,
+            r.id === id
+                ? {
+                      ...r, status: verdict.status, cpuTime: verdict.cpuTime ?? r.cpuTime, memory: verdict.memory ?? r.memory,
+                      score: verdict.score, maxScore: verdict.maxScore,
+                  }
+                : r,
         ),
     }
 }

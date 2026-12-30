@@ -9,6 +9,8 @@ export interface TestCaseZip {
     ignored: string[]
     /** The cases shown to solvers, when the zip is a problem package that names them. */
     samples?: string[]
+    /** Points and subtasks by case name, as the package gives them: the server checks them. */
+    points?: Record<string, unknown>
 }
 
 // The server's limits (problem-service FileUtil and its multipart limit).

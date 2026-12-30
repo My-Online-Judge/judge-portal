@@ -62,11 +62,12 @@ const store = useLanguageStore()
 const { languages, isLoading, error } = storeToRefs(store)
 onMounted(() => store.fetchLanguages())
 
-// Every verdict the judge gives today; it never answers "Partially accepted".
+// Every verdict the judge gives.
 const VERDICTS = [
     { status: SubmissionResult.PENDING, meaning: 'Waiting for a free judge.' },
     { status: SubmissionResult.JUDGING, meaning: 'Running against the tests now.' },
     { status: SubmissionResult.SUCCESS, meaning: 'Every test passed.' },
+    { status: SubmissionResult.PARTIALLY_ACCEPTED, meaning: 'Some tests failed, but the ones that passed earn points. Only on problems that give points, and it does not count as solved.' },
     { status: SubmissionResult.WRONG_ANSWER, meaning: 'The program finished, but its output for a test is not a correct answer.' },
     { status: SubmissionResult.TIME_LIMIT_EXCEEDED, meaning: 'A test used more CPU time than the problem allows.' },
     { status: SubmissionResult.REAL_TIME_LIMIT_EXCEEDED, meaning: 'A test took too long by the clock, for example while waiting for input that never comes.' },

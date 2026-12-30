@@ -47,7 +47,11 @@
                                 <TableCell class="py-2 pl-4">
                                     <span :class="['inline-flex items-center gap-2', `v-${verdictMeta(sub.status).tone}`]">
                                         <VerdictChip size="sm" :status="sub.status" />
-                                        <span class="text-sm font-medium whitespace-nowrap text-[var(--vi)]">{{ verdictMeta(sub.status).name }}</span>
+                                        <!-- Under the name, not beside it: the pane is too narrow for both and the "Load code" button. -->
+                                        <span class="flex flex-col whitespace-nowrap">
+                                            <span class="text-sm font-medium text-[var(--vi)]">{{ verdictMeta(sub.status).name }}</span>
+                                            <span v-if="formatScore(sub)" class="tabular text-xs text-muted-foreground">{{ formatScore(sub) }}</span>
+                                        </span>
                                     </span>
                                 </TableCell>
                                 <TableCell v-if="!problemSlug" class="py-2">
@@ -116,6 +120,7 @@ import type { Submission } from '@/types/submission'
 import { isTerminalStatus } from '@/types/submission'
 import VerdictChip from '@/components/common/VerdictChip.vue'
 import { verdictMeta } from '@/lib/verdict'
+import { formatScore } from '@/lib/verdictFormat'
 
 const props = defineProps<{
     // Left out: the reader's submissions to every problem, with a Problem column and no "Load code".

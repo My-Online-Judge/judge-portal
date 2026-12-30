@@ -18,6 +18,10 @@ describe('verdictToastPatch', () => {
         expect(p.title).toBe('Wrong answer on test 2')
         expect(p.description).toBe('1 of 3 tests passed')
     })
+    it('PA leads with the score', () => {
+        const p = verdictToastPatch({ ...sub(8, [row('1', 0), row('2', -1)]), score: 40, maxScore: 100 })
+        expect(p).toMatchObject({ title: 'Partially accepted', description: '40 / 100 points, 1 of 2 tests passed' })
+    })
     it('CE points at the compiler output', () => {
         expect(verdictToastPatch(sub(-2, null)).description).toBe('See the compiler output below the editor.')
     })
