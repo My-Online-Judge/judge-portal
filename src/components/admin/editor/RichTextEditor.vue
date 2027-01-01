@@ -1,16 +1,11 @@
 <template>
     <div
-        class="rte"
-        :class="editable
-            ? [
-                'rte--editable rounded-md border bg-background transition-[color,box-shadow] focus-within:ring-[3px] focus-within:ring-ring/50 focus-within:border-ring',
-                invalid ? 'border-destructive' : 'border-input',
-            ]
-            : ''"
+        class="rte rounded-md border bg-background transition-[color,box-shadow] focus-within:ring-[3px] focus-within:ring-ring/50 focus-within:border-ring"
+        :class="invalid ? 'border-destructive' : 'border-input'"
     >
-        <!-- Toolbar (editable only) -->
+        <!-- Toolbar -->
         <div
-            v-if="editable && editor"
+            v-if="editor"
             class="flex flex-wrap items-center gap-0.5 border-b border-input px-1.5 py-1"
         >
             <Button variant="ghost" type="button" :class="btnClass(editor.isActive('bold'))" aria-label="Bold" title="Bold" @click="editor.chain().focus().toggleBold().run()">
@@ -107,14 +102,12 @@ import { cn } from '@/lib/utils'
 const props = withDefaults(
     defineProps<{
         modelValue: string
-        editable?: boolean
         placeholder?: string
         labelledby?: string
         describedby?: string
         invalid?: boolean
     }>(),
     {
-        editable: true,
         placeholder: '',
         labelledby: undefined,
         describedby: undefined,
@@ -129,7 +122,6 @@ const emit = defineEmits<{
 // Put on the text area itself, which is what a screen reader and the keyboard land on.
 const fieldAttributes = () => {
     const attributes: Record<string, string> = {}
-    if (!props.editable) return attributes
     attributes.role = 'textbox'
     attributes['aria-multiline'] = 'true'
     if (props.labelledby) attributes['aria-labelledby'] = props.labelledby
@@ -141,7 +133,6 @@ const fieldAttributes = () => {
 const editor = useEditor({
     editorProps: { attributes: fieldAttributes() },
     content: props.modelValue,
-    editable: props.editable,
     extensions: richTextExtensions(props.placeholder),
     onUpdate: ({ editor }) => emit('update:modelValue', editor.getHTML()),
 })
@@ -156,11 +147,6 @@ watch(
             instance.commands.setContent(value || '', { emitUpdate: false })
         }
     },
-)
-
-watch(
-    () => props.editable,
-    (value) => editor.value?.setEditable(value),
 )
 
 watch(fieldAttributes, (attributes) => editor.value?.setOptions({ editorProps: { attributes } }))
@@ -180,7 +166,6 @@ const setLink = () => {
 
 // Statements written elsewhere can hold these. The editor's schema drops them, but only once the text is edited here.
 const unsupported = computed(() => {
-    if (!props.editable) return ''
     const found = [/<table\b/i.test(props.modelValue) && 'tables', /<img\b/i.test(props.modelValue) && 'images']
     return found.filter(Boolean).join(' and ')
 })
@@ -203,15 +188,11 @@ onBeforeUnmount(() => editor.value?.destroy())
     font-size: 0.875rem;
     line-height: 1.6;
     color: var(--foreground);
+    min-height: 7rem;
+    padding: 0.625rem 0.75rem;
 }
 .rte :deep(.ProseMirror:focus) {
     outline: none;
-}
-
-/* Padding + a comfortable min-height only in edit mode; readonly is bare prose. */
-.rte--editable :deep(.tiptap) {
-    min-height: 7rem;
-    padding: 0.625rem 0.75rem;
 }
 
 /* Paragraph rhythm */

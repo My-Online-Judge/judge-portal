@@ -1,5 +1,6 @@
 import JSZip from 'jszip'
 import type { ProblemFormValue } from '@/components/admin/problem/ProblemFormFields.vue'
+import { readPolygonPackage } from '@/lib/polygonPackage'
 import { slugFromTitle } from '@/lib/problemForm'
 import { baseName, readTestCaseZip, type TestCaseZip } from '@/lib/testCaseZip'
 import type { CreateProblemPayload } from '@/types/problem'
@@ -16,6 +17,8 @@ export interface ProblemPackage {
     zip: TestCaseZip
     /** The source of its spj.cpp, when a checker judges it. */
     checker: Uint8Array | null
+    /** What the admin has to look at in a package from elsewhere. */
+    notes: string[]
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -56,7 +59,11 @@ const parseJson = (source: string): unknown => {
     }
 }
 
+/** Reads a package of this judge or of Polygon. */
 export async function readProblemPackage(file: File): Promise<ProblemPackage | { error: string }> {
+    const polygon = await readPolygonPackage(file)
+    if (polygon) return 'error' in polygon ? polygon : { ...polygon, problem: toForm(polygon.problem) }
+
     const cases = await readTestCaseZip(file)
     if ('error' in cases) return cases
 
@@ -78,6 +85,7 @@ export async function readProblemPackage(file: File): Promise<ProblemPackage | {
             points: Object.fromEntries(cases.cases.filter((name) => Object.hasOwn(points, name)).map((name) => [name, points[name]])),
         },
         checker: (await fileIn(zip, CHECKER_FILE)?.async('uint8array')) ?? null,
+        notes: [],
     }
 }
 

@@ -9,7 +9,8 @@ const h = vi.hoisted(() => ({
     calls: [] as string[],
 }))
 
-vi.mock('vue-router', () => ({
+vi.mock('vue-router', async (importOriginal) => ({
+    routerKey: (await importOriginal<typeof import('vue-router')>()).routerKey,
     useRoute: () => ({ params: { slug: 'tong-tu-1-den-n' }, query: {} }),
     useRouter: () => ({ push: vi.fn() }),
     onBeforeRouteLeave: vi.fn(),
@@ -24,7 +25,6 @@ vi.mock('@/api/refreshSession', async (importOriginal) => ({
 vi.mock('@/components/admin/problem/ProblemFormFields.vue', () => ({ default: { template: '<div><slot name="after-samples" /></div>' } }))
 vi.mock('@/components/admin/problem/CheckerCard.vue', () => ({ default: { template: '<div data-card="checker" />' } }))
 vi.mock('@/components/admin/problem/TestCaseManager.vue', () => ({ default: { props: { slug: String, canManage: Boolean }, template: '<div data-card="cases" :data-manage="canManage" />' } }))
-vi.mock('@/components/admin/editor/RichTextEditor.vue', () => ({ default: { template: '<div />' } }))
 
 import ProblemDetailPage from '@/pages/admin/problem/ProblemDetailPage.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -77,5 +77,16 @@ describe('admin ProblemDetailPage', () => {
         expect(wrapper.find('form [data-card="cases"][data-manage="true"]').exists()).toBe(true)
         expect(wrapper.find('form [data-card="checker"]').exists()).toBe(true)
         expect(wrapper.text()).toContain("Cancel doesn't undo them")
+    })
+
+    it('shows the images, tables and formulas of a statement, as solvers see them', async () => {
+        h.ensureFreshSession.mockResolvedValue(undefined)
+        h.getProblemBySlug.mockResolvedValue({ data: { data: {
+            problemSlug: 'x', title: 'X', status: 0, hardnessLevel: 1, tags: [],
+            description: '<p>$n$</p><img src="data:image/png;base64,YWJj"><table><tbody><tr><td>1</td></tr></tbody></table>',
+        } } })
+        wrapper = mount(ProblemDetailPage)
+        await flushPromises()
+        for (const shown of ['img[src^="data:image/png"]', 'table', '.katex']) expect(wrapper.find(shown).exists()).toBe(true)
     })
 })
