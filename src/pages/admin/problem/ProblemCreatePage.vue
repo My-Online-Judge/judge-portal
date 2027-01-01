@@ -2,7 +2,7 @@
     <div class="flex w-full flex-col gap-6">
         <PageHeader
             title="Create problem"
-            description="Add a problem to the catalog. Fields marked * are required."
+            description="Add a problem to the catalog, or import a package from this judge or Polygon. Fields marked * are required."
         >
             <template #actions>
                 <Button type="button" variant="secondary" :disabled="submitting || reading" @click="packagePicker?.click()">
@@ -23,6 +23,12 @@
         </PageHeader>
 
         <p v-if="packageError" role="alert" class="text-sm text-destructive-ink">{{ packageError }}</p>
+        <div v-if="notes.length" role="status" class="rounded-lg bg-warning-soft px-3.5 py-2.5 text-sm text-warning-ink">
+            <p class="font-medium">Check before you create the problem</p>
+            <ul class="mt-1 list-disc space-y-1 pl-5">
+                <li v-for="(note, i) in notes" :key="i">{{ note }}</li>
+            </ul>
+        </div>
 
         <!-- Form. A new key after an import: the fields start over, so a hint that came with it opens. -->
         <form ref="form" class="flex min-w-0 flex-col gap-6" novalidate @submit.prevent="onSubmit">
@@ -54,7 +60,7 @@
         <ConfirmDialog
             v-model:open="replaceOpen"
             title="Replace what you've entered?"
-            description="The package fills every field and brings its own test cases."
+            description="The package replaces every field and brings its own test cases."
             confirm-label="Replace"
             tone="neutral"
             @confirm="replaceWithPackage"
@@ -131,6 +137,8 @@ const testCases = ref<TestCasePair[]>([{ input: '', output: '' }])
 const zip = ref<TestCaseZip | null>(null)
 // Set by an imported package that is judged by a checker.
 const checker = ref<Uint8Array | null>(null)
+// What the imported package asks the admin to check.
+const notes = ref<string[]>([])
 const form = ref<HTMLFormElement | null>(null)
 const errors = ref<Record<string, string>>({})
 const submitting = ref(false)
@@ -154,6 +162,7 @@ const discard = () => {
     testCases.value = initialTestCases()
     zip.value = null
     checker.value = null
+    notes.value = []
     errors.value = {}
 }
 
@@ -211,6 +220,7 @@ const fillFrom = (pkg: ProblemPackage) => {
     testCases.value = initialTestCases()
     zip.value = pkg.zip
     checker.value = pkg.checker
+    notes.value = pkg.notes
     errors.value = {}
     imports.value++
     success('Package loaded', { description: 'Check the form, then create the problem.' })

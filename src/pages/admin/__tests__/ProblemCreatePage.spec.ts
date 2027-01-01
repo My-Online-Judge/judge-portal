@@ -26,6 +26,7 @@ vi.mock('@/components/admin/editor/RichTextEditor.vue', () => ({
     },
 }))
 
+import { Select } from '@/components/ui/select'
 import ProblemCreatePage from '@/pages/admin/problem/ProblemCreatePage.vue'
 
 let w: VueWrapper
@@ -72,7 +73,9 @@ const pickPackage = async (problem: object = problemJson, checker?: string, extr
     zip.file('problem.json', JSON.stringify({ schemaVersion: 1, problem, samples: ['1'], ...extra }))
     if (checker) zip.file('spj.cpp', checker)
     for (const n of ['1.in', '1.out', '2.in', '2.out']) zip.file(`testcases/${n}`, n)
-    const file = new File([await zip.generateAsync({ type: 'arraybuffer' })], 'pairs.zip')
+    await pickFile(new File([await zip.generateAsync({ type: 'arraybuffer' })], 'pairs.zip'))
+}
+const pickFile = async (file: File) => {
     const input = w.get('input[aria-label="Choose a problem package"]')
     Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
     await input.trigger('change')
@@ -304,6 +307,50 @@ describe('ProblemCreatePage', () => {
         expect(value('#pf-title')).toBe('')
         expect(w.find('[data-testid="zip-summary"]').exists()).toBe(false)
         expect(w.find('[data-testid="checker-summary"]').exists()).toBe(false)
+    })
+
+    it('fills the form from a Polygon package, says what to check, and creates it once the rest is filled in', async () => {
+        const zip = new JSZip()
+        zip.file('problem.xml', `<problem short-name="two-sum"><names><name language="english" value="Two Sum"/></names>
+            <statements><statement language="english" path="s/problem.html" type="text/html"/></statements>
+            <judging input-file="sum.inp" output-file=""><testset name="tests"><time-limit>1000</time-limit><memory-limit>268435456</memory-limit>
+            <input-path-pattern>tests/%02d</input-path-pattern><answer-path-pattern>tests/%02d.a</answer-path-pattern>
+            <tests><test sample="true" points="100"/></tests></testset></judging>
+            <assets><checker><source path="files/check.cpp" type="cpp.g++17"/></checker></assets></problem>`)
+        zip.file('s/problem.html', `<div class="problem-statement"><div class="legend">a</div><div class="input-specification">b</div>
+            <div class="output-specification">c</div></div>`)
+        zip.file('files/check.cpp', 'int main(){}')
+        zip.file('tests/01', '1 2')
+        zip.file('tests/01.a', '3')
+        await pickFile(new File([await zip.generateAsync({ type: 'arraybuffer' })], 'two-sum-7.zip'))
+        await loaded()
+        expect(w.get('[role="status"]').text()).toContain('sum.inp')
+
+        await submit()
+        expect(h.toast).toHaveBeenCalledWith('Fix 2 fields to continue', 'error') // Polygon knows no subject or difficulty
+        await set('#pf-subject', 'Math')
+        w.findAllComponents(Select).find((s) => s.find('#pf-difficulty').exists())!.vm.$emit('update:modelValue', '2')
+        await submit()
+        await vi.waitFor(() => expect(h.importPackage).toHaveBeenCalled())
+        const { zip: sent, json } = await sentPackage()
+        expect(json).toMatchObject({
+            schemaVersion: 1, samples: ['1'], points: { 1: { points: 100, subtask: null } },
+            problem: { title: 'Two Sum', problemSlug: 'two-sum', subject: 'Math', hardnessLevel: 2, description: 'a', sampleInput: '1 2' },
+        })
+        expect(await sent.file('spj.cpp')!.async('string')).toBe('int main(){}')
+    })
+
+    it('drops the notes of a package with the package', async () => {
+        const zip = new JSZip()
+        zip.file('problem.xml', `<problem><judging><testset><input-path-pattern>%d</input-path-pattern>
+            <answer-path-pattern>%d.a</answer-path-pattern><tests><test/></tests></testset></judging></problem>`)
+        zip.file('1', 'x')
+        zip.file('1.a', 'y')
+        await pickFile(new File([await zip.generateAsync({ type: 'arraybuffer' })], 'bare.zip'))
+        await loaded()
+        expect(w.find('[role="status"]').exists()).toBe(true)
+        await button('Discard')!.trigger('click')
+        expect(w.find('[role="status"]').exists()).toBe(false)
     })
 
     it('shows one Create button at a time', async () => {

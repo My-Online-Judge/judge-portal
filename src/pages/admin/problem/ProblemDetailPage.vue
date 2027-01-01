@@ -105,7 +105,7 @@
                 <section v-if="hasHtml(problem.description)" :class="cardClass">
                     <h3 :class="cardHeadClass">Statement</h3>
                     <div class="p-4">
-                        <RichTextEditor :model-value="problem.description" :editable="false" />
+                        <RichContent :html="problem.description" />
                     </div>
                 </section>
 
@@ -116,13 +116,13 @@
                     <section v-if="hasHtml(problem.inputDescription)" :class="cardClass">
                         <h3 :class="cardHeadClass">Input</h3>
                         <div class="p-4">
-                            <RichTextEditor :model-value="problem.inputDescription" :editable="false" />
+                            <RichContent :html="problem.inputDescription" />
                         </div>
                     </section>
                     <section v-if="hasHtml(problem.outputDescription)" :class="cardClass">
                         <h3 :class="cardHeadClass">Output</h3>
                         <div class="p-4">
-                            <RichTextEditor :model-value="problem.outputDescription" :editable="false" />
+                            <RichContent :html="problem.outputDescription" />
                         </div>
                     </section>
                 </div>
@@ -154,7 +154,7 @@
                 <section v-if="hasHtml(problem.hint)" :class="cardClass">
                     <h3 :class="cardHeadClass">Hint</h3>
                     <div class="p-4">
-                        <RichTextEditor :model-value="problem.hint" :editable="false" />
+                        <RichContent :html="problem.hint" />
                     </div>
                 </section>
             </template>
@@ -202,12 +202,12 @@ import { Badge } from '@/components/ui/badge'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import DifficultyBadge from '@/components/common/DifficultyBadge.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
+import RichContent from '@/components/common/RichContent.vue'
 import UnsavedChangesBar from '@/components/common/UnsavedChangesBar.vue'
 import { useDiscardGuard } from '@/composables/useDiscardGuard'
 import ProblemFormFields, { type ProblemFormValue } from '@/components/admin/problem/ProblemFormFields.vue'
 import CheckerCard from '@/components/admin/problem/CheckerCard.vue'
 import TestCaseManager from '@/components/admin/problem/TestCaseManager.vue'
-import RichTextEditor from '@/components/admin/editor/RichTextEditor.vue'
 import { useToast } from '@/composables/useToast'
 import { getErrorMessage } from '@/lib/errorMessage'
 import { fieldsToFix, focusFirstInvalid, isBlankText, validateProblemForm } from '@/lib/problemForm'
